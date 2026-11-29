@@ -136,9 +136,7 @@ onMounted(() => {
           <span
             class="font-display text-xl sm:text-3xl font-bold tracking-tight transition-colors duration-200 whitespace-nowrap"
             :class="
-              activeSlug === tab.slug
-                ? 'text-brand-ink'
-                : 'text-brand-faint/55 hover:text-brand-muted'
+              activeSlug === tab.slug ? 'text-brand-ink' : 'text-brand-muted hover:text-brand-ink'
             "
           >
             {{ tab.label }}

@@ -91,7 +91,7 @@ const goToProduct = (item: CartItem) => {
             </div>
             <div>
               <h2 class="font-display font-bold text-sm text-brand-ink m-0 flex items-center gap-2">
-                <span>Keranjang Belanja</span>
+                Keranjang Belanja
                 <UiBadge :label="String(cartStore.totalItems)" variant="default" />
               </h2>
             </div>

@@ -76,7 +76,7 @@ function selectRole(role: 'customer' | 'admin') {
           :class="
             selectedRole === 'customer'
               ? 'bg-brand-canvas-soft text-brand-ink'
-              : 'text-brand-muted/70 group-hover:text-brand-muted'
+              : 'text-brand-muted group-hover:text-brand-ink'
           "
         >
           demo-customer@
@@ -118,7 +118,7 @@ function selectRole(role: 'customer' | 'admin') {
           :class="
             selectedRole === 'admin'
               ? 'bg-brand-canvas-soft text-brand-ink'
-              : 'text-brand-muted/70 group-hover:text-brand-muted'
+              : 'text-brand-muted group-hover:text-brand-ink'
           "
         >
           demo-admin@
