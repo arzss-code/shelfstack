@@ -5,6 +5,90 @@
 @layer tailwind-utilities {
   @tailwind components;
   @tailwind utilities;
+
+  .shadow-shop-sm {
+    box-shadow: var(--shadow-shop-sm);
+  }
+
+  .shadow-shop-card {
+    box-shadow: var(--shadow-shop-card);
+  }
+
+  .shadow-shop-card-hover {
+    box-shadow: var(--shadow-shop-card-hover);
+  }
+
+  .shadow-shop-btn-hover {
+    box-shadow: var(--shadow-shop-btn-hover);
+  }
+
+  .btn-gloss-accent {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0) 58%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+      var(--shadow-accent-halo);
+  }
+
+  .btn-gloss-ink {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 58%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-gloss-glass {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 1px 3px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(12px);
+  }
+
+  .badge-gloss {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 1px 4px rgba(0, 0, 0, 0.07);
+  }
+
+  .surface-shop-tile {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0) 48%
+    );
+  }
+
+  .dark .badge-gloss {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 1px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .dark .surface-shop-tile {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0) 45%
+    );
+  }
 }
 
 /* Gallery Modernist Design System tokens (adaptif Light/Dark mode) */
@@ -71,6 +155,24 @@
   --shadow-whisper: 0 1px 3px rgba(20, 20, 20, 0.04);
   --shadow-nav: 0 1px 8px rgba(20, 20, 20, 0.04);
   --shadow-floating: 0 8px 24px rgba(20, 20, 20, 0.06);
+  --shadow-accent-glow: 0 2px 8px rgba(0, 102, 255, 0.14);
+  --shadow-shop-sm:
+    0 0 0 1px rgba(0, 0, 0, 0.035), 0 2px 6px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-shop-btn-hover:
+    0 0 0 1px rgba(0, 0, 0, 0.045), 0 2px 6px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-shop-card:
+    0 0 0 1px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.065),
+    0 2px 4px -1px rgba(0, 0, 0, 0.035);
+  --shadow-shop-card-hover:
+    0 0 0 1px rgba(0, 0, 0, 0.055), 0 10px 22px -6px rgba(0, 0, 0, 0.095),
+    0 4px 8px -3px rgba(0, 0, 0, 0.045);
+  --shadow-accent-halo: 0 2px 6px rgba(0, 102, 255, 0.14), 0 1px 2px rgba(0, 102, 255, 0.08);
+
+  /* Kurva Motion (Emil Design Engineering & Compositor-Only Transitions) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-icon: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Mode gelap hanya aktif bila class .dark disematkan eksplisit ke elemen html */
@@ -86,8 +188,8 @@
   --brand-body: #f0f0f0;
   --brand-muted: #9e9e9e;
   --brand-faint: #8a8d94;
-  --brand-hair: #2c2e33;
-  --brand-hairsoft: #202226;
+  --brand-hair: #23252a;
+  --brand-hairsoft: #1b1d21;
   --brand-soft: #17181a;
   --brand-accent: #0066ff;
   --brand-accent-hover: #3385ff;
@@ -117,6 +219,14 @@
   --shadow-whisper: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-nav: 0 1px 12px rgba(0, 0, 0, 0.4);
   --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-shop-sm: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-shop-btn-hover: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 10px rgba(0, 0, 0, 0.34);
+  --shadow-shop-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-shop-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px rgba(0, 0, 0, 0.55);
+}
+
+html {
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -140,6 +250,7 @@ h4 {
 
 :where(button, a, input, select, textarea, summary, [role='button']) {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 p,
@@ -172,8 +283,184 @@ dialog:modal,
 /* Micro-interaction tactile push feedback */
 button:active:not(:disabled),
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
-  transition: transform 0.1s ease;
+  transform: scale(0.96);
+  transition: transform 0.15s var(--ease-out);
+}
+
+/* Keyframes GPU-composited untuk hero showcase & tab rail beranda */
+@keyframes hero-roll-in {
+  0% {
+    opacity: 0.45;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-pop-in {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rail-enter-next {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rail-enter-prev {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes hero-card-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+.hero-float-card {
+  animation: hero-card-float 6s ease-in-out infinite;
+}
+
+.hero-float-card:hover {
+  animation-play-state: paused;
+}
+
+.hero-roll-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.hero-roll-item {
+  display: inline-block;
+  animation: hero-roll-in 0.26s var(--ease-out) both;
+}
+
+.hero-pop-item {
+  animation: hero-pop-in 0.22s var(--ease-out) both;
+}
+
+.rail-enter-next {
+  animation: rail-enter-next 0.24s var(--ease-out) both;
+}
+
+.rail-enter-prev {
+  animation: rail-enter-prev 0.24s var(--ease-out) both;
+}
+
+/* Progressive GPU-only scroll reveal */
+[data-reveal-state='pending'] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-reveal-state='visible'] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
+  transition-delay: calc(min(var(--reveal-idx, 0), 6) * 55ms);
+}
+
+/* Blur-masked Vue stage transitions */
+.stage-fade-enter-active,
+.stage-fade-leave-active {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    filter 220ms var(--ease-out);
+}
+
+.stage-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(2px);
+}
+
+.stage-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+}
+
+/* Contextual icon morph helper */
+.icon-morph {
+  transition:
+    opacity 300ms var(--ease-icon),
+    transform 300ms var(--ease-icon),
+    filter 300ms var(--ease-icon);
+}
+
+/* Efek hover gambar hanya aktif pada perangkat berpointer presisi (menghindari sticky hover di sentuh) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-media-zoom {
+    transition: transform 0.26s var(--ease-out);
+  }
+  .group:hover .hover-media-zoom {
+    transform: scale(1.045);
+  }
+
+  .hover-pill-artwork {
+    transition: transform 0.2s var(--ease-snap);
+  }
+  .group\/pill:hover .hover-pill-artwork {
+    transform: scale(1.22) translateY(-1px);
+  }
+
+  .hover-lift {
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-shop-card-hover);
+  }
+  .hover-pill-lift {
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
+  }
+  .hover-pill-lift:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,10 +475,47 @@ button:active:not(:disabled),
     animation: none;
   }
 
+  .hero-roll-item,
+  .hero-pop-item,
+  .hero-float-card,
+  .rail-enter-next,
+  .rail-enter-prev {
+    animation: none;
+    transform: none;
+  }
+
   button:active:not(:disabled),
   .btn-tactile:active:not(:disabled),
-  .group:hover img {
+  .group:hover img,
+  .group:hover .hover-media-zoom,
+  .group\/pill:hover .hover-pill-artwork,
+  .hover-lift:hover,
+  .hover-pill-lift:hover {
     transform: none;
+  }
+
+  [data-reveal-state='pending'],
+  [data-reveal-state='visible'] {
+    transform: none;
+    transition: opacity 200ms ease;
+    transition-delay: 0ms;
+  }
+
+  .stage-fade-enter-active,
+  .stage-fade-leave-active {
+    transition: opacity 200ms ease;
+  }
+
+  .stage-fade-enter-from,
+  .stage-fade-leave-to {
+    transform: none;
+    filter: none;
+  }
+
+  .icon-morph {
+    transition: opacity 200ms ease;
+    transform: none !important;
+    filter: none !important;
   }
 }
 
@@ -260,6 +584,10 @@ button:active:not(:disabled),
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 1.5px solid var(--brand-ink);
   outline-offset: 0px;
+}
+
+.dark :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: rgba(252, 252, 252, 0.52);
 }
 
 input:-webkit-autofill,

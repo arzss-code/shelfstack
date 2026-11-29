@@ -182,7 +182,7 @@ const cardClasses = computed(() => {
   const theme =
     props.variant === 'light'
       ? 'bg-brand-canvas text-brand-ink border-brand-hair'
-      : 'bg-brand-ink text-brand-onink border-white/10'
+      : 'bg-[#16181f] dark:bg-[#1b1d24] text-white border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.32)]'
 
   return `${base} ${theme}`
 })

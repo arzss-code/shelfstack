@@ -7,7 +7,7 @@ test('beranda: hero + CTA katalog', async ({ page }) => {
   await expect(page).toHaveTitle(/ShelfStack/)
   await expect(
     page.getByRole('heading', {
-      name: 'Perlengkapan kerja dan ruang hidup yang dirancang tahan lama.',
+      name: 'Meja kerja rapi, fokus terjaga.',
     }),
   ).toBeVisible()
   await expect(page.getByRole('link', { name: 'Lihat Katalog' })).toBeVisible()

@@ -212,7 +212,8 @@ describe('Home Dynamic Features & Integrity', () => {
 
       expect(wrapper.find('[data-testid="flash-deals-timer"]').exists()).toBe(false)
       expect(wrapper.find('[data-testid="flash-deals-curated-badge"]').exists()).toBe(true)
-      expect(wrapper.text()).toContain('Koleksi Pilihan Resmi')
+      expect(wrapper.text()).toContain('Pilihan Kurator')
+      expect(wrapper.text()).not.toContain('Koleksi Pilihan Resmi')
     })
 
     it('menampilkan dan memperbarui timer setiap detik jika promoEndsAt diberikan dari data backend', () => {

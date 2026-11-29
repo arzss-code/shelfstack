@@ -92,6 +92,12 @@ export function useProductCard(getProduct: () => Product) {
     return null
   })
 
+  const secondaryImageUrl = computed(() => {
+    const product = getProduct()
+    if (!product.gallery_urls || product.gallery_urls.length === 0) return null
+    return product.gallery_urls.find((url) => Boolean(url) && url !== product.image_url) || null
+  })
+
   const navigateToDetail = () => {
     const product = getProduct()
     const target = product.slug || product.id
@@ -135,6 +141,7 @@ export function useProductCard(getProduct: () => Product) {
     formattedRating,
     stockStatusText,
     badgeInfo,
+    secondaryImageUrl,
     navigateToDetail,
     handleQuickAdd,
   }

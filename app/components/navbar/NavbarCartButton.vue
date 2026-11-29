@@ -40,7 +40,7 @@ const emit = defineEmits<{
           <span class="font-display text-sm font-bold text-white tabular-nums tracking-tight">
             {{ formattedTotalPrice }}
           </span>
-          <span class="text-[10px] text-brand-accent font-semibold flex items-center gap-0.5">
+          <span class="text-[10px] text-[#60a5fa] font-semibold flex items-center gap-0.5">
             Buka <i class="pi pi-arrow-right text-[8px]" />
           </span>
         </div>

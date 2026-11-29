@@ -10,11 +10,18 @@ useSeoMeta({
 const productStore = useProductStore()
 const toast = useUiToast()
 
-const featured = computed(() => productStore.products.slice(0, 4))
+const featured = computed(() => {
+  const list = productStore.products
+  return list.length >= 8 ? list.slice(4, 8) : list.slice(0, 4)
+})
 
 onMounted(async () => {
   try {
-    await productStore.fetchProducts()
+    if (typeof productStore.fetchAllProducts === 'function') {
+      await productStore.fetchAllProducts()
+    } else {
+      await productStore.fetchProducts()
+    }
   } catch (error: unknown) {
     toast.add({
       severity: 'error',
@@ -27,8 +34,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-16 sm:space-y-24">
+  <div class="space-y-12 sm:space-y-14 lg:space-y-16">
     <HomeHero />
+    <HomeCategoryShelf />
     <HomeAssurances />
     <HomeFeaturedCategories />
     <HomeFlashDeals />

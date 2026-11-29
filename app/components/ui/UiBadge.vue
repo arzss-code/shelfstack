@@ -13,25 +13,25 @@ const props = withDefaults(
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'solid-danger':
-      return 'bg-rose-600 text-white border-rose-600 font-bold'
+      return 'bg-rose-600 text-white font-bold'
     case 'success':
-      return 'bg-brand-success-tint text-brand-success-text border-brand-success-edge'
+      return 'bg-brand-success-tint text-brand-success-text'
     case 'warning':
-      return 'bg-brand-warning-tint text-brand-warning-text border-brand-warning-edge'
+      return 'bg-brand-warning-tint text-brand-warning-text'
     case 'danger':
-      return 'bg-brand-danger-tint text-brand-danger-text border-brand-danger-edge'
+      return 'bg-brand-danger-tint text-brand-danger-text'
     case 'info':
-      return 'bg-brand-accent-tint text-brand-accent-text border-brand-accent-edge'
+      return 'bg-brand-accent-tint text-brand-accent-text'
     case 'default':
     default:
-      return 'bg-brand-neutral-tint text-brand-muted border-brand-hair'
+      return 'bg-brand-neutral-tint text-brand-muted'
   }
 })
 </script>
 
 <template>
   <span
-    class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+    class="inline-flex items-center rounded-full border-0 badge-gloss px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
     :class="variantClasses"
   >
     {{ label }}

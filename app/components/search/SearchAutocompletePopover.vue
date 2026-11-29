@@ -14,10 +14,12 @@ const props = withDefaults(
     activeIndex: number
     recentSearches?: string[]
     popularTags?: readonly string[]
+    popoverId?: string
   }>(),
   {
     recentSearches: () => [],
     popularTags: () => [],
+    popoverId: 'instant-search-popover',
   },
 )
 
@@ -49,7 +51,7 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
   >
     <div
       v-if="isOpen"
-      id="instant-search-popover"
+      :id="popoverId"
       role="listbox"
       aria-label="Saran pencarian langsung"
       :aria-busy="isLoading ? 'true' : undefined"
@@ -247,15 +249,12 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
                   <i v-else class="pi pi-image text-brand-muted text-xs" aria-hidden="true" />
                 </div>
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-brand-ink truncate">
-                    {{ prod.name }}
-                  </p>
+                  <p class="text-xs font-semibold text-brand-ink truncate">{{ prod.name }}</p>
                   <p class="text-[10px] text-brand-muted truncate">
                     {{ prod.category || 'ShelfStack' }}
                   </p>
                 </div>
               </div>
-
               <div class="shrink-0 text-right">
                 <span class="text-xs font-bold text-brand-ink tabular">
                   {{ formatRupiah(prod.price) }}
@@ -273,7 +272,6 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
             </button>
           </div>
         </div>
-
         <!-- Section: Footer CTA "Lihat Semua Hasil" -->
         <div class="mt-1 pt-1 border-t border-brand-hair/60 px-1.5">
           <button
