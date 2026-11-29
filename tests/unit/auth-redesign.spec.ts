@@ -89,12 +89,8 @@ describe('Auth Redesign & Show Password Toggle', () => {
     expect(wrapper.text()).toContain('Silakan masuk untuk melanjutkan transaksi.')
 
     // Left visual showcase
-    expect(wrapper.text()).toContain('Sistem Kurasi & Belanja Terpadu')
-    expect(wrapper.text()).toContain('Katalog terverifikasi, pembayaran instan')
-    const video = wrapper.find('video')
-    expect(video.exists()).toBe(true)
-    expect(video.attributes('src')).toBe('/videos/auth-showcase.mp4')
-    expect(video.attributes('poster')).toBe('/images/auth-showcase.jpg')
+    expect(wrapper.text()).toContain('Furnitur dan perlengkapan kerja')
+    expect(wrapper.text()).toContain('Pilihan meja, kursi ergonomis, dan rak penyimpanan')
     const img = wrapper.find('img')
     expect(img.exists()).toBe(true)
     expect(img.attributes('src')).toBe('/images/auth-showcase.jpg')
