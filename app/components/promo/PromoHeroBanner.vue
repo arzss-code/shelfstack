@@ -10,35 +10,27 @@ defineEmits<{
 
 <template>
   <header
-    class="relative overflow-hidden rounded-card bg-brand-obsidian text-white p-6 sm:p-8 shadow-floating"
+    class="relative overflow-hidden rounded-[28px] bg-brand-obsidian text-white p-6 sm:p-8 lg:p-10 shadow-floating"
   >
-    <!-- Background Ambient Mesh Gradients -->
     <div
-      class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-blue-600/25 blur-3xl animate-pulse-slow"
-    />
-    <div
-      class="pointer-events-none absolute -bottom-20 -left-12 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl animate-pulse-slower"
-    />
-
-    <!-- Subtle Dot Matrix Background Texture -->
-    <div
-      class="pointer-events-none absolute inset-0 opacity-[0.06] bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"
+      class="pointer-events-none absolute -top-28 -right-20 h-72 w-72 rounded-full bg-brand-accent/20"
+      aria-hidden="true"
     />
 
     <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div class="space-y-2 max-w-xl">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+      <div class="space-y-2.5 max-w-xl">
+        <h1 class="m-0 font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.03em]">
           Voucher &amp; Promo Belanja
         </h1>
-        <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+        <p class="m-0 text-xs sm:text-sm text-white/75 leading-relaxed">
           Klaim voucher diskon dan nikmati potongan harga langsung saat checkout pesanan di
           ShelfStack.
         </p>
       </div>
 
       <!-- Search Bar -->
-      <div class="w-full sm:w-72 lg:w-80 shrink-0">
-        <div class="bg-white/10 backdrop-blur-md p-1 rounded-full border border-white/15">
+      <div class="w-full sm:w-80 shrink-0">
+        <div class="bg-white/10 p-1 rounded-full ring-1 ring-inset ring-white/15">
           <UiInput
             :model-value="modelValue"
             size="sm"
@@ -51,44 +43,3 @@ defineEmits<{
     </div>
   </header>
 </template>
-
-<style scoped>
-@keyframes pulse-slow {
-  0%,
-  100% {
-    transform: scale(1) translate(0, 0);
-    opacity: 0.25;
-  }
-  50% {
-    transform: scale(1.15) translate(-10px, 10px);
-    opacity: 0.4;
-  }
-}
-
-@keyframes pulse-slower {
-  0%,
-  100% {
-    transform: scale(1) translate(0, 0);
-    opacity: 0.2;
-  }
-  50% {
-    transform: scale(1.1) translate(15px, -15px);
-    opacity: 0.35;
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 8s ease-in-out infinite;
-}
-
-.animate-pulse-slower {
-  animation: pulse-slower 12s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-pulse-slow,
-  .animate-pulse-slower {
-    animation: none;
-  }
-}
-</style>

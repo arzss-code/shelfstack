@@ -10,6 +10,8 @@ import ProductRelatedSection from '~/components/product/ProductRelatedSection.vu
 import ProductRecentlyViewedSection from '~/components/product/ProductRecentlyViewedSection.vue'
 import ProductFlashSaleBanner from '~/components/promotions/ProductFlashSaleBanner.vue'
 import ProductShippingEstimator from '~/components/product/ProductShippingEstimator.vue'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import UiSkeleton from '~/components/ui/UiSkeleton.vue'
 import { useRecentlyViewed } from '~/composables/useRecentlyViewed'
 import { useFlashSale } from '~/composables/useFlashSale'
 
@@ -228,14 +230,22 @@ const onBuyNow = (payload: ProductSelectionPayload) => {
     </nav>
 
     <!-- Loading Skeleton View -->
-    <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 animate-pulse">
-      <div class="lg:col-span-5 aspect-square w-full bg-brand-field rounded-card" />
+    <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+      <div class="lg:col-span-5 space-y-3">
+        <UiSkeleton width="w-full" height="aspect-square h-auto" shape="card" />
+        <div class="flex gap-2.5">
+          <UiSkeleton v-for="n in 4" :key="n" width="w-14 shrink-0" height="h-14" shape="media" />
+        </div>
+      </div>
       <div class="lg:col-span-7 space-y-4">
-        <div class="h-4 w-32 bg-brand-field rounded-full" />
-        <div class="h-8 w-3/4 bg-brand-field rounded-full" />
-        <div class="h-6 w-1/3 bg-brand-field rounded-full" />
-        <div class="h-24 w-full bg-brand-field rounded-card" />
-        <div class="h-12 w-full bg-brand-field rounded-full" />
+        <UiSkeleton width="w-32" height="h-5" shape="pill" />
+        <UiSkeleton width="w-3/4" height="h-9" shape="pill" />
+        <UiSkeleton width="w-1/3" height="h-7" shape="pill" />
+        <UiSkeleton width="w-full" height="h-28" shape="card" />
+        <div class="flex gap-3">
+          <UiSkeleton width="w-36" height="h-12" shape="pill" />
+          <UiSkeleton width="flex-1" height="h-12" shape="pill" />
+        </div>
       </div>
     </div>
 
@@ -273,22 +283,17 @@ const onBuyNow = (payload: ProductSelectionPayload) => {
     </div>
 
     <!-- Product Not Found View -->
-    <div
-      v-else
-      class="text-center py-20 px-6 bg-brand-canvas-soft border border-dashed border-brand-hair rounded-card max-w-xl mx-auto space-y-4"
-    >
-      <div
-        class="w-14 h-14 rounded-full bg-brand-canvas border border-brand-hair flex items-center justify-center mx-auto text-brand-muted shadow-whisper"
-      >
-        <i class="pi pi-exclamation-triangle text-2xl" />
-      </div>
-      <h2 class="font-display text-2xl font-bold text-brand-ink m-0">Produk Tidak Ditemukan</h2>
-      <p class="font-body text-sm text-brand-muted m-0">
-        Produk yang Anda cari mungkin telah dihapus atau ID tidak valid dalam database katalog.
-      </p>
-      <UiButton to="/katalog" variant="primary" icon="pi-arrow-right" icon-pos="right">
-        Kembali ke Katalog
-      </UiButton>
+    <div v-else class="max-w-xl mx-auto py-10">
+      <UiEmptyState
+        mascot="not-found"
+        icon="pi-exclamation-triangle"
+        title="Produk Tidak Ditemukan"
+        description="Produk yang kamu cari mungkin sudah tidak tersedia atau alamat tautannya sudah berubah."
+        action-label="Kembali ke Katalog"
+        secondary-action-label="Ke Beranda"
+        @action="router.push('/katalog')"
+        @secondary-action="router.push('/')"
+      />
     </div>
   </div>
 </template>

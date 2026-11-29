@@ -67,16 +67,25 @@ const commitments: TrustCommitment[] = [
 ]
 
 const reviews = ref<FeaturedReview[]>(props.initialReviews)
+const isReviewsLoading = ref(false)
 const sectionRef = ref<HTMLElement | null>(null)
 useRevealOnScroll(sectionRef)
 
 try {
-  const { data: reviewsResponse } = useFetch<{
+  const { data: reviewsResponse, pending } = useFetch<{
     data: FeaturedReview[]
   }>('/api/reviews/featured', {
     lazy: true,
     server: false,
   })
+
+  watch(
+    () => Boolean(pending?.value),
+    (isPending) => {
+      isReviewsLoading.value = isPending
+    },
+    { immediate: true },
+  )
 
   watch(
     () => reviewsResponse.value?.data,
@@ -140,11 +149,7 @@ const featuredReviews = computed<FeaturedReview[]>(() => reviews.value.slice(0, 
                 <p class="font-display text-sm font-bold text-brand-ink m-0 truncate">
                   {{ review.reviewer_name }}
                 </p>
-                <span
-                  class="inline-flex items-center rounded-full bg-brand-success-tint text-brand-success-text badge-gloss px-2.5 py-0.5 text-[10px] font-semibold"
-                >
-                  Pembeli Terverifikasi
-                </span>
+                <UiBadge label="Pembeli Terverifikasi" variant="success" />
               </div>
               <div
                 role="img"
@@ -194,6 +199,30 @@ const featuredReviews = computed<FeaturedReview[]>(() => reviews.value.slice(0, 
             />
           </NuxtLink>
         </article>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton for Async Verified Reviews -->
+    <div
+      v-else-if="isReviewsLoading"
+      class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4"
+      aria-hidden="true"
+    >
+      <div
+        v-for="n in 3"
+        :key="n"
+        class="rounded-[22px] bg-brand-canvas dark:bg-brand-canvas-soft p-4 shadow-shop-sm space-y-3"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1.5 w-1/2">
+            <UiSkeleton width="w-28" height="h-4" shape="pill" />
+            <UiSkeleton width="w-24" height="h-4" shape="pill" />
+          </div>
+          <UiSkeleton width="w-16" height="h-3.5" shape="pill" />
+        </div>
+        <UiSkeleton width="w-full" height="h-3.5" />
+        <UiSkeleton width="w-5/6" height="h-3.5" />
+        <UiSkeleton width="w-full" height="h-11" shape="media" />
       </div>
     </div>
 

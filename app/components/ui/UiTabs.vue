@@ -65,7 +65,7 @@ const onKeydown = (event: KeyboardEvent) => {
     :id="tablistId"
     role="tablist"
     :aria-label="ariaLabel || undefined"
-    class="rounded-card sm:rounded-full border border-brand-hair bg-brand-canvas-soft p-1 transition-all"
+    class="rounded-card sm:rounded-full border border-brand-hair bg-brand-canvas-soft p-1 transition-colors"
     :class="[
       fullWidth
         ? 'flex w-full items-center gap-1 overflow-x-auto no-scrollbar scroll-smooth'

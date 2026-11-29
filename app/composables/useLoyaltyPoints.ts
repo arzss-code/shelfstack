@@ -6,6 +6,7 @@ import type {
   UserCoinsSummary,
 } from '~~/shared/schemas/loyalty-coin'
 import { useUiToast } from './useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export const useLoyaltyPoints = () => {
   let summary = ref<UserCoinsSummary | null>(null)
@@ -98,11 +99,7 @@ export const useLoyaltyPoints = () => {
       await fetchExchangeCatalog()
       return true
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'data' in err
-          ? (err as { data?: { message?: string } }).data?.message ||
-            'Gagal mengklaim bonus sambutan.'
-          : 'Gagal mengklaim bonus sambutan.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal mengklaim bonus sambutan.')
       error.value = msg
       toast.show({
         title: 'Pemberitahuan',
@@ -138,10 +135,7 @@ export const useLoyaltyPoints = () => {
       await fetchExchangeCatalog()
       return true
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'data' in err
-          ? (err as { data?: { message?: string } }).data?.message || 'Gagal menukarkan koin.'
-          : 'Gagal menukarkan koin.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal menukarkan koin.')
       error.value = msg
       toast.show({
         title: 'Gagal Menukar Koin',

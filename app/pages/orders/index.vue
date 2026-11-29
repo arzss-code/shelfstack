@@ -164,21 +164,21 @@ const handleReviewSuccess = () => {
 
         <!-- Loading Skeleton -->
         <div v-if="loading" role="status" aria-busy="true" class="space-y-3">
-          <span class="sr-only">Memuat riwayat pesanan…</span>
+          <span class="sr-only">Memuat riwayat pesanan...</span>
           <div
             v-for="i in 3"
             :key="i"
-            class="p-4 rounded-card border border-brand-hair bg-brand-canvas space-y-3"
+            class="p-4 sm:p-5 rounded-[24px] shadow-shop-sm bg-brand-canvas space-y-3"
           >
             <div class="flex items-center justify-between gap-3">
-              <UiSkeleton width="w-36" height="h-4" />
+              <UiSkeleton width="w-36" height="h-4" shape="pill" />
               <UiSkeleton width="w-20" height="h-5" shape="pill" />
             </div>
             <div class="flex items-center gap-3">
-              <UiSkeleton width="w-14" height="h-14" class="shrink-0" />
+              <UiSkeleton width="w-14" height="h-14" shape="media" class="shrink-0" />
               <div class="flex-1 min-w-0 space-y-2">
-                <UiSkeleton width="w-3/5" height="h-4" />
-                <UiSkeleton width="w-28" height="h-3" />
+                <UiSkeleton width="w-3/5" height="h-4" shape="pill" />
+                <UiSkeleton width="w-28" height="h-3" shape="pill" />
               </div>
             </div>
           </div>
@@ -187,9 +187,10 @@ const handleReviewSuccess = () => {
         <!-- Empty State: No orders at all -->
         <UiEmptyState
           v-else-if="statusCounts.all === 0 && orders.length === 0"
+          mascot="empty-bag"
           icon="pi-inbox"
           title="Belum Ada Riwayat Pesanan"
-          description="Anda belum pernah melakukan pemesanan. Jelajahi katalog untuk menemukan produk pilihan."
+          description="Kamu belum pernah melakukan pemesanan. Jelajahi katalog untuk menemukan produk pilihan."
           action-label="Mulai Belanja"
           @action="router.push('/katalog')"
         />
@@ -197,9 +198,10 @@ const handleReviewSuccess = () => {
         <!-- Empty State: Filter / search yields nothing -->
         <UiEmptyState
           v-else-if="filteredOrders.length === 0"
+          mascot="empty-search"
           icon="pi-search"
           title="Tidak Ada Pesanan Ditemukan"
-          description="Tidak ada pesanan yang cocok dengan tab status atau kata kunci pencarian Anda."
+          description="Tidak ada pesanan yang cocok dengan tab status atau kata kunci pencarian saat ini."
           action-label="Reset Filter"
           @action="resetFilters"
         />

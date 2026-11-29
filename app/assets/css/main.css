@@ -101,27 +101,49 @@
 
   /* Palet Warna - Light Mode (Near-Black Ink on Pure Canvas + Refined Subtle Accents) */
   --brand-canvas: #ffffff;
+  --brand-canvas-rgb: 255 255 255;
   --brand-canvas-soft: #f8f8f9;
+  --brand-canvas-soft-rgb: 248 248 249;
   --brand-field: #f2f3f5;
+  --brand-field-rgb: 242 243 245;
   --brand-ink: #141414;
+  --brand-ink-rgb: 20 20 20;
   --brand-ink-soft: #262626;
+  --brand-ink-soft-rgb: 38 38 38;
   --brand-onink: #ffffff;
+  --brand-onink-rgb: 255 255 255;
   --brand-inkhover: #2e2e2e;
+  --brand-inkhover-rgb: 46 46 46;
   --brand-body: #141414;
+  --brand-body-rgb: 20 20 20;
   --brand-muted: #5c5f64;
+  --brand-muted-rgb: 92 95 100;
   --brand-faint: #6f7279;
+  --brand-faint-rgb: 111 114 121;
   --brand-hair: #e4e5e7;
+  --brand-hair-rgb: 228 229 231;
   --brand-hairsoft: #f0f1f3;
+  --brand-hairsoft-rgb: 240 241 243;
   --brand-soft: #f8f8f9;
+  --brand-soft-rgb: 248 248 249;
   --brand-accent: #0066ff;
+  --brand-accent-rgb: 0 102 255;
   --brand-accent-hover: #0052cc;
+  --brand-accent-hover-rgb: 0 82 204;
   --brand-cobalt: #0066ff;
+  --brand-cobalt-rgb: 0 102 255;
   --brand-cobaltdeep: #0052cc;
+  --brand-cobaltdeep-rgb: 0 82 204;
   --brand-strip: #141414;
+  --brand-strip-rgb: 20 20 20;
   --brand-success: #00875a;
+  --brand-success-rgb: 0 135 90;
   --brand-warning: #f59e0b;
+  --brand-warning-rgb: 245 158 11;
   --brand-danger: #e41e3f;
+  --brand-danger-rgb: 228 30 63;
   --brand-obsidian: #12131a;
+  --brand-obsidian-rgb: 18 19 26;
 
   /* Status ramp: satu resep untuk badge, alert, toast, dan tint tabel.
      Tiap status punya tiga lapis, yaitu warna teks, latar, dan garis tepi. */
@@ -137,9 +159,13 @@
 
   /* Teks status di atas tint, langkah lebih gelap agar kontras tetap di atas 4.5:1. */
   --brand-success-text: #006b47;
+  --brand-success-text-rgb: 0 107 71;
   --brand-warning-text: #92400e;
+  --brand-warning-text-rgb: 146 64 14;
   --brand-danger-text: #b3152f;
+  --brand-danger-text-rgb: 179 21 47;
   --brand-accent-text: #0044b3;
+  --brand-accent-text-rgb: 0 68 179;
 
   /* Geometri & Sudut Lengkung Standar: Refined Architectural Scale (Anti-Bubbly) */
   --radius-sm: 8px;
@@ -171,6 +197,7 @@
   /* Kurva Motion (Emil Design Engineering & Compositor-Only Transitions) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-icon: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -179,27 +206,49 @@
 .dark {
   color-scheme: dark;
   --brand-canvas: #0c0d0e;
+  --brand-canvas-rgb: 12 13 14;
   --brand-canvas-soft: #17181a;
+  --brand-canvas-soft-rgb: 23 24 26;
   --brand-field: #1e2022;
+  --brand-field-rgb: 30 32 34;
   --brand-ink: #fcfcfc;
+  --brand-ink-rgb: 252 252 252;
   --brand-ink-soft: #e2e2e2;
+  --brand-ink-soft-rgb: 226 226 226;
   --brand-onink: #0c0d0e;
+  --brand-onink-rgb: 12 13 14;
   --brand-inkhover: #d1d1d1;
+  --brand-inkhover-rgb: 209 209 209;
   --brand-body: #f0f0f0;
+  --brand-body-rgb: 240 240 240;
   --brand-muted: #9e9e9e;
+  --brand-muted-rgb: 158 158 158;
   --brand-faint: #8a8d94;
+  --brand-faint-rgb: 138 141 148;
   --brand-hair: #23252a;
+  --brand-hair-rgb: 35 37 42;
   --brand-hairsoft: #1b1d21;
+  --brand-hairsoft-rgb: 27 29 33;
   --brand-soft: #17181a;
+  --brand-soft-rgb: 23 24 26;
   --brand-accent: #0066ff;
+  --brand-accent-rgb: 0 102 255;
   --brand-accent-hover: #3385ff;
+  --brand-accent-hover-rgb: 51 133 255;
   --brand-cobalt: #0066ff;
+  --brand-cobalt-rgb: 0 102 255;
   --brand-cobaltdeep: #3385ff;
+  --brand-cobaltdeep-rgb: 51 133 255;
   --brand-strip: #000000;
+  --brand-strip-rgb: 0 0 0;
   --brand-success: #00a86b;
+  --brand-success-rgb: 0 168 107;
   --brand-warning: #fbbf24;
+  --brand-warning-rgb: 251 191 36;
   --brand-danger: #ff5c78;
+  --brand-danger-rgb: 255 92 120;
   --brand-obsidian: #12131a;
+  --brand-obsidian-rgb: 18 19 26;
 
   --brand-success-tint: rgb(0 168 107 / 0.16);
   --brand-success-edge: rgb(0 168 107 / 0.4);
@@ -212,9 +261,13 @@
   --brand-neutral-tint: #1e2022;
 
   --brand-success-text: #4ade9f;
+  --brand-success-text-rgb: 74 222 159;
   --brand-warning-text: #ffc65c;
+  --brand-warning-text-rgb: 255 198 92;
   --brand-danger-text: #ff8fa3;
+  --brand-danger-text-rgb: 255 143 163;
   --brand-accent-text: #7fb0ff;
+  --brand-accent-text-rgb: 127 176 255;
 
   --shadow-whisper: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-nav: 0 1px 12px rgba(0, 0, 0, 0.4);
@@ -277,7 +330,16 @@ dialog:modal,
 .storefront h2,
 .storefront h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.media-hairline {
+  outline: 1px solid oklch(0 0 0 / 0.08);
+  outline-offset: -1px;
+}
+
+.dark .media-hairline {
+  outline-color: oklch(1 0 0 / 0.1);
 }
 
 /* Micro-interaction tactile push feedback */
@@ -339,24 +401,6 @@ button:active:not(:disabled),
   100% {
     transform: translateX(0);
   }
-}
-
-@keyframes hero-card-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -6px;
-  }
-}
-
-.hero-float-card {
-  animation: hero-card-float 6s ease-in-out infinite;
-}
-
-.hero-float-card:hover {
-  animation-play-state: paused;
 }
 
 .hero-roll-mask {
@@ -477,7 +521,6 @@ button:active:not(:disabled),
 
   .hero-roll-item,
   .hero-pop-item,
-  .hero-float-card,
   .rail-enter-next,
   .rail-enter-prev {
     animation: none;

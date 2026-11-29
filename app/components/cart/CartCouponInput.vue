@@ -75,7 +75,9 @@ const couponExtraInfo = computed(() => {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono text-xs font-bold text-brand-ink uppercase tracking-wider">
+              <span
+                class="font-display tabular-nums text-xs font-bold text-brand-ink uppercase tracking-wider"
+              >
                 {{ cartStore.appliedCoupon.code }}
               </span>
               <span
@@ -133,7 +135,7 @@ const couponExtraInfo = computed(() => {
       v-else
       type="button"
       :class="[
-        'group flex w-full items-center justify-between rounded-xl border border-brand-hair bg-brand-canvas text-left transition-all hover:border-brand-ink hover:shadow-whisper cursor-pointer',
+        'group flex w-full items-center justify-between rounded-xl border border-brand-hair bg-brand-canvas text-left transition-[border-color,box-shadow] hover:border-brand-ink hover:shadow-whisper cursor-pointer',
         props.compact ? 'p-2.5' : 'p-3',
       ]"
       @click="handleOpenModal"
@@ -168,7 +170,7 @@ const couponExtraInfo = computed(() => {
           Pilih
         </span>
         <i
-          class="pi pi-chevron-right text-[11px] text-brand-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-ink"
+          class="pi pi-chevron-right text-[11px] text-brand-muted transition-transform [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 group-hover:text-brand-ink"
         />
       </div>
     </button>

@@ -84,12 +84,12 @@ const handleDeleteAvatar = () => {
 </script>
 
 <template>
-  <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper">
+  <UiCard surface="shop">
     <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6">
       <!-- Avatar Preview with Camera Overlay -->
       <div class="relative shrink-0 group">
         <div
-          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-brand-hair overflow-hidden bg-brand-canvas-soft flex items-center justify-center shadow-whisper relative"
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-full ring-2 ring-brand-hairsoft overflow-hidden bg-brand-canvas-soft flex items-center justify-center shadow-shop-sm relative"
         >
           <img
             v-if="avatarUrl"
@@ -178,5 +178,5 @@ const handleDeleteAvatar = () => {
         </p>
       </div>
     </div>
-  </div>
+  </UiCard>
 </template>

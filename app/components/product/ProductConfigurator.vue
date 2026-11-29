@@ -209,7 +209,7 @@ watch(
             type="button"
             aria-label="Kurangi jumlah"
             :disabled="quantity <= 1 || isOutOfStock"
-            class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-brand-canvas text-brand-ink flex items-center justify-center hover:bg-brand-canvas-soft active:scale-95 transition-all cursor-pointer border-0 disabled:opacity-40 shadow-xs"
+            class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-brand-canvas text-brand-ink flex items-center justify-center hover:bg-brand-canvas-soft active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer border-0 disabled:opacity-40 shadow-xs"
             @click="decrementQty"
           >
             <i class="pi pi-minus text-xs" />
@@ -221,7 +221,7 @@ watch(
             pattern="[0-9]*"
             aria-label="Jumlah unit pesanan"
             :disabled="isOutOfStock"
-            class="w-10 text-center font-display font-bold text-sm text-brand-ink bg-transparent border-0 outline-none tabular-nums focus:bg-brand-canvas focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand-ink rounded-sm transition-all py-1 select-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            class="w-10 text-center font-display font-bold text-sm text-brand-ink bg-transparent border-0 outline-none tabular-nums focus:bg-brand-canvas focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand-ink rounded-sm transition-colors py-1 select-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             @focus="($event.target as HTMLInputElement).select()"
             @input="handleQuantityInput"
             @blur="handleQuantityBlur"
@@ -231,7 +231,7 @@ watch(
             type="button"
             aria-label="Tambah jumlah"
             :disabled="quantity >= maxQuantity || isOutOfStock"
-            class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-brand-canvas text-brand-ink flex items-center justify-center hover:bg-brand-canvas-soft active:scale-95 transition-all cursor-pointer border-0 disabled:opacity-40 shadow-xs"
+            class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-full bg-brand-canvas text-brand-ink flex items-center justify-center hover:bg-brand-canvas-soft active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer border-0 disabled:opacity-40 shadow-xs"
             @click="incrementQty"
           >
             <i class="pi pi-plus text-xs" />
@@ -268,18 +268,18 @@ watch(
 
     <!-- Fulfillment & Dispatch Assurance Strip -->
     <div
-      class="pt-4 border-t border-brand-hairsoft flex items-center justify-between text-xs text-brand-muted"
+      class="pt-4 border-t border-brand-hairsoft flex flex-wrap items-center justify-between gap-2 text-xs text-brand-muted"
     >
       <div class="flex items-center gap-1.5">
-        <i class="pi pi-truck text-brand-ink text-xs" />
-        <span>Gudang Jakarta</span>
+        <i class="pi pi-truck text-brand-ink text-xs" aria-hidden="true" />
+        <span>Hub Pusat Semarang</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <i class="pi pi-shield text-brand-success text-xs" />
+        <i class="pi pi-shield text-brand-success text-xs" aria-hidden="true" />
         <span>Garansi Toko Resmi</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <i class="pi pi-lock text-brand-ink text-xs" />
+        <i class="pi pi-lock text-brand-ink text-xs" aria-hidden="true" />
         <span>Midtrans Terenkripsi</span>
       </div>
     </div>

@@ -100,7 +100,7 @@ const formatRupiah = (cents: number): string => {
           v-model="searchQuery"
           type="text"
           placeholder="Cari nama produk..."
-          class="w-full rounded-field border border-brand-hair bg-brand-canvas-soft pl-8 pr-3 py-1.5 text-xs text-brand-ink placeholder:text-brand-faint focus:border-brand-ink focus:bg-brand-canvas focus:outline-none transition-colors"
+          class="w-full rounded-field border border-brand-hair bg-brand-canvas-soft pl-8 pr-3 py-1.5 text-xs text-brand-ink placeholder:text-brand-faint focus:border-brand-ink focus:bg-brand-canvas focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 transition-colors"
           @input="searchProducts(searchQuery)"
         />
       </div>

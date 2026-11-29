@@ -121,7 +121,7 @@ const handleClick = () => {
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
           <span
-            class="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-ink bg-brand-canvas-soft px-1.5 py-0.5 rounded border border-brand-hairsoft shrink-0"
+            class="font-display tabular-nums text-[10px] font-bold uppercase tracking-wider text-brand-ink bg-brand-canvas-soft px-1.5 py-0.5 rounded border border-brand-hairsoft shrink-0"
           >
             {{ coupon.code }}
           </span>
@@ -154,7 +154,7 @@ const handleClick = () => {
           <div
             v-else
             :class="[
-              'flex h-4 w-4 items-center justify-center rounded-full border transition-all',
+              'flex h-4 w-4 items-center justify-center rounded-full border transition-[border-color,background-color]',
               selected
                 ? 'border-brand-ink bg-brand-ink text-brand-onink'
                 : 'border-brand-hair bg-brand-canvas group-hover:border-brand-ink',
@@ -203,7 +203,7 @@ const handleClick = () => {
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
           <span
-            class="font-mono text-[10px] font-bold uppercase tracking-wider text-brand-muted bg-brand-field px-1.5 py-0.5 rounded border border-brand-hairsoft shrink-0"
+            class="font-display tabular-nums text-[10px] font-bold uppercase tracking-wider text-brand-muted bg-brand-field px-1.5 py-0.5 rounded border border-brand-hairsoft shrink-0"
           >
             {{ coupon.code }}
           </span>

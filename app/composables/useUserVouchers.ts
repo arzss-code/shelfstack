@@ -2,6 +2,7 @@ import { tryUseNuxtApp, useState } from '#imports'
 import { computed, ref } from 'vue'
 import type { UserVoucherItem, VoucherWalletResponse } from '~~/shared/schemas/user-voucher'
 import { useUiToast } from './useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export const useUserVouchers = () => {
   let claimedVouchers = ref<UserVoucherItem[]>([])
@@ -41,11 +42,7 @@ export const useUserVouchers = () => {
         historyVouchers.value = response.data.history || []
       }
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'data' in err
-          ? (err as { data?: { message?: string } }).data?.message || 'Gagal memuat daftar voucher.'
-          : 'Gagal memuat daftar voucher.'
-      error.value = msg
+      error.value = sanitizeUserErrorMessage(err, 'Gagal memuat daftar voucher.')
     } finally {
       isLoading.value = false
     }
@@ -73,10 +70,7 @@ export const useUserVouchers = () => {
       await fetchVouchers()
       return true
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'data' in err
-          ? (err as { data?: { message?: string } }).data?.message || 'Gagal mengklaim voucher.'
-          : 'Gagal mengklaim voucher.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal mengklaim voucher.')
       error.value = msg
       toast.show({
         title: 'Klaim Voucher Gagal',
@@ -111,10 +105,7 @@ export const useUserVouchers = () => {
       await fetchVouchers()
       return true
     } catch (err: unknown) {
-      const msg =
-        err && typeof err === 'object' && 'data' in err
-          ? (err as { data?: { message?: string } }).data?.message || 'Gagal mengklaim kode kupon.'
-          : 'Gagal mengklaim kode kupon.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal mengklaim kode kupon.')
       error.value = msg
       toast.show({
         title: 'Klaim Voucher Gagal',

@@ -94,82 +94,65 @@ const {
     </div>
 
     <!-- Auth Guard Check -->
-    <UiCard v-if="!user" class="mx-auto max-w-md space-y-4 p-8 text-center">
+    <UiCard v-if="!user" surface="shop" class="mx-auto max-w-md space-y-4 p-8 text-center">
       <div
         class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-brand-ink"
       >
-        <i class="pi pi-lock text-lg" />
+        <i class="pi pi-lock text-lg" aria-hidden="true" />
       </div>
       <div>
         <h2 class="m-0 font-display font-bold text-base text-brand-ink">Login Diperlukan</h2>
         <p class="m-0 mt-1.5 font-body text-xs leading-relaxed text-brand-muted">
-          Silakan masuk ke akun Anda untuk memastikan alamat pengiriman tersimpan aman dan riwayat
-          pesanan dapat dipantau langsung.
+          Masuk ke akun ShelfStack agar alamat pengiriman tersimpan aman dan status pesanan dapat
+          dipantau langsung.
         </p>
       </div>
       <UiButton
         to="/auth/login?redirect=/checkout"
         variant="primary"
-        size="sm"
-        class="w-full justify-center rounded-full py-2.5"
+        size="md"
+        class="w-full min-h-[44px]"
       >
         Masuk ke Akun
       </UiButton>
     </UiCard>
 
     <!-- Empty Cart Check -->
-    <UiCard
+    <div
       v-else-if="cartStore.isEmpty && !isOrderPlaced && !isSubmitting"
-      class="mx-auto max-w-md space-y-4 px-6 py-16 text-center"
+      class="mx-auto max-w-lg py-6"
     >
-      <div
-        class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-brand-muted"
-      >
-        <i class="pi pi-shopping-bag text-lg" />
-      </div>
-      <div>
-        <h2 class="m-0 font-display font-bold text-base text-brand-ink">
-          Keranjang Belanja Kosong
-        </h2>
-        <p class="m-0 mt-1 text-xs text-brand-muted">
-          Tidak ada produk yang siap di-checkout. Silakan pilih barang dari etalase kurasi terlebih
-          dahulu.
-        </p>
-      </div>
-      <UiButton to="/katalog" variant="primary" size="sm" class="rounded-full px-5">
-        Kembali ke Katalog
-      </UiButton>
-    </UiCard>
+      <UiEmptyState
+        mascot="empty-bag"
+        icon="pi-shopping-bag"
+        title="Keranjang Belanja Kosong"
+        description="Belum ada produk yang siap di-checkout. Pilih perlengkapan dari katalog terlebih dahulu."
+        action-label="Kembali ke Katalog"
+        @action="navigateTo('/katalog')"
+      />
+    </div>
 
     <!-- Checkout Main Content -->
     <div v-else class="grid grid-cols-1 gap-8 lg:grid-cols-12">
       <!-- Left Column: Delivery Form, Shipping Option, Payment Gateway -->
       <section class="space-y-6 lg:col-span-7" aria-labelledby="shipping-heading">
         <!-- Error Alert -->
-        <div
-          v-if="generalError"
-          class="flex items-start gap-3 rounded-card border border-red-200 bg-red-50 p-4 text-xs text-red-700 shadow-2xs"
-        >
-          <i class="pi pi-exclamation-circle mt-0.5 shrink-0 text-base text-red-600" />
-          <span class="leading-relaxed">{{ generalError }}</span>
-        </div>
+        <UiAlert v-if="generalError" tone="danger" title="Kendala Checkout">
+          {{ generalError }}
+        </UiAlert>
 
         <!-- Payment Processing Banner -->
-        <div
-          v-if="isOrderPlaced && createdOrderId"
-          class="flex flex-col items-start justify-between gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 shadow-2xs sm:flex-row sm:items-center"
-        >
-          <div class="flex items-center gap-3">
-            <i class="pi pi-spin pi-spinner shrink-0 text-base text-emerald-600" />
+        <UiAlert v-if="isOrderPlaced && createdOrderId" tone="success">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span>Pesanan berhasil dibuat. Menyiapkan popup pembayaran resmi Midtrans...</span>
+            <NuxtLink
+              :to="`/orders/${createdOrderId}`"
+              class="shrink-0 font-semibold text-brand-success-text underline hover:opacity-80"
+            >
+              Buka Pesanan &rarr;
+            </NuxtLink>
           </div>
-          <NuxtLink
-            :to="`/orders/${createdOrderId}`"
-            class="shrink-0 font-semibold text-emerald-800 underline hover:text-emerald-950"
-          >
-            Buka Pesanan &rarr;
-          </NuxtLink>
-        </div>
+        </UiAlert>
 
         <!-- Step 1: Delivery Address Form (Modular Component) -->
         <CheckoutAddressForm

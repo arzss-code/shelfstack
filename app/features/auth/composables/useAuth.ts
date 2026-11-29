@@ -2,6 +2,7 @@ import { tryUseNuxtApp } from '#imports'
 import { computed, ref, watch } from 'vue'
 import type { User } from '@supabase/supabase-js'
 import type { Database } from '~/types/database.types'
+import { sanitizeAuthErrorMessage } from '~/utils/error-message'
 
 export interface UserProfile {
   id: string
@@ -11,22 +12,8 @@ export interface UserProfile {
   avatar_url?: string | null
 }
 
-const SUPABASE_ERROR_ID: Array<[RegExp, string]> = [
-  [/user already registered/i, 'Email sudah terdaftar. Silakan masuk.'],
-  [/invalid login credentials/i, 'Email atau password salah.'],
-  [/password should be at least/i, 'Password terlalu lemah (minimal 8 karakter).'],
-  [/email not confirmed/i, 'Email belum dikonfirmasi. Cek inbox kamu.'],
-  [/too many requests/i, 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'],
-  [
-    /email link is invalid or has expired/i,
-    'Tautan reset password sudah tidak berlaku. Minta ulang.',
-  ],
-  [/user not found/i, 'Email tidak ditemukan. Periksa kembali alamat email Anda.'],
-]
-
 function toIndonesianMessage(error: { message: string }, fallback: string) {
-  const found = SUPABASE_ERROR_ID.find(([re]) => re.test(error.message))
-  return found ? found[1] : error.message || fallback
+  return sanitizeAuthErrorMessage(error, fallback)
 }
 
 /** Session + profile + role. Satu-satunya tempat UI bertanya "siapa yang login". */

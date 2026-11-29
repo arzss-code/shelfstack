@@ -178,7 +178,8 @@ watch(
 )
 
 const cardClasses = computed(() => {
-  const base = 'shadow-floating border whitespace-nowrap transition-all duration-150 select-none'
+  const base =
+    'shadow-floating border whitespace-nowrap transition-[opacity,transform,background-color] duration-150 select-none'
   const theme =
     props.variant === 'light'
       ? 'bg-brand-canvas text-brand-ink border-brand-hair'
@@ -206,7 +207,7 @@ const cardClasses = computed(() => {
         enter-active-class="transition duration-150 ease-out"
         enter-from-class="opacity-0 scale-95"
         enter-to-class="opacity-100 scale-100"
-        leave-active-class="transition duration-100 ease-in"
+        leave-active-class="transition-[opacity,transform] duration-150 ease-out"
         leave-from-class="opacity-100 scale-100"
         leave-to-class="opacity-0 scale-95"
       >
@@ -241,7 +242,7 @@ const cardClasses = computed(() => {
     <!-- Fallback Local Tooltip Container (Bila teleport dinonaktifkan) -->
     <div
       v-else-if="!teleport && !disabled && (text || $slots.content)"
-      class="absolute pointer-events-none opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-all duration-200 ease-out z-50 hidden sm:block"
+      class="absolute pointer-events-none opacity-0 invisible group-hover/tooltip:opacity-100 group-hover/tooltip:visible transition-[opacity,visibility,transform] duration-200 ease-out z-50 hidden sm:block"
       role="tooltip"
     >
       <div

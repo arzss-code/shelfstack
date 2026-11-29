@@ -1,13 +1,9 @@
 import { ref, computed } from 'vue'
 import type { UserAddress, CreateAddressInput, UpdateAddressInput } from '~~/shared/schemas/address'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 function getErrorMessage(err: unknown, fallback: string): string {
-  if (err && typeof err === 'object') {
-    const dataErr = err as { data?: { message?: string } }
-    if (dataErr.data?.message) return dataErr.data.message
-    if (err instanceof Error && err.message) return err.message
-  }
-  return fallback
+  return sanitizeUserErrorMessage(err, fallback)
 }
 
 export function useAddresses() {

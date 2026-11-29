@@ -180,18 +180,15 @@ onMounted(() => {
         <i class="pi pi-chevron-left text-xs" aria-hidden="true" />
       </button>
 
-      <div
-        v-if="isLoading"
-        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 animate-pulse"
-      >
+      <div v-if="isLoading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
           v-for="n in 4"
           :key="n"
-          class="rounded-[24px] border-0 shadow-shop-sm bg-brand-canvas p-3 space-y-2.5"
+          class="rounded-[24px] shadow-shop-sm bg-brand-canvas p-3 space-y-2.5"
         >
-          <div class="aspect-square w-full rounded-[18px] bg-brand-field" />
-          <div class="h-3 w-2/3 rounded bg-brand-field" />
-          <div class="h-3 w-1/3 rounded bg-brand-field" />
+          <UiSkeleton width="w-full" height="aspect-square h-auto" shape="media" />
+          <UiSkeleton width="w-2/3" height="h-3.5" shape="pill" />
+          <UiSkeleton width="w-1/3" height="h-3" shape="pill" />
         </div>
       </div>
 

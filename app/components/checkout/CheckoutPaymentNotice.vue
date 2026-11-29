@@ -6,7 +6,7 @@ const paymentChannels = ['QRIS', 'GoPay', 'ShopeePay', 'BCA VA', 'Mandiri VA', '
 </script>
 
 <template>
-  <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper space-y-4">
+  <UiCard surface="shop" class="space-y-4">
     <!-- Header -->
     <div class="flex items-center justify-between pb-3 border-b border-brand-hairsoft">
       <div class="flex items-center gap-2">
@@ -17,7 +17,9 @@ const paymentChannels = ['QRIS', 'GoPay', 'ShopeePay', 'BCA VA', 'Mandiri VA', '
     </div>
 
     <!-- Payment Notice Body -->
-    <div class="p-4 bg-brand-canvas-soft/60 rounded-xl border border-brand-hairsoft space-y-3">
+    <div
+      class="p-4 bg-brand-canvas-soft/80 rounded-[18px] ring-1 ring-inset ring-brand-hairsoft space-y-3"
+    >
       <div class="flex items-start gap-3">
         <div
           class="w-8 h-8 rounded-lg bg-brand-ink text-brand-onink flex items-center justify-center shrink-0 mt-0.5"
@@ -33,12 +35,7 @@ const paymentChannels = ['QRIS', 'GoPay', 'ShopeePay', 'BCA VA', 'Mandiri VA', '
                   : 'Gateway Pembayaran Aman Terverifikasi'
               }}
             </h3>
-            <span
-              v-if="isSandbox"
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"
-            >
-              Sandbox
-            </span>
+            <UiBadge v-if="isSandbox" label="Sandbox" variant="warning" />
           </div>
           <p class="text-xs text-brand-muted m-0 mt-1 leading-relaxed">
             <template v-if="isSandbox">
@@ -83,5 +80,5 @@ const paymentChannels = ['QRIS', 'GoPay', 'ShopeePay', 'BCA VA', 'Mandiri VA', '
         <span>Lisensi Resmi Bank Indonesia</span>
       </div>
     </div>
-  </div>
+  </UiCard>
 </template>

@@ -3,6 +3,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useCartStore } from '~/features/cart/stores/cart'
 import type { UiTabItem } from '~/components/ui/UiTabs.vue'
 import type { PromoCoupon } from '~/types/promo'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
 import PromoHeroBanner from '~/components/promo/PromoHeroBanner.vue'
 import PromoFreeShippingCard from '~/components/promo/PromoFreeShippingCard.vue'
 import PromoVoucherCard from '~/components/promo/PromoVoucherCard.vue'
@@ -50,9 +52,10 @@ const fetchCoupons = async () => {
     const res = await $fetch<{ status: string; data: PromoCoupon[] }>('/api/coupons')
     if (res?.data) coupons.value = res.data
   } catch (err: unknown) {
-    const fetchErr = err as { data?: { message?: string } }
-    errorMessage.value =
-      fetchErr?.data?.message || 'Gagal memuat daftar voucher promo. Silakan coba kembali.'
+    errorMessage.value = sanitizeUserErrorMessage(
+      err,
+      'Daftar voucher promo belum dapat dimuat. Silakan coba kembali.',
+    )
   } finally {
     loading.value = false
   }
@@ -186,26 +189,27 @@ const resetFilters = () => {
       <div
         v-for="n in 6"
         :key="n"
-        class="p-4 rounded-card border border-brand-hair bg-brand-canvas flex gap-4"
+        class="p-4 rounded-[24px] shadow-shop-sm bg-brand-canvas flex gap-4"
       >
-        <UiSkeleton width="w-28" height="h-32" />
-        <div class="flex-1 space-y-2 py-2">
-          <UiSkeleton width="w-3/4" height="h-5" />
-          <UiSkeleton width="w-1/2" height="h-4" />
-          <UiSkeleton width="w-full" height="h-9" class="mt-4" />
+        <UiSkeleton width="w-24 shrink-0" height="h-28" shape="media" />
+        <div class="flex-1 space-y-2.5 py-1">
+          <UiSkeleton width="w-3/4" height="h-4" shape="pill" />
+          <UiSkeleton width="w-1/2" height="h-3.5" shape="pill" />
+          <UiSkeleton width="w-full" height="h-10" shape="pill" class="mt-3" />
         </div>
       </div>
     </div>
 
     <!-- Error State -->
-    <div v-else-if="errorMessage" class="p-2">
-      <UiAlert tone="danger" title="Gagal Memuat Voucher">
-        <p>{{ errorMessage }}</p>
-        <div class="pt-2">
-          <UiButton variant="outline" size="xs" @click="fetchCoupons">Coba Lagi</UiButton>
-        </div>
-      </UiAlert>
-    </div>
+    <UiEmptyState
+      v-else-if="errorMessage"
+      mascot="error-offline"
+      icon="pi-exclamation-triangle"
+      title="Voucher Belum Dapat Dimuat"
+      :description="errorMessage"
+      action-label="Coba Lagi"
+      @action="fetchCoupons"
+    />
 
     <!-- Voucher Cards Grid -->
     <section v-else class="space-y-4" aria-label="Daftar Voucher">
@@ -232,8 +236,9 @@ const resetFilters = () => {
       <!-- Empty State -->
       <UiEmptyState
         v-if="filteredCoupons.length === 0 && selectedTab !== 'shipping'"
+        mascot="empty-bag"
         icon="pi-ticket"
-        title="Tidak ada voucher yang cocok"
+        title="Tidak Ada Voucher yang Cocok"
         description="Coba ganti kata kunci pencarian atau pilih kategori voucher lainnya."
         action-label="Reset Filter"
         @action="resetFilters"

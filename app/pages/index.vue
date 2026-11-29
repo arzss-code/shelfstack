@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useProductStore } from '~/features/products/stores/product'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 useSeoMeta({
   title: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
@@ -26,7 +27,7 @@ onMounted(async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal Memuat Produk',
-      detail: error instanceof Error ? error.message : 'Gagal mengambil daftar produk.',
+      detail: sanitizeUserErrorMessage(error, 'Daftar produk belum dapat dimuat saat ini.'),
       life: 5000,
     })
   }

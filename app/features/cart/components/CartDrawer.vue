@@ -2,6 +2,11 @@
 import { watch } from 'vue'
 import { type CartItem, useCartStore } from '~/features/cart/stores/cart'
 import { useCartReconciliation } from '~/features/cart/composables/useCartReconciliation'
+import UiAlert from '~/components/ui/UiAlert.vue'
+import UiBadge from '~/components/ui/UiBadge.vue'
+import UiCard from '~/components/ui/UiCard.vue'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import UiIconButton from '~/components/ui/UiIconButton.vue'
 import CartDrawerItem from './CartDrawerItem.vue'
 
 const cartStore = useCartStore()
@@ -47,137 +52,112 @@ const goToProduct = (item: CartItem) => {
 <template>
   <Teleport to="body">
     <Transition
-      enter-active-class="transition duration-300 ease-out"
+      enter-active-class="transition duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]"
       enter-from-class="opacity-0"
       enter-to-class="opacity-100"
-      leave-active-class="transition duration-200 ease-in"
+      leave-active-class="transition duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
       <div
         v-if="cartStore.isDrawerOpen"
-        class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[90] transition-opacity"
+        class="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[90] transition-opacity"
         @click="close"
       />
     </Transition>
 
     <Transition
-      enter-active-class="transform transition duration-300 ease-out"
+      enter-active-class="transform transition duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]"
       enter-from-class="translate-x-full"
       enter-to-class="translate-x-0"
-      leave-active-class="transform transition duration-200 ease-in"
+      leave-active-class="transform transition duration-250 ease-[cubic-bezier(0.32,0.72,0,1)]"
       leave-from-class="translate-x-0"
       leave-to-class="translate-x-full"
     >
       <aside
         v-if="cartStore.isDrawerOpen"
-        class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-brand-canvas z-[100] shadow-floating flex flex-col border-l border-brand-hair select-none"
+        class="fixed top-0 right-0 h-[100dvh] w-full sm:w-[420px] bg-brand-canvas z-[100] shadow-floating flex flex-col border-l border-brand-hair select-none"
         aria-label="Keranjang Belanja"
       >
         <!-- Header -->
         <header
-          class="flex items-center justify-between px-5 py-4 border-b border-brand-hair bg-brand-canvas shrink-0"
+          class="flex items-center justify-between px-5 py-4 border-b border-brand-hairsoft bg-brand-canvas shrink-0"
         >
           <div class="flex items-center gap-2.5">
             <div
-              class="w-8 h-8 rounded-field bg-brand-canvas-soft border border-brand-hair text-brand-ink flex items-center justify-center"
+              class="w-9 h-9 rounded-full bg-brand-canvas-soft border border-brand-hairsoft text-brand-ink flex items-center justify-center"
             >
-              <i class="pi pi-shopping-bag text-sm" />
+              <i class="pi pi-shopping-bag text-sm" aria-hidden="true" />
             </div>
             <div>
-              <h2
-                class="font-display font-bold text-sm text-brand-ink m-0 flex items-center gap-1.5"
-              >
-                Keranjang Belanja
-                <span
-                  class="text-[11px] font-semibold text-brand-ink bg-brand-canvas-soft border border-brand-hair px-2 py-0.5 rounded-full"
-                >
-                  {{ cartStore.totalItems }}
-                </span>
+              <h2 class="font-display font-bold text-sm text-brand-ink m-0 flex items-center gap-2">
+                <span>Keranjang Belanja</span>
+                <UiBadge :label="String(cartStore.totalItems)" variant="default" />
               </h2>
             </div>
           </div>
           <UiTooltip text="Tutup Keranjang" position="bottom" align="end">
-            <button
-              type="button"
-              class="w-8 h-8 rounded-field flex items-center justify-center text-brand-muted hover:text-brand-ink hover:bg-brand-canvas-soft transition-colors cursor-pointer border-0"
-              aria-label="Tutup Keranjang"
+            <UiIconButton
+              icon="pi-times"
+              label="Tutup Keranjang"
+              size="md"
+              variant="neutral"
               @click="close"
-            >
-              <i class="pi pi-times text-xs" />
-            </button>
+            />
           </UiTooltip>
         </header>
 
         <!-- Drift Warnings Banner in Drawer -->
-        <div
-          v-if="driftWarnings.length > 0"
-          class="mx-5 mt-3 p-2.5 rounded-field bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1"
-        >
-          <div class="flex items-center justify-between font-bold text-[11px]">
-            <span class="flex items-center gap-1">
-              <i class="pi pi-exclamation-triangle text-amber-600 text-[10px]" />
-              Penyesuaian Stok Gudang
-            </span>
-            <button
-              type="button"
-              class="text-amber-700 hover:text-amber-900 text-[10px] underline border-0 bg-transparent p-0 cursor-pointer"
-              @click="driftWarnings = []"
-            >
-              Tutup
-            </button>
-          </div>
-          <p class="text-[10px] text-amber-800 m-0 leading-tight">
-            {{ driftWarnings[0] }}
-          </p>
+        <div v-if="driftWarnings.length > 0" class="mx-5 mt-3">
+          <UiAlert tone="warning" title="Penyesuaian Stok Gudang">
+            <div class="flex items-start justify-between gap-2">
+              <p class="m-0 text-[11px] leading-relaxed">{{ driftWarnings[0] }}</p>
+              <button
+                type="button"
+                class="shrink-0 text-[11px] font-semibold underline border-0 bg-transparent p-0 cursor-pointer text-brand-warning-text"
+                @click="driftWarnings = []"
+              >
+                Tutup
+              </button>
+            </div>
+          </UiAlert>
         </div>
 
         <!-- Body / Items List -->
-        <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div class="flex-1 overflow-y-auto overscroll-contain p-5 space-y-4">
           <!-- Empty State -->
-          <div
-            v-if="cartStore.isEmpty"
-            class="h-full flex flex-col items-center justify-center text-center py-16 space-y-4"
-          >
-            <div
-              class="w-16 h-16 rounded-card bg-brand-canvas-soft border border-brand-hair flex items-center justify-center text-brand-muted shadow-whisper"
-            >
-              <i class="pi pi-shopping-cart text-2xl" />
-            </div>
-            <div>
-              <p class="font-display font-bold text-sm text-brand-ink m-0">
-                Keranjang Anda Masih Kosong
-              </p>
-              <p class="font-body text-xs text-brand-muted m-0 mt-1 max-w-[240px] leading-relaxed">
-                Jelajahi katalog produk pilihan kami dan temukan kebutuhan perlengkapan Anda.
-              </p>
-            </div>
-            <UiButton
-              variant="primary"
-              size="sm"
-              icon="pi-arrow-right"
-              icon-pos="right"
-              @click="goToKatalog"
-            >
-              Mulai Belanja
-            </UiButton>
+          <div v-if="cartStore.isEmpty" class="h-full flex items-center justify-center py-6">
+            <UiEmptyState
+              compact
+              mascot="empty-bag"
+              title="Keranjang Kamu Masih Kosong"
+              description="Jelajahi katalog pilihan dan temukan perlengkapan kerja atau rumah yang sesuai kebutuhan."
+              action-label="Mulai Belanja"
+              class="w-full"
+              @action="goToKatalog"
+            />
           </div>
 
           <!-- Items Loop -->
-          <div v-else class="divide-y divide-brand-hairsoft">
+          <TransitionGroup
+            v-else
+            tag="div"
+            name="drawer-list"
+            class="divide-y divide-brand-hairsoft"
+          >
             <CartDrawerItem
               v-for="item in cartStore.items"
               :key="`${item.productId}-${item.color}-${item.material}`"
               :item="item"
               @navigate-product="goToProduct"
             />
-          </div>
+          </TransitionGroup>
         </div>
 
         <!-- Footer / Checkout Action -->
         <footer
           v-if="!cartStore.isEmpty"
-          class="p-5 border-t border-brand-hair bg-brand-canvas space-y-3.5 shrink-0"
+          class="p-5 border-t border-brand-hairsoft bg-brand-canvas space-y-3.5 shrink-0"
         >
           <!-- Voucher Promo Input -->
           <CartCouponInput compact />
@@ -194,7 +174,7 @@ const goToProduct = (item: CartItem) => {
               class="flex items-center justify-between text-brand-success-text"
             >
               <span>Diskon Voucher</span>
-              <span class="font-bold tabular-nums"> -{{ cartStore.formattedDiscountAmount }} </span>
+              <span class="font-bold tabular-nums">-{{ cartStore.formattedDiscountAmount }}</span>
             </div>
             <div
               class="flex items-center justify-between pt-1 border-t border-brand-hairsoft font-bold"
@@ -206,21 +186,24 @@ const goToProduct = (item: CartItem) => {
             </div>
           </div>
 
-          <div
-            class="p-2.5 rounded-field bg-brand-canvas-soft border border-brand-hairsoft flex items-center gap-2"
+          <UiCard
+            surface="soft"
+            :padded="false"
+            class="p-3 rounded-[16px] flex items-center gap-2.5"
           >
-            <i class="pi pi-shield-check text-brand-accent text-xs shrink-0" />
-            <p class="text-[10.5px] text-brand-muted m-0 leading-tight">
-              Garansi pengiriman resmi &amp; transaksi aman melalui Midtrans.
+            <i class="pi pi-verified text-brand-accent text-xs shrink-0" aria-hidden="true" />
+            <p class="text-[11px] text-brand-muted m-0 leading-snug">
+              Garansi produk asli &amp; pembayaran terlindungi melalui Midtrans.
             </p>
-          </div>
+          </UiCard>
 
           <div class="space-y-2 pt-0.5">
             <UiButton
               variant="primary"
               size="md"
-              class="w-full justify-center text-xs font-semibold py-2.5 rounded-full shadow-whisper disabled:opacity-50 disabled:cursor-not-allowed"
+              block
               icon="pi-lock"
+              class="min-h-[44px]"
               :disabled="hasOutOfStockItems"
               @click="goToCheckout"
             >
@@ -230,7 +213,8 @@ const goToProduct = (item: CartItem) => {
             <UiButton
               variant="ghost"
               size="sm"
-              class="w-full justify-center text-xs text-brand-muted hover:text-brand-ink"
+              block
+              class="min-h-[40px] text-brand-muted hover:text-brand-ink"
               @click="goToCartPage"
             >
               Buka Halaman Keranjang Lengkap
@@ -241,3 +225,24 @@ const goToProduct = (item: CartItem) => {
     </Transition>
   </Teleport>
 </template>
+
+<style scoped>
+.drawer-list-enter-active,
+.drawer-list-leave-active {
+  transition:
+    opacity 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 220ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.drawer-list-enter-from,
+.drawer-list-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-list-enter-active,
+  .drawer-list-leave-active {
+    transition: opacity 180ms ease;
+    transform: none;
+  }
+}
+</style>

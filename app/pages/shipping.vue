@@ -112,8 +112,9 @@ const officialCouriers = [
         <UiCard
           v-for="feature in featureCards"
           :key="feature.id"
+          surface="shop"
           :padded="true"
-          class="flex flex-col justify-between border-brand-hair bg-brand-canvas"
+          class="flex flex-col justify-between"
         >
           <div>
             <div class="mb-4 flex items-center justify-between">
@@ -155,7 +156,7 @@ const officialCouriers = [
         </p>
       </div>
 
-      <UiCard :padded="false" class="border-brand-hair bg-brand-canvas overflow-hidden">
+      <UiCard surface="shop" :padded="false" overflow-hidden>
         <div class="overflow-x-auto">
           <table class="w-full min-w-[560px] text-left text-sm">
             <thead
@@ -224,8 +225,8 @@ const officialCouriers = [
         <UiCard
           v-for="courier in officialCouriers"
           :key="courier.name"
+          surface="shop"
           :padded="true"
-          class="border-brand-hair bg-brand-canvas"
         >
           <div class="mb-3 flex items-center justify-between">
             <h3 class="font-display text-xl font-bold text-brand-ink">
@@ -252,7 +253,7 @@ const officialCouriers = [
 
     <!-- Direct CTA Strip -->
     <section
-      class="rounded-card border border-brand-hair bg-brand-canvas-soft p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
+      class="rounded-[24px] ring-1 ring-inset ring-brand-hairsoft bg-brand-canvas-soft p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
       aria-labelledby="cta-heading"
     >
       <div>

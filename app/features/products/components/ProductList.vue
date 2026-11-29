@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Product } from '~/types/product'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import UiSkeleton from '~/components/ui/UiSkeleton.vue'
 import ProductCard from './ProductCard.vue'
 
 const props = defineProps<{
@@ -39,79 +41,55 @@ const emit = defineEmits<{
 
 <template>
   <div>
-    <!-- Loading State: Modernist Skeletal Grid -->
+    <!-- Loading State: Concentric Skeletal Grid -->
     <div v-if="loading" :class="gridClass">
       <div
         v-for="i in density === 'dense' ? 12 : 8"
         :key="i"
-        class="flex flex-col bg-brand-canvas border border-brand-hair rounded-card overflow-hidden animate-pulse"
+        data-testid="product-skeleton-card"
+        class="flex flex-col bg-brand-canvas rounded-[24px] p-2.5 shadow-shop-sm space-y-3"
       >
-        <div class="aspect-square w-full bg-brand-field" />
-        <div class="p-3.5 space-y-2 flex-1">
-          <div class="h-3.5 w-3/4 bg-brand-field rounded" />
-          <div class="h-2.5 w-1/3 bg-brand-field rounded" />
-          <div class="pt-2 border-t border-brand-hairsoft/60 flex items-center justify-between">
-            <div class="h-4 w-20 bg-brand-field rounded" />
+        <UiSkeleton width="w-full" height="aspect-square h-auto" shape="media" />
+        <div class="px-1.5 pb-1.5 space-y-2 flex-1">
+          <UiSkeleton width="w-3/4" height="h-3.5" shape="pill" />
+          <UiSkeleton width="w-1/3" height="h-3" shape="pill" />
+          <div class="pt-1">
+            <UiSkeleton width="w-24" height="h-4" shape="pill" />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Empty State: Modernist Composed Empty View -->
-    <div
-      v-else-if="products.length === 0"
-      class="flex flex-col items-center justify-center py-20 px-6 bg-brand-canvas-soft border border-dashed border-brand-hair rounded-card text-center my-6"
-    >
-      <template v-if="isSearching">
-        <div
-          class="w-14 h-14 rounded-full bg-brand-canvas border border-brand-hair flex items-center justify-center mb-4 text-brand-muted shadow-whisper"
-        >
-          <i class="pi pi-search text-xl" />
-        </div>
-        <h3 class="font-display m-0 mb-2 text-lg font-bold text-brand-ink">Tidak ada produk</h3>
-        <p class="font-body m-0 text-sm text-brand-muted max-w-md leading-relaxed">
-          Belum ada produk aktif yang ditemukan dengan kata kunci atau filter saat ini.
-        </p>
-        <UiButton
-          variant="secondary"
-          size="sm"
-          class="mt-4"
-          icon="pi-refresh"
-          @click="emit('resetFilters')"
-        >
-          Reset Filter &amp; Tampilkan Semua
-        </UiButton>
-      </template>
+    <!-- Empty State -->
+    <div v-else-if="products.length === 0" class="my-4">
+      <UiEmptyState
+        v-if="isSearching"
+        :mascot="hideActions ? 'empty-search' : undefined"
+        icon="pi-search"
+        title="Tidak ada produk"
+        description="Belum ada produk aktif yang sesuai dengan kata kunci atau filter saat ini."
+        action-label="Reset Filter & Tampilkan Semua"
+        @action="emit('resetFilters')"
+      />
 
-      <template v-else-if="isTrash">
-        <div
-          class="w-14 h-14 rounded-full bg-brand-canvas border border-brand-hair flex items-center justify-center mb-4 text-brand-muted shadow-whisper"
-        >
-          <i class="pi pi-trash text-xl" />
-        </div>
-        <h3 class="font-display m-0 mb-2 text-lg font-bold text-brand-ink">
-          Keranjang Sampah Kosong
-        </h3>
-        <p class="font-body m-0 text-sm text-brand-muted max-w-md leading-relaxed">
-          Tidak ada produk yang dihapus saat ini. Semua data tersimpan dengan aman di database.
-        </p>
-      </template>
+      <UiEmptyState
+        v-else-if="isTrash"
+        icon="pi-trash"
+        title="Keranjang Sampah Kosong"
+        description="Tidak ada produk yang dihapus saat ini. Semua data tersimpan dengan aman."
+      />
 
-      <template v-else>
-        <div
-          class="w-14 h-14 rounded-full bg-brand-canvas border border-brand-hair flex items-center justify-center mb-4 text-brand-muted shadow-whisper"
-        >
-          <i class="pi pi-box text-xl" aria-hidden="true" />
-        </div>
-        <h3 class="font-display m-0 mb-2 text-lg font-bold text-brand-ink">Tidak ada hasil</h3>
-        <p class="font-body m-0 text-sm text-brand-muted max-w-md leading-relaxed">
-          {{
-            hideActions
-              ? 'Belum ada produk aktif yang tersedia pada koleksi ini. Silakan jelajahi kategori lainnya di katalog.'
-              : 'Belum ada produk dalam katalog. Anda dapat mulai menambahkan item baru melalui dashboard manajemen katalog.'
-          }}
-        </p>
-      </template>
+      <UiEmptyState
+        v-else
+        :mascot="hideActions ? 'empty-search' : undefined"
+        icon="pi-box"
+        title="Tidak ada hasil"
+        :description="
+          hideActions
+            ? 'Belum ada produk aktif yang tersedia pada koleksi ini. Silakan jelajahi kategori lainnya di katalog.'
+            : 'Belum ada produk dalam katalog. Anda dapat mulai menambahkan item baru melalui dashboard manajemen katalog.'
+        "
+      />
     </div>
 
     <!-- Product Grid: Modernist Product Cards -->

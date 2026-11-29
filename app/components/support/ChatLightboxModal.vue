@@ -27,7 +27,7 @@ const emit = defineEmits<{
     <img
       :src="imageUrl"
       alt="Pratinjau lampiran"
-      class="max-h-[85vh] max-w-[85vw] rounded-card object-contain shadow-floating"
+      class="max-h-[85dvh] max-w-[85vw] rounded-[24px] object-contain shadow-floating"
       @click.stop
     />
   </div>

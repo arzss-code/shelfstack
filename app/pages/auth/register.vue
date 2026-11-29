@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { registerSchema } from '~~/shared/schemas/auth'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeAuthErrorMessage } from '~/utils/error-message'
 
 useSeoMeta({
   title: 'Buat Akun Baru - ShelfStack',
@@ -28,7 +29,10 @@ onMounted(async () => {
           toast.add({
             severity: 'error',
             summary: 'Gagal Daftar',
-            detail: err instanceof Error ? err.message : 'Login Google gagal.',
+            detail: sanitizeAuthErrorMessage(
+              err,
+              'Login Google belum berhasil. Silakan coba lagi.',
+            ),
             life: 5000,
           })
         }
@@ -38,15 +42,17 @@ onMounted(async () => {
 })
 
 if (import.meta.client) {
-  watch(
-    user,
-    (currentUser) => {
-      if (currentUser) {
-        navigateTo('/')
-      }
-    },
-    { immediate: true },
-  )
+  onMounted(() => {
+    watch(
+      user,
+      (currentUser) => {
+        if (currentUser) {
+          navigateTo('/')
+        }
+      },
+      { immediate: true },
+    )
+  })
 }
 
 const fullName = ref('')
@@ -83,7 +89,7 @@ const handleRegister = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal Daftar',
-      detail: e instanceof Error ? e.message : 'Terjadi kesalahan.',
+      detail: sanitizeAuthErrorMessage(e, 'Pendaftaran belum berhasil. Periksa kembali data Anda.'),
       life: 5000,
     })
   }
@@ -100,7 +106,7 @@ const handleGoogle = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal',
-      detail: e instanceof Error ? e.message : 'Login Google gagal.',
+      detail: sanitizeAuthErrorMessage(e, 'Login Google belum berhasil. Silakan coba lagi.'),
       life: 5000,
     })
   }

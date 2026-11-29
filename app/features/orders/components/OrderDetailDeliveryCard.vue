@@ -56,7 +56,7 @@ defineEmits<{
           <span class="text-[11px] text-brand-muted">Nomor Resi</span>
           <div class="flex items-center gap-1.5">
             <span
-              class="font-mono font-bold text-brand-ink bg-brand-canvas-soft px-2 py-0.5 rounded border border-brand-hairsoft"
+              class="font-display tabular-nums font-bold text-brand-ink bg-brand-canvas-soft px-2 py-0.5 rounded border border-brand-hairsoft"
             >
               {{ order.tracking_number }}
             </span>

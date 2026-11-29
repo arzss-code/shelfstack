@@ -123,20 +123,27 @@ useSeoMeta({
     <!-- Loading State -->
     <div
       v-if="loading"
-      class="w-full max-w-[420px] p-12 bg-brand-canvas rounded-card border border-brand-hair text-center"
+      class="w-full max-w-[420px] p-6 bg-brand-canvas rounded-[24px] shadow-shop-card space-y-4"
     >
-      <i class="pi pi-spin pi-spinner text-2xl text-brand-accent mb-3 block" />
-      <p class="text-xs text-brand-muted m-0">Memuat label pengiriman...</p>
+      <div class="flex items-center justify-between">
+        <UiSkeleton width="w-28" height="h-6" shape="pill" />
+        <UiSkeleton width="w-20" height="h-5" shape="pill" />
+      </div>
+      <UiSkeleton width="w-full" height="h-14" shape="media" />
+      <UiSkeleton width="w-full" height="h-32" shape="media" />
     </div>
 
     <!-- Error State -->
-    <div
-      v-else-if="errorMsg"
-      class="w-full max-w-sm p-8 bg-red-50 border border-red-200 rounded-card text-center space-y-3"
-    >
-      <i class="pi pi-exclamation-circle text-2xl text-red-600" />
-      <p class="text-xs text-red-700 m-0">{{ errorMsg }}</p>
-      <UiButton :to="`/orders/${orderId}`" variant="secondary" size="sm">Kembali</UiButton>
+    <div v-else-if="errorMsg" class="w-full max-w-md py-6">
+      <UiEmptyState
+        compact
+        mascot="not-found"
+        icon="pi-exclamation-circle"
+        title="Label Pengiriman Belum Tersedia"
+        :description="errorMsg"
+        action-label="Kembali"
+        @action="navigateTo(`/orders/${orderId}`)"
+      />
     </div>
 
     <!-- A6 Thermal Shipping Label Sheet (100mm x 150mm) -->

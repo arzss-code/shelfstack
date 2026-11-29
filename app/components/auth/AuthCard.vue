@@ -4,11 +4,14 @@
  * Implements a modernist split layout with an aesthetic visual banner on the left
  * and a compact form container on the right.
  */
+import { ref } from 'vue'
+
 withDefaults(
   defineProps<{
     title: string
     subtitle?: string
     imageSrc?: string
+    videoSrc?: string
     imageAlt?: string
     visualTitle?: string
     visualSubtitle?: string
@@ -16,34 +19,52 @@ withDefaults(
   {
     subtitle: '',
     imageSrc: '/images/auth-showcase.jpg',
+    videoSrc: '/videos/auth-showcase.mp4',
     imageAlt: 'Display rak dan furnitur ShelfStack',
-    visualTitle: 'Furnitur dan perlengkapan kerja',
-    visualSubtitle: 'Pilihan meja, kursi ergonomis, dan rak penyimpanan dengan stok siap kirim.',
+    visualTitle: 'Sistem Kurasi & Belanja Terpadu',
+    visualSubtitle:
+      'Katalog terverifikasi, pembayaran instan, dan pelacakan pengiriman dalam satu platform.',
   },
 )
+
+const videoError = ref(false)
 </script>
 
 <template>
   <div
-    class="min-h-[calc(100vh-160px)] flex flex-col items-center justify-center py-4 sm:py-6 px-4"
+    class="min-h-[calc(100dvh-148px)] flex flex-col items-center justify-center py-2.5 sm:py-4 px-3 sm:px-6"
   >
     <!-- Split Container Card -->
     <div
-      class="w-full max-w-4xl lg:max-w-5xl bg-brand-canvas border border-brand-hair rounded-card shadow-floating overflow-hidden grid grid-cols-1 md:grid-cols-12"
+      class="w-full max-w-[920px] bg-brand-canvas rounded-[24px] sm:rounded-[28px] shadow-shop-card ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06] overflow-hidden grid grid-cols-1 md:grid-cols-12"
     >
-      <!-- Left Column: Aesthetic Visual Showcase & Brand Insignia -->
+      <!-- Left Column: HyperFrames System Video Showcase & Brand Insignia -->
       <div
-        class="relative col-span-12 md:col-span-5 bg-brand-strip text-white p-6 sm:p-8 flex flex-col justify-between overflow-hidden border-b md:border-b-0 md:border-r border-brand-hair min-h-[220px] md:min-h-[500px]"
+        class="relative col-span-12 md:col-span-5 bg-[#12131a] text-white p-5 sm:p-6 flex flex-col justify-between overflow-hidden min-h-[210px] sm:min-h-[240px] md:min-h-[430px]"
       >
-        <!-- Background Aesthetic Photo with Scrim -->
+        <!-- Ambient System Loop Video with Reduced-Motion & Error Poster Fallback -->
+        <video
+          v-if="!videoError"
+          :src="videoSrc"
+          :poster="imageSrc"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+          class="absolute inset-0 w-full h-full object-contain object-center opacity-95 motion-reduce:hidden"
+          @error="videoError = true"
+        />
         <img
           :src="imageSrc"
           :alt="imageAlt"
           class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity filter brightness-90 contrast-105"
+          :class="videoError ? '' : 'hidden motion-reduce:block'"
         />
         <!-- Dark Neutral Gradient Scrim -->
         <div
-          class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30 pointer-events-none"
+          class="absolute inset-0 bg-gradient-to-t from-[#12131a] via-[#12131a]/15 to-[#12131a]/45 pointer-events-none"
         />
 
         <!-- Top Content: Brand Wordmark / Emblem -->
@@ -54,13 +75,13 @@ withDefaults(
         </div>
 
         <!-- Bottom Content: Natural Grounded Statement -->
-        <div class="relative z-10 mt-8 md:mt-auto pt-4">
+        <div class="relative z-10 mt-6 md:mt-auto pt-4">
           <h2
             class="font-display text-base sm:text-lg font-bold tracking-tight text-white m-0 leading-snug"
           >
             {{ visualTitle }}
           </h2>
-          <p class="font-body text-xs text-white/80 m-0 mt-1.5 leading-relaxed max-w-xs">
+          <p class="font-body text-xs text-white/80 m-0 mt-1 leading-relaxed max-w-xs">
             {{ visualSubtitle }}
           </p>
         </div>
@@ -68,11 +89,11 @@ withDefaults(
 
       <!-- Right Column: Compact Form & Action Container -->
       <div
-        class="col-span-12 md:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center bg-brand-canvas"
+        class="col-span-12 md:col-span-7 p-5 sm:p-6 lg:p-7 flex flex-col justify-center bg-brand-canvas"
       >
         <div class="w-full max-w-md mx-auto">
           <!-- Form Header -->
-          <div class="mb-5 sm:mb-6">
+          <div class="mb-3.5 sm:mb-4">
             <h1
               class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-brand-ink m-0"
             >

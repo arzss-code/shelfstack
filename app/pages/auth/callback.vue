@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeRouteErrorDescription } from '~/utils/error-message'
 import UiButton from '~/components/ui/UiButton.vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
+import UiCard from '~/components/ui/UiCard.vue'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import UiSkeleton from '~/components/ui/UiSkeleton.vue'
 
 definePageMeta({
   layout: 'default',
@@ -39,7 +43,10 @@ const checkOAuthError = (): boolean => {
   }
 
   errorMessage.value = 'Gagal Menghubungkan Akun'
-  errorDetail.value = errorDescription || 'Terjadi kesalahan saat memproses sesi login Google.'
+  errorDetail.value = sanitizeRouteErrorDescription(
+    errorDescription,
+    'Terjadi kendala saat memproses sesi login Google. Silakan coba masuk kembali.',
+  )
   return true
 }
 
@@ -126,75 +133,87 @@ watch(
 </script>
 
 <template>
-  <div class="min-h-[60vh] flex items-center justify-center px-4 py-16">
+  <div class="min-h-[calc(100dvh-140px)] flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md mx-auto">
       <!-- 1. State Loading -->
-      <div
+      <UiCard
         v-if="status === 'loading'"
-        class="bg-brand-canvas-soft border border-brand-hair rounded-card p-8 text-center flex flex-col items-center gap-4 shadow-sm"
+        surface="shop"
+        class="p-8 text-center flex flex-col items-center gap-4"
       >
         <span
-          class="h-12 w-12 animate-spin rounded-full border-2 border-brand-hair border-t-brand-ink"
+          class="h-12 w-12 animate-spin rounded-full border-2 border-brand-hair border-t-brand-accent"
           role="status"
           aria-label="Memproses sesi login"
         />
-        <div class="space-y-1">
-          <h1 class="text-base font-semibold text-brand-ink m-0">Menghubungkan Akun Google</h1>
+        <div class="space-y-2 w-full">
+          <h1 class="text-base font-bold text-brand-ink m-0">Menghubungkan Akun Google</h1>
           <p class="text-xs text-brand-muted m-0">
-            Sedang memverifikasi kredensial dan hak akses akun Anda...
+            Sedang memverifikasi kredensial dan sesi akun Anda...
           </p>
+          <div class="pt-2 space-y-2 max-w-[220px] mx-auto">
+            <UiSkeleton width="w-full" height="h-2.5" shape="pill" />
+            <UiSkeleton width="w-3/4 mx-auto" height="h-2.5" shape="pill" />
+          </div>
         </div>
-      </div>
+      </UiCard>
 
       <!-- 2. State Success -->
-      <div
+      <UiCard
         v-else-if="status === 'success'"
-        class="bg-brand-canvas-soft border border-brand-hair rounded-card p-8 text-center flex flex-col items-center gap-4 shadow-sm"
+        surface="shop"
+        class="p-8 text-center flex flex-col items-center gap-4"
       >
         <div
           class="w-12 h-12 rounded-full bg-brand-success-tint border border-brand-success-edge flex items-center justify-center text-brand-success-text"
         >
-          <i class="pi pi-check text-xl" />
+          <i class="pi pi-check text-xl" aria-hidden="true" />
         </div>
         <div class="space-y-1">
-          <h1 class="text-base font-semibold text-brand-ink m-0">Berhasil Masuk</h1>
+          <h1 class="text-base font-bold text-brand-ink m-0">Berhasil Masuk</h1>
           <p class="text-xs text-brand-muted m-0">Mengarahkan ke halaman tujuan belanja Anda...</p>
         </div>
-      </div>
+      </UiCard>
 
       <!-- 3. State Error -->
-      <div
-        v-else-if="status === 'error'"
-        class="bg-brand-canvas-soft border border-brand-hair rounded-card p-6 sm:p-8 space-y-5 shadow-sm"
-      >
-        <UiAlert tone="danger" :title="errorMessage || 'Autentikasi Gagal'">
-          {{
+      <UiCard v-else-if="status === 'error'" surface="shop" class="p-6 sm:p-8 space-y-5">
+        <UiEmptyState
+          compact
+          mascot="error-offline"
+          :title="errorMessage || 'Autentikasi Belum Berhasil'"
+          :description="
             errorDetail ||
             'Terjadi kendala saat menghubungkan akun Anda. Silakan coba masuk kembali.'
-          }}
-        </UiAlert>
-
-        <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <UiButton to="/auth/login" variant="primary" block icon="pi pi-arrow-left">
-            Kembali ke Masuk
-          </UiButton>
-          <UiButton to="/" variant="outline" block icon="pi pi-home"> Ke Beranda </UiButton>
-        </div>
-      </div>
+          "
+        >
+          <template #actions>
+            <UiButton to="/auth/login" variant="primary" icon="pi-arrow-left" class="min-h-[44px]">
+              Kembali ke Masuk
+            </UiButton>
+            <UiButton to="/" variant="outline" icon="pi-home" class="min-h-[44px]">
+              Ke Beranda
+            </UiButton>
+          </template>
+        </UiEmptyState>
+      </UiCard>
 
       <!-- 4. State Empty / Fallback -->
-      <div
+      <UiEmptyState
         v-else-if="status === 'empty'"
-        class="bg-brand-canvas-soft border border-brand-hair rounded-card p-8 text-center space-y-4"
-      >
-        <p class="text-sm text-brand-muted m-0">
-          Tidak ada data sesi autentikasi yang dapat diproses.
-        </p>
-        <UiButton to="/auth/login" variant="primary"> Halaman Masuk </UiButton>
-      </div>
+        compact
+        mascot="not-found"
+        title="Sesi Autentikasi Tidak Ditemukan"
+        description="Tidak ada data verifikasi login yang dapat diproses saat ini."
+        action-label="Halaman Masuk"
+        @action="navigateTo('/auth/login')"
+      />
 
       <!-- 5. State Idle -->
-      <div v-else class="text-center py-8 text-xs text-brand-muted">Menunggu respons...</div>
+      <UiCard v-else surface="soft" class="text-center py-8 px-6">
+        <UiAlert tone="info" title="Menunggu Verifikasi">
+          Menyiapkan sesi autentikasi akun Anda...
+        </UiAlert>
+      </UiCard>
     </div>
   </div>
 </template>

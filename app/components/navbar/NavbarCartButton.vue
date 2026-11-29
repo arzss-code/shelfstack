@@ -20,7 +20,7 @@ const emit = defineEmits<{
       @click="emit('open')"
     >
       <i
-        class="pi pi-shopping-bag text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-95 transition-transform duration-200 ease-out origin-center"
+        class="pi pi-shopping-bag text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-[0.96] transition-transform duration-200 ease-out origin-center"
       />
       <span
         v-if="totalItems > 0"

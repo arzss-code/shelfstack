@@ -39,7 +39,7 @@ const variantClasses = computed(() => {
     case 'secondary':
       return 'border-0 bg-brand-canvas-soft dark:bg-brand-field text-brand-ink shadow-whisper hover:shadow-shop-sm [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px motion-reduce:hover:translate-y-0 hover:bg-brand-field dark:hover:bg-brand-canvas-soft'
     case 'outline':
-      return 'bg-brand-canvas/90 dark:bg-brand-canvas-soft/90 text-brand-ink border border-brand-hair/70 shadow-whisper hover:shadow-shop-sm hover:border-brand-hair hover:bg-brand-canvas dark:hover:bg-brand-field'
+      return 'bg-brand-canvas/90 dark:bg-brand-canvas-soft/80 text-brand-ink border border-brand-hair/80 dark:border-white/[0.12] shadow-whisper hover:shadow-shop-sm hover:border-brand-muted/50 hover:bg-brand-canvas dark:hover:bg-brand-field'
     case 'ghost':
     default:
       return 'bg-transparent text-brand-muted hover:bg-brand-field hover:text-brand-ink'

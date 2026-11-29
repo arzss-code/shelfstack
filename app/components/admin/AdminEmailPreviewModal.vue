@@ -110,7 +110,7 @@ const handleCopyHtml = async () => {
         enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0"
         enter-to-class="opacity-100"
-        leave-active-class="transition duration-150 ease-in"
+        leave-active-class="transition-opacity duration-150 ease-out"
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
@@ -123,7 +123,7 @@ const handleCopyHtml = async () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="email-preview-title"
-            class="flex flex-col w-full max-w-4xl max-h-[90vh] bg-brand-canvas rounded-card border border-brand-hair shadow-floating overflow-hidden my-auto"
+            class="flex flex-col w-full max-w-4xl max-h-[90dvh] bg-brand-canvas rounded-[24px] ring-1 ring-inset ring-brand-hairsoft shadow-floating overflow-hidden my-auto"
           >
             <!-- Modal Header -->
             <div
@@ -149,14 +149,7 @@ const handleCopyHtml = async () => {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                aria-label="Tutup modal"
-                class="w-8 h-8 rounded-full bg-transparent text-brand-muted hover:text-brand-ink hover:bg-brand-field flex items-center justify-center cursor-pointer border-0"
-                @click="emit('close')"
-              >
-                <i class="pi pi-times text-xs" />
-              </button>
+              <UiIconButton icon="pi-times" label="Tutup modal" @click="emit('close')" />
             </div>
 
             <!-- Controls: Email Type Tabs & View Switcher -->
@@ -164,13 +157,15 @@ const handleCopyHtml = async () => {
               class="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-brand-hairsoft bg-brand-canvas"
             >
               <!-- Lifecycle Tabs -->
-              <div class="inline-flex rounded-lg border border-brand-hairsoft bg-brand-field p-1">
+              <div
+                class="inline-flex rounded-full ring-1 ring-inset ring-brand-hairsoft bg-brand-field p-1"
+              >
                 <button
                   v-for="t in emailTypes"
                   :key="t.id"
                   type="button"
                   :class="[
-                    'px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer border-0 flex items-center gap-1.5',
+                    'px-3 py-1.5 rounded-full text-xs font-semibold transition-[background-color,color,box-shadow] cursor-pointer border-0 flex items-center gap-1.5 focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0',
                     selectedType === t.id
                       ? 'bg-brand-canvas text-brand-ink shadow-whisper'
                       : 'bg-transparent text-brand-muted hover:text-brand-ink',
@@ -186,12 +181,12 @@ const handleCopyHtml = async () => {
               <div class="flex items-center gap-2">
                 <div
                   v-if="viewMode === 'rendered'"
-                  class="inline-flex rounded-lg border border-brand-hairsoft bg-brand-field p-0.5"
+                  class="inline-flex rounded-full ring-1 ring-inset ring-brand-hairsoft bg-brand-field p-0.5"
                 >
                   <button
                     type="button"
                     :class="[
-                      'px-2 py-1 rounded text-xs border-0 cursor-pointer',
+                      'px-2.5 py-1 rounded-full text-xs border-0 cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0',
                       viewport === 'desktop'
                         ? 'bg-brand-canvas text-brand-ink font-semibold shadow-whisper'
                         : 'bg-transparent text-brand-muted',
@@ -203,7 +198,7 @@ const handleCopyHtml = async () => {
                   <button
                     type="button"
                     :class="[
-                      'px-2 py-1 rounded text-xs border-0 cursor-pointer',
+                      'px-2.5 py-1 rounded-full text-xs border-0 cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0',
                       viewport === 'mobile'
                         ? 'bg-brand-canvas text-brand-ink font-semibold shadow-whisper'
                         : 'bg-transparent text-brand-muted',
@@ -248,14 +243,12 @@ const handleCopyHtml = async () => {
             </div>
 
             <!-- Email Content Viewport -->
-            <div
-              class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 dark:bg-slate-900 flex justify-center"
-            >
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-brand-field flex justify-center">
               <!-- Rendered Visual Iframe -->
               <div
                 v-if="viewMode === 'rendered'"
                 :class="[
-                  'transition-all duration-200 bg-brand-canvas shadow-card rounded-lg overflow-hidden border border-slate-200',
+                  'transition-[width] duration-200 bg-white shadow-shop-card rounded-[20px] overflow-hidden ring-1 ring-inset ring-brand-hairsoft',
                   viewport === 'desktop' ? 'w-full max-w-[620px]' : 'w-[375px] max-w-full',
                 ]"
               >

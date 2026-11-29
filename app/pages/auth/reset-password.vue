@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeAuthErrorMessage } from '~/utils/error-message'
 
 useSeoMeta({
   title: 'Atur Ulang Kata Sandi - ShelfStack',
@@ -50,7 +51,7 @@ const handleSubmit = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal Memperbarui',
-      detail: e instanceof Error ? e.message : 'Terjadi kesalahan. Coba lagi.',
+      detail: sanitizeAuthErrorMessage(e, 'Kata sandi belum dapat diperbarui. Coba lagi nanti.'),
       life: 5000,
     })
   }

@@ -77,7 +77,7 @@ const emit = defineEmits<{
         <button
           type="button"
           :disabled="isClaimingWelcome"
-          class="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-amber-700 shadow-md transition-all hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-amber-600 disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto"
+          class="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-amber-800 shadow-shop-sm transition-[background-color,transform] duration-150 active:scale-[0.96] hover:bg-amber-50 focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-white focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto cursor-pointer"
           @click="emit('claimWelcome')"
         >
           <i v-if="isClaimingWelcome" class="pi pi-spin pi-spinner text-sm" />

@@ -11,7 +11,7 @@ const clientAdmin = computed(() => isHydrated.value && isAdmin.value)
 
 <template>
   <footer
-    class="w-full bg-brand-strip text-white rounded-t-card mt-16 border-t border-white/10 overflow-hidden"
+    class="w-full bg-brand-strip text-white rounded-t-[28px] mt-16 border-t border-white/10 overflow-hidden"
   >
     <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <div

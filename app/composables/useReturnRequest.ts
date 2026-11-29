@@ -5,6 +5,7 @@ import type {
   UpdateReturnTrackingInput,
 } from '~~/shared/schemas/return-request'
 import { useUiToast } from './useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export const useReturnRequest = () => {
   const isLoading = ref(false)
@@ -36,8 +37,7 @@ export const useReturnRequest = () => {
         eligibility.value = response.data.eligibility
       }
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      error.value = fetchErr?.data?.message || fetchErr?.message || 'Gagal memuat status retur.'
+      error.value = sanitizeUserErrorMessage(err, 'Status retur belum dapat dimuat.')
     } finally {
       isLoading.value = false
     }
@@ -61,8 +61,7 @@ export const useReturnRequest = () => {
 
       return response.data?.file_url || null
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      const msg = fetchErr?.data?.message || fetchErr?.message || 'Gagal mengunggah foto bukti.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal mengunggah foto bukti.')
       toast.show({
         title: 'Gagal Unggah Bukti',
         message: msg,
@@ -99,8 +98,7 @@ export const useReturnRequest = () => {
       })
       return true
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      const msg = fetchErr?.data?.message || fetchErr?.message || 'Gagal mengajukan retur.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal mengajukan retur.')
       error.value = msg
       toast.show({
         title: 'Pengajuan Gagal',
@@ -138,9 +136,7 @@ export const useReturnRequest = () => {
       })
       return true
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      const msg =
-        fetchErr?.data?.message || fetchErr?.message || 'Gagal menyimpan resi pengembalian.'
+      const msg = sanitizeUserErrorMessage(err, 'Gagal menyimpan resi pengembalian.')
       error.value = msg
       toast.show({
         title: 'Gagal Simpan Resi',

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeAuthErrorMessage } from '~/utils/error-message'
 
 useSeoMeta({
   title: 'Lupa Kata Sandi - ShelfStack',
@@ -48,7 +49,7 @@ const handleSubmit = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal Mengirim',
-      detail: e instanceof Error ? e.message : 'Terjadi kesalahan. Coba lagi.',
+      detail: sanitizeAuthErrorMessage(e, 'Tautan reset belum dapat dikirim. Coba lagi nanti.'),
       life: 5000,
     })
   }

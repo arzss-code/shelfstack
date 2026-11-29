@@ -120,13 +120,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-6 pb-16">
-    <!-- Clean Minimalist Header -->
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
-      <div>
+  <div class="space-y-5 pb-16">
+    <!-- Clean Editorial Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
+      <div class="space-y-1.5">
         <nav
           aria-label="Breadcrumb"
-          class="flex items-center gap-2 text-xs font-medium text-brand-muted mb-1"
+          class="flex items-center gap-2 text-xs font-medium text-brand-muted"
         >
           <NuxtLink
             to="/"
@@ -137,8 +137,21 @@ onMounted(async () => {
           <span class="text-brand-faint">/</span>
           <span class="text-brand-ink font-semibold">Katalog</span>
         </nav>
-        <h1 class="sr-only">Katalog</h1>
+        <h1
+          class="m-0 font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-brand-ink"
+        >
+          Katalog Produk
+        </h1>
+        <p class="m-0 text-xs sm:text-sm text-brand-muted">
+          Temukan perlengkapan kerja, audio, furnitur, dan kebutuhan ruang hidup dengan garansi
+          keaslian resmi.
+        </p>
       </div>
+      <UiBadge
+        v-if="!pending && totalProducts > 0"
+        :label="`${totalProducts} Produk Tersedia`"
+        variant="default"
+      />
     </header>
 
     <!-- Toolbar: Search, Sort & View Controls -->

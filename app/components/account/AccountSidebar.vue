@@ -118,7 +118,7 @@ const handleLogout = () => {
   <aside class="w-full shrink-0 xl:w-64">
     <!-- Desktop Sidebar Card (Hanya Tampil di Layar Besar >= 1280px) -->
     <div
-      class="sticky top-24 hidden rounded-card border border-brand-hair bg-brand-canvas p-5 shadow-whisper xl:block"
+      class="sticky top-24 hidden rounded-[24px] bg-brand-canvas p-5 shadow-shop-card surface-shop-tile xl:block"
     >
       <!-- User Profile Lockup -->
       <div class="flex items-center gap-3 border-b border-brand-hairsoft pb-5">
@@ -145,18 +145,8 @@ const handleLogout = () => {
           <p class="m-0 truncate font-bold text-xs text-brand-ink">{{ displayName }}</p>
           <p class="m-0 mt-0.5 truncate text-[11px] text-brand-muted">{{ user?.email }}</p>
           <div class="mt-1 flex items-center gap-1.5">
-            <span
-              v-if="profile?.role === 'admin'"
-              class="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-[9px] text-amber-800 uppercase tracking-wider"
-            >
-              Admin
-            </span>
-            <span
-              v-else
-              class="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-semibold text-[9px] text-emerald-700"
-            >
-              Member Aktif
-            </span>
+            <UiBadge v-if="profile?.role === 'admin'" label="Admin" variant="warning" />
+            <UiBadge v-else label="Member Aktif" variant="success" />
           </div>
         </div>
       </div>
@@ -172,7 +162,7 @@ const handleLogout = () => {
               v-for="item in group.items"
               :key="item.id"
               :to="item.to"
-              class="flex items-center justify-between rounded-field px-3 py-2 font-medium text-xs no-underline transition-all"
+              class="flex items-center justify-between rounded-full px-3 py-2 font-medium text-xs no-underline transition-colors"
               :class="[
                 isItemActive(item.to)
                   ? 'bg-brand-ink font-semibold text-brand-onink shadow-xs'
@@ -221,7 +211,7 @@ const handleLogout = () => {
     <!-- Responsive Horizontal Tab Ribbon (Hanya Tampil di Layar < 1280px) -->
     <div class="mb-6 block xl:hidden">
       <div
-        class="mb-3 flex items-center justify-between gap-3 rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper"
+        class="mb-3 flex items-center justify-between gap-3 rounded-[24px] bg-brand-canvas p-4 shadow-shop-card surface-shop-tile"
       >
         <div class="flex min-w-0 items-center gap-3">
           <div
@@ -247,7 +237,7 @@ const handleLogout = () => {
         </div>
         <NuxtLink
           to="/katalog"
-          class="shrink-0 rounded-full border border-brand-hair px-3 py-1 font-semibold text-[11px] text-brand-ink no-underline transition-all hover:bg-brand-canvas-soft active:scale-95"
+          class="shrink-0 rounded-full border border-brand-hair px-3 py-1 font-semibold text-[11px] text-brand-ink no-underline transition-colors hover:bg-brand-canvas-soft active:scale-[0.96]"
         >
           Belanja
         </NuxtLink>
@@ -261,7 +251,7 @@ const handleLogout = () => {
           v-for="tab in horizontalTabs"
           :key="tab.id"
           :to="tab.to"
-          class="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 font-medium text-xs no-underline transition-all"
+          class="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 font-medium text-xs no-underline transition-colors"
           :class="[
             isItemActive(tab.to)
               ? 'border-brand-ink font-semibold text-brand-ink'

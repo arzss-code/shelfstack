@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { loginSchema } from '~~/shared/schemas/auth'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeAuthErrorMessage } from '~/utils/error-message'
 import AuthDemoCredentialsBanner, {
   type DemoCredentialPayload,
 } from '~/components/auth/AuthDemoCredentialsBanner.vue'
@@ -32,7 +33,10 @@ onMounted(async () => {
           toast.add({
             severity: 'error',
             summary: 'Gagal Masuk',
-            detail: err instanceof Error ? err.message : 'Login Google gagal.',
+            detail: sanitizeAuthErrorMessage(
+              err,
+              'Login Google belum berhasil. Silakan coba lagi.',
+            ),
             life: 5000,
           })
         }
@@ -54,15 +58,17 @@ const redirectTo = computed(() =>
 )
 
 if (import.meta.client) {
-  watch(
-    user,
-    (currentUser) => {
-      if (currentUser) {
-        navigateTo(redirectTo.value)
-      }
-    },
-    { immediate: true },
-  )
+  onMounted(() => {
+    watch(
+      user,
+      (currentUser) => {
+        if (currentUser) {
+          navigateTo(redirectTo.value)
+        }
+      },
+      { immediate: true },
+    )
+  })
 }
 
 const handleLogin = async () => {
@@ -82,7 +88,7 @@ const handleLogin = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal Masuk',
-      detail: e instanceof Error ? e.message : 'Terjadi kesalahan.',
+      detail: sanitizeAuthErrorMessage(e, 'Email atau kata sandi belum sesuai.'),
       life: 5000,
     })
   }
@@ -99,7 +105,7 @@ const handleGoogle = async () => {
     toast.add({
       severity: 'error',
       summary: 'Gagal',
-      detail: e instanceof Error ? e.message : 'Login Google gagal.',
+      detail: sanitizeAuthErrorMessage(e, 'Login Google belum berhasil. Silakan coba lagi.'),
       life: 5000,
     })
   }

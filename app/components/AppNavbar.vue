@@ -120,27 +120,26 @@ const handleLogout = async () => {
 <template>
   <header class="w-full bg-brand-canvas sticky top-0 z-50 shadow-nav select-none">
     <!-- LAYER 1: Top Announcement Bar (Inverted Ink Strip) -->
-    <div class="bg-brand-strip text-white py-1.5 border-b border-white/10 hidden sm:block">
+    <div class="bg-brand-strip text-white py-1.5 border-b border-white/[0.06] hidden sm:block">
       <div
         class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs"
       >
         <div class="flex items-center gap-2.5">
           <p class="tracking-wide m-0 text-[11px] sm:text-xs flex items-center gap-2.5">
             <span>Gratis Ongkir min. belanja Rp500.000</span>
-            <span class="h-3 w-px bg-white/20" aria-hidden="true" />
+            <span class="h-3 w-px bg-white/15" aria-hidden="true" />
             <span>Garansi Retur 7 Hari</span>
-            <span class="h-3 w-px bg-white/20" aria-hidden="true" />
+            <span class="h-3 w-px bg-white/15" aria-hidden="true" />
             <span>Koleksi Produk Original</span>
           </p>
         </div>
-        <div class="hidden sm:flex items-center gap-4 text-white/70 text-[11px]">
+        <div class="hidden sm:flex items-center gap-3.5 text-white/75 text-[11px]">
           <NuxtLink to="/help" class="hover:text-white transition-colors no-underline">
             Pusat Bantuan
           </NuxtLink>
           <NuxtLink to="/tracking" class="hover:text-white transition-colors no-underline">
             Lacak Pesanan
           </NuxtLink>
-          <span class="text-white/70">IDR (Rp)</span>
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@ onBeforeUnmount(() => {
     <template v-if="isLoggedIn && hasUser">
       <button
         type="button"
-        class="flex items-center justify-center sm:justify-start gap-1.5 w-11 sm:w-auto h-11 min-w-[44px] min-h-[44px] sm:pl-1.5 sm:pr-2.5 rounded-full hover:bg-brand-canvas-soft transition-colors cursor-pointer border border-brand-hair active:scale-95"
+        class="flex items-center justify-center sm:justify-start gap-1.5 w-11 sm:w-auto h-11 min-w-[44px] min-h-[44px] sm:pl-1.5 sm:pr-2.5 rounded-full bg-brand-canvas-soft/60 hover:bg-brand-field transition-[background-color,box-shadow,transform] cursor-pointer border-0 ring-1 ring-inset ring-brand-hair/70 dark:ring-white/[0.08] hover:ring-brand-muted/30 active:scale-[0.96]"
         @click="isUserMenuOpen = !isUserMenuOpen"
       >
         <span
@@ -75,16 +75,16 @@ onBeforeUnmount(() => {
 
       <!-- User Popup Menu -->
       <Transition
-        enter-active-class="transition duration-150 ease-out"
+        enter-active-class="transition duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
         enter-from-class="transform scale-95 opacity-0 -translate-y-1"
         enter-to-class="transform scale-100 opacity-100 translate-y-0"
-        leave-active-class="transition duration-100 ease-in"
+        leave-active-class="transition duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
         leave-from-class="transform scale-100 opacity-100 translate-y-0"
         leave-to-class="transform scale-95 opacity-0 -translate-y-1"
       >
         <div
           v-if="isUserMenuOpen"
-          class="absolute right-0 top-full mt-2 w-48 bg-brand-canvas border border-brand-hair rounded-card shadow-floating p-1.5 z-50"
+          class="origin-top-right absolute right-0 top-full mt-2 w-52 bg-brand-canvas border border-brand-hairsoft rounded-[22px] shadow-shop-card p-1.5 z-50"
         >
           <div class="px-3 py-2 border-b border-brand-hairsoft mb-1">
             <p class="text-xs font-bold text-brand-ink m-0 truncate">{{ displayName }}</p>
@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
     <template v-else>
       <NuxtLink
         to="/auth/login"
-        class="px-4 py-1.5 min-h-[44px] rounded-full bg-brand-ink text-brand-onink hover:bg-brand-inkhover text-xs font-semibold no-underline transition-colors shadow-whisper inline-flex items-center"
+        class="px-4 py-1.5 min-h-[44px] rounded-full bg-brand-ink dark:bg-brand-canvas-soft dark:ring-1 dark:ring-inset dark:ring-white/[0.08] text-brand-onink dark:text-brand-ink hover:bg-brand-inkhover dark:hover:bg-brand-field text-xs font-semibold no-underline transition-[background-color,box-shadow] shadow-whisper inline-flex items-center"
       >
         Masuk
       </NuxtLink>

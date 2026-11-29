@@ -69,7 +69,7 @@ const closeChat = () => {
     <!-- Floating Action Button Launcher -->
     <button
       type="button"
-      class="floating-launcher fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-ink text-brand-onink shadow-floating transition-all duration-200 hover:bg-brand-inkhover active:scale-95"
+      class="floating-launcher fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-brand-ink text-brand-onink shadow-shop-card transition-[background-color,transform,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-brand-inkhover active:scale-[0.96]"
       :class="[
         effectiveUnreadCount > 0 ? 'has-unread pulse-indicator' : '',
         isChatOpen ? 'rotate-90' : '',
@@ -90,16 +90,15 @@ const closeChat = () => {
       <!-- Reactive Unread Counter Badge -->
       <span
         v-if="effectiveUnreadCount > 0"
-        class="unread-badge absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white shadow-sm"
+        class="unread-badge absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-danger text-xs font-bold text-white shadow-sm tabular-nums"
         aria-live="polite"
       >
         {{ effectiveUnreadCount > 99 ? '99+' : effectiveUnreadCount }}
       </span>
 
-      <!-- Pulse animation ring when unread > 0 -->
       <span
         v-if="effectiveUnreadCount > 0"
-        class="pointer-events-none absolute inset-0 -z-10 animate-ping rounded-full bg-brand-ink opacity-25"
+        class="pointer-events-none absolute inset-0 -z-10 animate-ping rounded-full bg-brand-ink opacity-20"
         aria-hidden="true"
       />
     </button>

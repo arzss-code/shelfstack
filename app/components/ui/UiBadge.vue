@@ -13,7 +13,7 @@ const props = withDefaults(
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'solid-danger':
-      return 'bg-rose-600 text-white font-bold'
+      return 'bg-brand-danger text-white font-bold'
     case 'success':
       return 'bg-brand-success-tint text-brand-success-text'
     case 'warning':

@@ -97,8 +97,10 @@ const isTabActive = (tabPath: string) => {
     </nav>
 
     <!-- User Quick Overview Banner -->
-    <div
-      class="mb-6 flex flex-col justify-between gap-4 rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper sm:flex-row sm:items-center sm:p-6"
+    <UiCard
+      surface="shop"
+      :padded="false"
+      class="mb-6 flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-6"
     >
       <div class="flex min-w-0 items-center gap-3.5 sm:gap-4">
         <div class="relative shrink-0">
@@ -114,18 +116,8 @@ const isTabActive = (tabPath: string) => {
             <h1 class="m-0 truncate font-display font-bold text-base text-brand-ink sm:text-lg">
               {{ displayName }}
             </h1>
-            <span
-              v-if="profile?.role === 'admin'"
-              class="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-[10px] text-amber-800 uppercase tracking-wider"
-            >
-              Admin
-            </span>
-            <span
-              v-else
-              class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-[10px] text-emerald-700"
-            >
-              Pelanggan Terverifikasi
-            </span>
+            <UiBadge v-if="profile?.role === 'admin'" label="Admin" variant="warning" />
+            <UiBadge v-else label="Pelanggan Terverifikasi" variant="success" />
           </div>
           <p class="m-0 mt-0.5 truncate text-xs text-brand-muted">
             {{ user?.email || 'Akun Aktif' }}
@@ -134,15 +126,11 @@ const isTabActive = (tabPath: string) => {
       </div>
 
       <div class="flex shrink-0 items-center gap-2 self-start sm:self-auto">
-        <NuxtLink
-          to="/katalog"
-          class="inline-flex items-center gap-1.5 rounded-full border border-brand-hair px-3.5 py-1.5 text-xs font-semibold text-brand-ink no-underline transition-colors hover:bg-brand-canvas-soft active:scale-95"
-        >
-          <i class="pi pi-shopping-bag text-xs" />
-          <span>Mulai Belanja</span>
-        </NuxtLink>
+        <UiButton to="/katalog" variant="outline" size="sm" icon="pi-shopping-bag">
+          Mulai Belanja
+        </UiButton>
       </div>
-    </div>
+    </UiCard>
 
     <!-- Navigation Tabs Strip with Smooth Scrolling & Touch Snapping -->
     <nav
@@ -153,7 +141,7 @@ const isTabActive = (tabPath: string) => {
         v-for="tab in tabs"
         :key="tab.id"
         :to="tab.to"
-        class="group relative flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 font-medium text-xs no-underline transition-all sm:text-sm"
+        class="group relative flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 font-medium text-xs no-underline transition-[color,border-color] sm:text-sm"
         :class="[
           isTabActive(tab.to)
             ? 'border-brand-ink font-semibold text-brand-ink'

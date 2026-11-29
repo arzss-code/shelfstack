@@ -24,15 +24,15 @@ const formatDiscountBadge = (coupon: PromoCoupon) => {
 
 <template>
   <article
-    class="relative bg-brand-canvas border border-brand-hair hover:border-brand-ink/40 rounded-card shadow-whisper overflow-hidden flex transition-all duration-200"
+    class="relative bg-brand-canvas rounded-[22px] shadow-shop-sm hover-lift overflow-hidden flex"
   >
     <!-- Left Stub: Discount value -->
     <div
       class="w-24 sm:w-28 shrink-0 p-3 sm:p-3.5 flex flex-col justify-between items-center text-center border-r border-brand-hairsoft"
       :class="
         coupon.discount_type === 'percentage'
-          ? 'bg-blue-500/10 dark:bg-blue-500/15'
-          : 'bg-emerald-500/10 dark:bg-emerald-500/15'
+          ? 'bg-brand-accent-tint/70'
+          : 'bg-brand-success-tint/80'
       "
     >
       <UiBadge
@@ -42,11 +42,11 @@ const formatDiscountBadge = (coupon: PromoCoupon) => {
 
       <div class="my-auto py-1">
         <p
-          class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none whitespace-nowrap"
+          class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none whitespace-nowrap tabular-nums"
           :class="
             coupon.discount_type === 'percentage'
-              ? 'text-brand-accent dark:text-blue-400'
-              : 'text-emerald-700 dark:text-emerald-400'
+              ? 'text-brand-accent-text'
+              : 'text-brand-success-text'
           "
         >
           {{ formatDiscountBadge(coupon) }}
@@ -54,24 +54,20 @@ const formatDiscountBadge = (coupon: PromoCoupon) => {
       </div>
 
       <p
-        class="text-[10px] font-medium text-brand-muted pt-1.5 border-t border-brand-hairsoft w-full truncate"
+        class="text-[10px] font-medium text-brand-muted pt-1.5 border-t border-brand-hairsoft w-full truncate tabular-nums"
       >
         Min. {{ coupon.formatted_min_purchase }}
       </p>
     </div>
 
     <!-- Right Body: Detail, actions, S&K -->
-    <div class="flex-1 p-3 sm:p-3.5 flex flex-col justify-between space-y-2 min-w-0">
+    <div class="flex-1 p-3.5 sm:p-4 flex flex-col justify-between space-y-2.5 min-w-0">
       <div>
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs sm:text-sm font-bold text-brand-ink truncate">
+          <h2 class="text-xs sm:text-sm font-bold text-brand-ink truncate m-0">
             {{ coupon.name }}
           </h2>
-          <span
-            class="shrink-0 font-mono text-[10px] font-bold bg-brand-canvas-soft text-brand-ink px-2 py-0.5 rounded border border-brand-hair"
-          >
-            {{ coupon.code }}
-          </span>
+          <UiBadge :label="coupon.code" variant="default" />
         </div>
 
         <!-- Compact info row -->

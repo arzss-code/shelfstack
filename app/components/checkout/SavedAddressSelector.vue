@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import type { UserAddress, CreateAddressInput } from '~~/shared/schemas/address'
 import { useAddresses } from '~/composables/useAddresses'
 import SavedAddressForm from '~/components/checkout/SavedAddressForm.vue'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 const props = withDefaults(
   defineProps<{
@@ -68,11 +69,7 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
     isAddingNew.value = false
     emit('select', created)
   } catch (err: unknown) {
-    const errObj = err as { data?: { message?: string } } | null
-    addFormError.value =
-      errObj?.data?.message ||
-      (err instanceof Error ? err.message : '') ||
-      'Gagal menyimpan alamat baru.'
+    addFormError.value = sanitizeUserErrorMessage(err, 'Gagal menyimpan alamat baru.')
   } finally {
     isSubmittingNew.value = false
   }
@@ -108,18 +105,14 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
 
     <!-- Loading Skeleton -->
     <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div
-        v-for="i in 2"
-        :key="i"
-        class="border border-brand-hairsoft rounded-card p-4 bg-brand-canvas-soft/40 animate-pulse space-y-3"
-      >
+      <UiCard v-for="i in 2" :key="i" surface="soft" class="space-y-3">
         <div class="flex items-center justify-between">
-          <div class="h-4 w-28 bg-brand-hair rounded" />
-          <div class="h-4 w-12 bg-brand-hair rounded" />
+          <UiSkeleton width="w-28" height="h-4" />
+          <UiSkeleton width="w-12" height="h-4" shape="pill" />
         </div>
-        <div class="h-3 w-44 bg-brand-hair/70 rounded" />
-        <div class="h-3 w-36 bg-brand-hair/70 rounded" />
-      </div>
+        <UiSkeleton width="w-44" height="h-3" />
+        <UiSkeleton width="w-36" height="h-3" />
+      </UiCard>
     </div>
 
     <!-- Error State -->

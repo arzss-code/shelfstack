@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
       role="region"
       aria-roledescription="carousel"
       aria-label="Sorotan produk pilihan ShelfStack"
-      class="relative w-full min-h-[360px] sm:min-h-[410px] lg:min-h-[450px] rounded-[24px] sm:rounded-[28px] overflow-hidden bg-brand-obsidian shadow-floating border border-black/[0.06] dark:border-white/[0.05]"
+      class="relative w-full min-h-[340px] h-[clamp(350px,52dvh,440px)] rounded-[24px] sm:rounded-[28px] overflow-hidden bg-brand-obsidian shadow-floating border border-black/[0.06] dark:border-white/[0.05]"
     >
       <div
         v-for="(slide, idx) in HERO_SLIDES"
@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
 
       <!-- Foreground Editorial Overlay -->
       <div
-        class="relative z-10 flex flex-col justify-end sm:justify-center h-full min-h-[360px] sm:min-h-[410px] lg:min-h-[450px] p-5 sm:p-8 max-w-[30rem] lg:max-w-[46%] lg:p-12"
+        class="relative z-10 flex flex-col justify-end sm:justify-center h-full min-h-[340px] p-5 sm:p-8 max-w-[30rem] lg:max-w-[46%] lg:p-10"
       >
         <div :key="currentSlide.id" class="space-y-3 sm:space-y-4">
           <p

@@ -135,7 +135,10 @@ const handleSaveTracking = async () => {
             <span class="font-bold">{{
               ticket.replacement_courier?.toUpperCase() || 'KURIR'
             }}</span>
-            (Resi: <span class="font-mono font-bold">{{ ticket.replacement_tracking_number }}</span
+            (Resi:
+            <span class="font-display tabular-nums font-bold">{{
+              ticket.replacement_tracking_number
+            }}</span
             >)
           </p>
         </div>
@@ -173,7 +176,7 @@ const handleSaveTracking = async () => {
           class="rounded-card border border-brand-hair bg-brand-canvas-soft p-3"
         >
           <p class="m-0 text-[11px] font-medium text-brand-muted">Resi Pengiriman Balik Anda:</p>
-          <p class="m-0 mt-0.5 font-bold text-brand-ink font-mono">
+          <p class="m-0 mt-0.5 font-bold text-brand-ink font-display tabular-nums">
             {{ ticket.return_courier?.toUpperCase() }} - {{ ticket.return_tracking_number }}
           </p>
           <p class="m-0 mt-1 text-[11px] text-brand-muted">

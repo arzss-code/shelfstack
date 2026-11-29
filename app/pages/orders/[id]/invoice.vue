@@ -100,27 +100,32 @@ useSeoMeta({
     <!-- Loading State -->
     <div
       v-if="loading"
-      class="max-w-4xl mx-auto p-12 bg-brand-canvas rounded-card border border-brand-hair text-center"
+      class="max-w-4xl mx-auto p-6 sm:p-10 bg-brand-canvas rounded-[24px] shadow-shop-card space-y-6"
     >
-      <i class="pi pi-spin pi-spinner text-2xl text-brand-accent mb-3 block" />
-      <p class="text-xs text-brand-muted m-0">Memuat faktur penjualan resmi...</p>
+      <div class="flex items-start justify-between gap-4">
+        <UiSkeleton width="w-40" height="h-10" shape="pill" />
+        <UiSkeleton width="w-32" height="h-14" shape="media" />
+      </div>
+      <UiSkeleton width="w-full" height="h-28" shape="card" />
+      <UiSkeleton width="w-full" height="h-44" shape="card" />
     </div>
 
     <!-- Error State -->
-    <div
-      v-else-if="errorMsg"
-      class="max-w-md mx-auto p-8 bg-red-50 border border-red-200 rounded-card text-center space-y-3"
-    >
-      <i class="pi pi-exclamation-circle text-2xl text-red-600" />
-      <h3 class="text-sm font-bold text-red-900 m-0">Gagal Membuka Faktur</h3>
-      <p class="text-xs text-red-700 m-0">{{ errorMsg }}</p>
-      <UiButton :to="`/orders/${orderId}`" variant="secondary" size="sm">Kembali</UiButton>
+    <div v-else-if="errorMsg" class="max-w-lg mx-auto py-8">
+      <UiEmptyState
+        mascot="not-found"
+        icon="pi-exclamation-circle"
+        title="Gagal Membuka Faktur"
+        :description="errorMsg"
+        action-label="Kembali ke Detail Pesanan"
+        @action="navigateTo(`/orders/${orderId}`)"
+      />
     </div>
 
     <!-- Printable Invoice Paper Sheet -->
     <article
       v-else-if="order"
-      class="invoice-sheet max-w-4xl mx-auto bg-white p-8 sm:p-12 rounded-card border border-brand-hair shadow-whisper space-y-8 font-sans text-brand-ink"
+      class="invoice-sheet max-w-4xl mx-auto bg-brand-canvas p-8 sm:p-12 rounded-[24px] ring-1 ring-inset ring-brand-hairsoft shadow-shop-card space-y-8 font-sans text-brand-ink"
     >
       <!-- Invoice Header -->
       <header
@@ -145,7 +150,7 @@ useSeoMeta({
           >
             FAKTUR PENJUALAN
           </div>
-          <h2 class="m-0 font-mono text-base font-bold tabular text-brand-ink">
+          <h2 class="m-0 font-display text-base font-bold tabular-nums text-brand-ink">
             {{ invoiceNumber }}
           </h2>
           <p class="m-0 text-xs text-brand-muted">
@@ -188,7 +193,10 @@ useSeoMeta({
           <p class="m-0 font-bold text-brand-ink">
             {{ order.courier_name || 'JNE Express' }} ({{ shippingServiceName }})
           </p>
-          <p v-if="order.tracking_number" class="m-0 font-mono text-brand-ink font-semibold">
+          <p
+            v-if="order.tracking_number"
+            class="m-0 font-display tabular-nums text-brand-ink font-semibold"
+          >
             No Resi: {{ order.tracking_number }}
           </p>
           <p v-else class="m-0 text-brand-muted italic">Nomor resi belum diterbitkan</p>
@@ -219,6 +227,8 @@ useSeoMeta({
     padding: 0 !important;
   }
   .invoice-sheet {
+    background-color: #ffffff !important;
+    color: #141414 !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;

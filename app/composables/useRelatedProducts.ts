@@ -3,6 +3,7 @@ import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import type { Product } from '~/types/product'
 import { detectProductCategorySlug } from '~/utils/product-specs'
 import { CANONICAL_CATEGORIES } from '~/composables/useCategories'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export type RelatedProductsStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error'
 
@@ -126,8 +127,10 @@ export function useRelatedProducts(
       }
     } catch (err: unknown) {
       status.value = 'error'
-      errorMessage.value =
-        err instanceof Error ? err.message : 'Gagal memuat rekomendasi produk terkait'
+      errorMessage.value = sanitizeUserErrorMessage(
+        err,
+        'Rekomendasi produk terkait belum dapat dimuat.',
+      )
     }
   }
 

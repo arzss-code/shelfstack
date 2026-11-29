@@ -5,6 +5,7 @@ import type { AddressFilterType } from '~/components/account/AddressFilterBar.vu
 import { useAddresses } from '~/composables/useAddresses'
 import { useUiToast } from '~/composables/useUiToast'
 import { useUiConfirm } from '~/composables/useUiConfirm'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 import AccountSidebar from '~/components/account/AccountSidebar.vue'
 import AddressCard from '~/components/account/AddressCard.vue'
 import AddressModal from '~/components/account/AddressModal.vue'
@@ -95,10 +96,9 @@ const handleSetDefault = async (addr: UserAddress) => {
       tone: 'success',
     })
   } catch (err: unknown) {
-    const e = err as { message?: string }
     toast.show({
       title: 'Gagal Mengubah Alamat Utama',
-      message: e.message || 'Terjadi kesalahan sistem.',
+      message: sanitizeUserErrorMessage(err, 'Alamat utama belum dapat diubah saat ini.'),
       tone: 'error',
     })
   } finally {
@@ -122,10 +122,9 @@ const handleDelete = (addr: UserAddress) => {
           tone: 'success',
         })
       } catch (err: unknown) {
-        const e = err as { message?: string }
         toast.show({
           title: 'Gagal Menghapus Alamat',
-          message: e.message || 'Terjadi kendala saat menghapus alamat.',
+          message: sanitizeUserErrorMessage(err, 'Alamat belum dapat dihapus saat ini.'),
           tone: 'error',
         })
       }
@@ -153,10 +152,9 @@ const handleSaveModal = async (payload: CreateAddressInput) => {
     }
     isModalOpen.value = false
   } catch (err: unknown) {
-    const e = err as { message?: string }
     toast.show({
       title: 'Gagal Menyimpan Alamat',
-      message: e.message || 'Silakan periksa kembali data isian formulir.',
+      message: sanitizeUserErrorMessage(err, 'Silakan periksa kembali data isian formulir.'),
       tone: 'error',
     })
   } finally {
@@ -235,27 +233,28 @@ const handleSaveModal = async (payload: CreateAddressInput) => {
           aria-busy="true"
           class="grid grid-cols-1 md:grid-cols-2 gap-3.5"
         >
-          <span class="sr-only">Memuat daftar alamat…</span>
+          <span class="sr-only">Memuat daftar alamat...</span>
           <div
             v-for="i in 4"
             :key="i"
-            class="p-4 rounded-card border border-brand-hair bg-brand-canvas space-y-2.5"
+            class="p-4 sm:p-5 rounded-[22px] shadow-shop-sm bg-brand-canvas space-y-2.5"
           >
             <div class="flex justify-between">
-              <UiSkeleton width="w-32" height="h-4" />
+              <UiSkeleton width="w-32" height="h-4" shape="pill" />
               <UiSkeleton width="w-16" height="h-4" shape="pill" />
             </div>
-            <UiSkeleton width="w-full" height="h-3.5" />
-            <UiSkeleton width="w-3/4" height="h-3.5" />
+            <UiSkeleton width="w-full" height="h-3.5" shape="pill" />
+            <UiSkeleton width="w-3/4" height="h-3.5" shape="pill" />
           </div>
         </div>
 
         <!-- State: Empty -->
         <UiEmptyState
           v-else-if="!addresses || addresses.length === 0"
+          mascot="empty-bag"
           icon="pi-map-marker"
           title="Belum Ada Alamat Tersimpan"
-          description="Tambahkan alamat pengiriman pertama Anda untuk mempercepat proses checkout."
+          description="Tambahkan alamat pengiriman pertama agar proses checkout lebih cepat."
           action-label="Tambah Alamat Baru"
           @action="handleOpenCreateModal"
         />
@@ -263,6 +262,7 @@ const handleSaveModal = async (payload: CreateAddressInput) => {
         <!-- State: Filtered Empty -->
         <UiEmptyState
           v-else-if="filteredAddresses.length === 0"
+          mascot="empty-search"
           icon="pi-search"
           title="Tidak Ada Alamat yang Cocok"
           description="Ubah kata kunci pencarian atau reset filter untuk melihat semua alamat tersimpan."

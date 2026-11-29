@@ -5,6 +5,7 @@ import {
   calculateClaimPercentage,
 } from '~~/shared/schemas/flash-deals'
 import { calculateCountdownUntil, type CountdownTime } from '~/utils/countdown'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export function useFlashSale() {
   const campaign = ref<FlashSaleCampaign | null>(null)
@@ -44,7 +45,7 @@ export function useFlashSale() {
         startTimer()
       }
     } catch (err: unknown) {
-      errorMessage.value = err instanceof Error ? err.message : 'Gagal memuat kampanye flash sale'
+      errorMessage.value = sanitizeUserErrorMessage(err, 'Kampanye flash sale belum dapat dimuat.')
     } finally {
       isLoading.value = false
     }

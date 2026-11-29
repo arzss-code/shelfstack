@@ -42,10 +42,10 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
 
 <template>
   <Transition
-    enter-active-class="transition duration-150 ease-out"
+    enter-active-class="transition duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
     enter-from-class="transform scale-95 opacity-0 -translate-y-1"
     enter-to-class="transform scale-100 opacity-100 translate-y-0"
-    leave-active-class="transition duration-100 ease-in"
+    leave-active-class="transition duration-140 ease-[cubic-bezier(0.23,1,0.32,1)]"
     leave-from-class="transform scale-100 opacity-100 translate-y-0"
     leave-to-class="transform scale-95 opacity-0 -translate-y-1"
   >
@@ -55,7 +55,7 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
       role="listbox"
       aria-label="Saran pencarian langsung"
       :aria-busy="isLoading ? 'true' : undefined"
-      class="absolute left-0 right-0 top-full mt-2 bg-brand-canvas border border-brand-hair rounded-card shadow-floating overflow-hidden z-50 text-left"
+      class="origin-top absolute left-0 right-0 top-full mt-2 bg-brand-canvas border border-brand-hairsoft rounded-[24px] shadow-shop-card overflow-hidden z-50 text-left"
     >
       <!-- State 0: Discovery Mode (Recent & Popular Searches saat query < 2 karakter) -->
       <div v-if="isQueryEmpty" class="p-3 space-y-4">
@@ -127,18 +127,18 @@ const isQueryEmpty = computed(() => props.query.trim().length < 2)
       <!-- State 1: Loading Skeleton -->
       <div v-else-if="isLoading" class="p-3 space-y-3">
         <div class="flex items-center gap-2">
-          <div class="h-3 w-16 bg-brand-hair/60 rounded animate-pulse" />
-          <div class="h-6 w-20 bg-brand-canvas-soft rounded-full animate-pulse" />
-          <div class="h-6 w-24 bg-brand-canvas-soft rounded-full animate-pulse" />
+          <UiSkeleton width="w-16" height="h-3" />
+          <UiSkeleton width="w-20" height="h-6" shape="pill" />
+          <UiSkeleton width="w-24" height="h-6" shape="pill" />
         </div>
         <div class="space-y-2 pt-1 border-t border-brand-hair/40">
           <div v-for="n in 3" :key="n" class="flex items-center gap-3 p-1.5 rounded-field">
-            <div class="w-10 h-10 bg-brand-canvas-soft rounded-field shrink-0 animate-pulse" />
+            <UiSkeleton width="w-10" height="h-10" shape="media" class="shrink-0" />
             <div class="flex-1 space-y-1.5">
-              <div class="h-3.5 bg-brand-hair/60 rounded w-3/4 animate-pulse" />
-              <div class="h-3 bg-brand-canvas-soft rounded w-1/3 animate-pulse" />
+              <UiSkeleton width="w-3/4" height="h-3.5" />
+              <UiSkeleton width="w-1/3" height="h-3" />
             </div>
-            <div class="h-3.5 bg-brand-hair/50 rounded w-16 animate-pulse" />
+            <UiSkeleton width="w-16" height="h-3.5" />
           </div>
         </div>
       </div>

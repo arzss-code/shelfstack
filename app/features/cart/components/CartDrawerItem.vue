@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { type CartItem, useCartStore } from '~/features/cart/stores/cart'
 import { formatRupiah } from '~/utils/format'
+import UiBadge from '~/components/ui/UiBadge.vue'
 
 defineProps<{
   item: CartItem
@@ -46,14 +47,14 @@ const handleManualQuantityBlur = (event: Event, item: CartItem) => {
   <article class="py-3.5 first:pt-0 last:pb-0 flex gap-3.5 items-start group">
     <!-- Thumbnail -->
     <div
-      class="w-16 h-16 rounded-card bg-brand-field border border-brand-hairsoft overflow-hidden shrink-0 flex items-center justify-center cursor-pointer shadow-2xs"
+      class="w-16 h-16 rounded-[14px] bg-brand-field media-hairline overflow-hidden shrink-0 flex items-center justify-center cursor-pointer shadow-whisper"
       @click="emit('navigateProduct', item)"
     >
       <img
         v-if="item.imageUrl"
         :src="item.imageUrl"
         :alt="item.name"
-        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        class="w-full h-full object-cover hover-media-zoom"
       />
       <i v-else class="pi pi-image text-brand-faint text-lg" />
     </div>
@@ -82,12 +83,7 @@ const handleManualQuantityBlur = (event: Event, item: CartItem) => {
             <span v-if="item.color && item.material"> · </span>
             <span v-if="item.material">{{ item.material }}</span>
           </span>
-          <span
-            v-if="item.stock <= 0"
-            class="inline-flex items-center gap-1 rounded bg-red-50 border border-red-200 px-1.5 py-0.5 text-[10px] text-red-700 font-bold"
-          >
-            <i class="pi pi-times-circle text-[9px]" /> Stok Habis
-          </span>
+          <UiBadge v-if="item.stock <= 0" label="Stok Habis" variant="danger" />
         </div>
       </div>
 
@@ -100,7 +96,7 @@ const handleManualQuantityBlur = (event: Event, item: CartItem) => {
               class="font-display text-xs sm:text-[13px] font-bold tabular-nums block leading-tight"
               :class="
                 item.originalPriceCents && item.originalPriceCents > item.priceCents
-                  ? 'text-rose-600'
+                  ? 'text-brand-danger'
                   : 'text-brand-ink'
               "
             >
@@ -115,7 +111,7 @@ const handleManualQuantityBlur = (event: Event, item: CartItem) => {
           </div>
           <span
             v-if="item.originalPriceCents && item.originalPriceCents > item.priceCents"
-            class="text-[9.5px] font-bold text-rose-600 uppercase tracking-wider block mt-0.5"
+            class="text-[9.5px] font-bold text-brand-danger uppercase tracking-wider block mt-0.5"
           >
             Flash Sale
           </span>

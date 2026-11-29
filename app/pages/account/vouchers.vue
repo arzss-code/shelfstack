@@ -163,15 +163,15 @@ const handleClaimCoupon = async (couponId: string) => {
 
         <!-- Loading Skeleton -->
         <div v-if="isLoading" role="status" aria-busy="true" class="space-y-3">
-          <span class="sr-only">Memuat daftar voucher…</span>
+          <span class="sr-only">Memuat daftar voucher...</span>
           <div
             v-for="i in 3"
             :key="i"
-            class="p-4 rounded-card border border-brand-hair bg-brand-canvas flex items-center justify-between gap-4"
+            class="p-4 rounded-[22px] shadow-shop-sm bg-brand-canvas flex items-center justify-between gap-4"
           >
             <div class="flex-1 min-w-0 space-y-2">
-              <UiSkeleton width="w-28" height="h-4" />
-              <UiSkeleton width="w-3/4" height="h-3.5" />
+              <UiSkeleton width="w-28" height="h-4" shape="pill" />
+              <UiSkeleton width="w-3/4" height="h-3.5" shape="pill" />
             </div>
             <UiSkeleton width="w-24" height="h-8" shape="pill" class="shrink-0" />
           </div>
@@ -180,6 +180,7 @@ const handleClaimCoupon = async (couponId: string) => {
         <!-- Empty States (wired to real UiEmptyState action-label & @action) -->
         <UiEmptyState
           v-else-if="filteredVouchers.length === 0 && categoryFilter !== 'all'"
+          mascot="empty-search"
           icon="pi-filter"
           title="Tidak Ada Voucher untuk Jenis Ini"
           description="Tidak ditemukan voucher sesuai filter jenis potongan yang dipilih."
@@ -189,6 +190,7 @@ const handleClaimCoupon = async (couponId: string) => {
 
         <UiEmptyState
           v-else-if="filteredVouchers.length === 0 && activeTab === 'claimed'"
+          mascot="empty-bag"
           icon="pi-ticket"
           title="Belum Ada Voucher Tersimpan"
           description="Klaim voucher promo yang tersedia di tab Temukan Promo untuk mendapatkan potongan belanja."
@@ -198,18 +200,20 @@ const handleClaimCoupon = async (couponId: string) => {
 
         <UiEmptyState
           v-else-if="filteredVouchers.length === 0 && activeTab === 'discoverable'"
+          mascot="empty-bag"
           icon="pi-check-circle"
           title="Semua Promo Telah Diklaim"
-          description="Anda telah mengklaim seluruh kupon promo publik yang tersedia saat ini."
+          description="Kamu telah mengklaim seluruh kupon promo publik yang tersedia saat ini."
           action-label="Buka Voucher Saya"
           @action="activeTab = 'claimed'"
         />
 
         <UiEmptyState
           v-else-if="filteredVouchers.length === 0"
+          mascot="empty-search"
           icon="pi-history"
           title="Tidak Ada Riwayat Voucher"
-          description="Voucher yang telah Anda gunakan pada pesanan atau kedaluwarsa akan tercatat di sini."
+          description="Voucher yang telah digunakan pada pesanan atau kedaluwarsa akan tercatat di sini."
         />
 
         <!-- List Voucher Cards -->

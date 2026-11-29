@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Product } from '~/types/product'
 import ProductCard from '~/features/products/components/ProductCard.vue'
+import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import UiSkeleton from '~/components/ui/UiSkeleton.vue'
 import { useRelatedProducts } from '~/composables/useRelatedProducts'
 
 const props = defineProps<{
@@ -53,36 +55,36 @@ const { relatedProducts, isLoading, isError, categoryName, viewAllUrl, fetchRela
     <div
       v-if="isLoading"
       role="status"
-      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 animate-pulse"
+      class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4"
       aria-busy="true"
       aria-label="Memuat rekomendasi produk terkait"
     >
       <div
         v-for="i in 6"
         :key="i"
-        class="flex flex-col bg-brand-canvas border border-brand-hair rounded-card overflow-hidden"
+        data-testid="related-skeleton-card"
+        class="flex flex-col bg-brand-canvas rounded-[24px] p-2.5 shadow-shop-sm space-y-2.5"
       >
-        <div class="aspect-square w-full bg-brand-field" />
-        <div class="p-3.5 space-y-2.5 flex-1">
-          <div class="h-3 w-1/3 bg-brand-field rounded" />
-          <div class="h-4 w-3/4 bg-brand-field rounded" />
-          <div class="pt-2 border-t border-brand-hairsoft flex items-center justify-between">
-            <div class="h-4 w-20 bg-brand-field rounded" />
-          </div>
+        <UiSkeleton width="w-full" height="aspect-square h-auto" shape="media" />
+        <div class="px-1.5 pb-1 space-y-2">
+          <UiSkeleton width="w-1/3" height="h-3" shape="pill" />
+          <UiSkeleton width="w-3/4" height="h-3.5" shape="pill" />
+          <UiSkeleton width="w-20" height="h-4" shape="pill" />
         </div>
       </div>
     </div>
 
     <!-- 2. Error State -->
-    <div
+    <UiEmptyState
       v-else-if="isError && relatedProducts.length === 0"
-      class="rounded-card border border-dashed border-brand-hair bg-brand-canvas-soft p-6 text-center text-xs text-brand-muted space-y-2"
-    >
-      <p class="m-0">Rekomendasi produk belum dapat dimuat saat ini.</p>
-      <UiButton variant="outline" size="sm" icon="pi-refresh" @click="fetchRelated">
-        Coba Lagi
-      </UiButton>
-    </div>
+      compact
+      mascot="error-offline"
+      icon="pi-exclamation-circle"
+      title="Rekomendasi Belum Dapat Dimuat"
+      description="Rekomendasi produk belum dapat dimuat saat ini."
+      action-label="Coba Lagi"
+      @action="fetchRelated"
+    />
 
     <!-- 3. Success State: 6 Related Product Cards -->
     <div

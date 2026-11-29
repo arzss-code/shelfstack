@@ -32,21 +32,21 @@ const {
 
 <template>
   <article
-    class="product-compact-card group relative flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-card border border-brand-hair bg-brand-canvas hover:border-brand-muted/40 shadow-whisper hover:shadow-floating transition-all duration-200 cursor-pointer max-w-full"
+    class="product-compact-card group relative flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 p-3 sm:p-4 rounded-[22px] bg-brand-canvas shadow-shop-sm hover-lift cursor-pointer max-w-full"
     data-testid="product-compact-card"
     @click="navigateToDetail"
   >
     <!-- Stretched Semantic Link for Accessibility, Hover URL & SEO (Tabbable) -->
     <NuxtLink
       :to="`/product/${product.slug || product.id}`"
-      class="absolute inset-0 z-0 rounded-card"
+      class="absolute inset-0 z-0 rounded-[22px]"
       :aria-label="product.name"
     />
 
     <!-- Left Media Thumbnail -->
     <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
       <div
-        class="relative aspect-square w-20 h-20 sm:w-24 sm:h-24 rounded-media overflow-hidden shrink-0 bg-brand-canvas-soft border border-brand-hairsoft"
+        class="relative aspect-square w-20 h-20 sm:w-24 sm:h-24 rounded-[14px] overflow-hidden shrink-0 bg-brand-canvas-soft media-hairline"
       >
         <img
           v-if="product.image_url && !imageLoadError"
@@ -58,7 +58,7 @@ const {
           decoding="async"
           loading="lazy"
           :class="[
-            'w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-105',
+            'w-full h-full object-cover block hover-media-zoom',
             product.stock === 0 ? 'opacity-60 grayscale' : '',
           ]"
           @error="onImgError"

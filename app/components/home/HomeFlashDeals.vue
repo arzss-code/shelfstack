@@ -55,8 +55,8 @@ const rowCls = (idx: number, active: string, idle: string) =>
 
       <!-- Right Interactive Product Selector Feed -->
       <div class="lg:col-span-7 flex flex-col justify-center">
-        <div v-if="isLoading" data-testid="flash-deals-skeleton" class="space-y-2.5 animate-pulse">
-          <div v-for="i in 4" :key="i" class="rounded-[20px] border-0 bg-white/10 p-3 h-[88px]" />
+        <div v-if="isLoading" data-testid="flash-deals-skeleton" class="space-y-2.5">
+          <UiSkeleton v-for="i in 4" :key="i" height="h-[88px]" shape="card" class="opacity-20" />
         </div>
 
         <div

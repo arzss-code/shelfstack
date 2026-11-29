@@ -56,6 +56,14 @@
   body:has(.invoice-sheet) .invoice-sheet {
     padding: 0 !important;
     background: white !important;
+    color: #141414 !important;
+    --brand-ink: #141414;
+    --brand-muted: #52525b;
+    --brand-faint: #71717a;
+    --brand-canvas: #ffffff;
+    --brand-canvas-soft: #f8f8f9;
+    --brand-hair: #e4e4e7;
+    --brand-hairsoft: #f4f4f5;
   }
 
   /* Thermal Shipping Waybill A6 Layout (100mm x 150mm) */

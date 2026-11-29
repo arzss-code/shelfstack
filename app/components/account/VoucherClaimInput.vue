@@ -63,7 +63,7 @@ const handleClaim = () => {
             placeholder="Contoh: HEMAT50K"
             :error="inputError"
             :disabled="loading"
-            class="uppercase font-mono text-xs"
+            class="uppercase text-xs"
           />
         </div>
 
@@ -72,7 +72,7 @@ const handleClaim = () => {
           variant="primary"
           size="sm"
           :loading="loading"
-          class="shrink-0 active:scale-95 self-end sm:self-auto"
+          class="shrink-0 self-end sm:self-auto"
         >
           Klaim Voucher
         </UiButton>

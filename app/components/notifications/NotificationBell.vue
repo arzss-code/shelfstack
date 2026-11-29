@@ -45,11 +45,11 @@ const {
         @click="toggleDropdown"
       >
         <i
-          class="pi pi-bell text-xs sm:text-sm text-white group-hover:scale-125 group-active:scale-95 transition-transform duration-200 ease-out origin-center"
+          class="pi pi-bell text-xs sm:text-sm text-white group-hover:scale-125 group-active:scale-[0.96] transition-transform duration-200 ease-out origin-center"
         />
         <span
           v-if="unreadCount > 0"
-          class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center ring-1 ring-brand-ink tabular-nums shadow-xs leading-none group-hover:scale-110 transition-transform duration-200"
+          class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-brand-danger text-white text-[9px] font-bold flex items-center justify-center ring-1 ring-brand-ink tabular-nums shadow-xs leading-none group-hover:scale-110 transition-transform duration-200"
         >
           {{ unreadCount > 99 ? '99+' : unreadCount }}
         </span>
@@ -64,7 +64,7 @@ const {
         @click="toggleDropdown"
       >
         <i
-          class="pi pi-bell text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-95 transition-transform duration-200 ease-out origin-center"
+          class="pi pi-bell text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-[0.96] transition-transform duration-200 ease-out origin-center"
         />
         <span
           v-if="unreadCount > 0"
@@ -77,16 +77,16 @@ const {
 
     <!-- Dropdown Popover -->
     <Transition
-      enter-active-class="transition duration-150 ease-out"
+      enter-active-class="transition duration-180 ease-[cubic-bezier(0.23,1,0.32,1)]"
       enter-from-class="transform scale-95 opacity-0 -translate-y-1"
       enter-to-class="transform scale-100 opacity-100 translate-y-0"
-      leave-active-class="transition duration-100 ease-in"
+      leave-active-class="transition duration-140 ease-[cubic-bezier(0.23,1,0.32,1)]"
       leave-from-class="transform scale-100 opacity-100 translate-y-0"
       leave-to-class="transform scale-95 opacity-0 -translate-y-1"
     >
       <div
         v-if="isOpen"
-        class="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-brand-canvas border border-brand-hair rounded-card shadow-floating z-50 overflow-hidden flex flex-col text-left"
+        class="origin-top-right absolute right-0 top-full mt-2 w-80 sm:w-96 bg-brand-canvas border border-brand-hairsoft rounded-[24px] shadow-shop-card z-50 overflow-hidden flex flex-col text-left"
         role="dialog"
         aria-label="Daftar Notifikasi"
       >
@@ -117,19 +117,15 @@ const {
         <!-- Desktop Browser Notification Permission Banner -->
         <div
           v-if="desktopPermission === 'default'"
-          class="px-3.5 py-2 bg-blue-50/80 border-b border-blue-100 flex items-center justify-between gap-2"
+          class="px-3.5 py-2 bg-brand-accent-tint border-b border-brand-accent-edge flex items-center justify-between gap-2"
         >
-          <div class="flex items-center gap-1.5 text-blue-900 text-[11px] min-w-0">
-            <i class="pi pi-bell text-xs text-blue-600 shrink-0" />
+          <div class="flex items-center gap-1.5 text-brand-accent-text text-[11px] min-w-0">
+            <i class="pi pi-bell text-xs text-brand-accent shrink-0" aria-hidden="true" />
             <span class="truncate">Aktifkan notifikasi desktop browser</span>
           </div>
-          <button
-            type="button"
-            class="px-2 py-0.5 text-[10px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded cursor-pointer transition-colors border-0 shrink-0"
-            @click="handleRequestDesktop"
-          >
+          <UiButton variant="accent" size="xs" class="shrink-0" @click="handleRequestDesktop">
             Aktifkan
-          </button>
+          </UiButton>
         </div>
 
         <!-- Filter Tabs -->

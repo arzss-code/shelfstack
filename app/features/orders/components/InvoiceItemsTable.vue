@@ -23,22 +23,25 @@ defineProps<{
       </thead>
       <tbody class="divide-y divide-brand-hairsoft">
         <tr v-for="(item, idx) in items || []" :key="item.id">
-          <td class="py-3 text-brand-muted font-mono">{{ idx + 1 }}</td>
+          <td class="py-3 text-brand-muted font-display tabular-nums">{{ idx + 1 }}</td>
           <td class="py-3 pr-4">
             <span class="font-bold text-brand-ink block">
               {{ item.product?.name || `Produk #${item.product_id}` }}
             </span>
-            <span v-if="item.variant?.sku" class="text-[10px] font-mono text-brand-muted">
+            <span
+              v-if="item.variant?.sku"
+              class="text-[10px] font-sans tabular-nums text-brand-muted"
+            >
               SKU: {{ item.variant.sku }}
             </span>
           </td>
-          <td class="py-3 text-right font-mono tabular">
+          <td class="py-3 text-right font-display tabular-nums">
             {{ formatRupiah(item.price_cents / 100) }}
           </td>
-          <td class="py-3 text-center font-bold">
+          <td class="py-3 text-center font-bold tabular-nums">
             {{ item.qty }}
           </td>
-          <td class="py-3 text-right font-mono font-bold tabular">
+          <td class="py-3 text-right font-display font-bold tabular-nums">
             {{ formatRupiah((item.price_cents * item.qty) / 100) }}
           </td>
         </tr>

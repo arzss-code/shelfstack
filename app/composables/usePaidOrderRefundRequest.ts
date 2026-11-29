@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { useUiToast } from '~/composables/useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export interface PaidRefundRequestState {
   id: string
@@ -49,10 +50,9 @@ export function usePaidOrderRefundRequest() {
       })
       return true
     } catch (err: unknown) {
-      const e = err as { data?: { message?: string }; message?: string }
       toast.show({
         title: 'Gagal Mengajukan Pembatalan',
-        message: e.data?.message || e.message || 'Terjadi kesalahan saat mengirim pengajuan.',
+        message: sanitizeUserErrorMessage(err, 'Terjadi kendala saat mengirim pengajuan.'),
         tone: 'error',
       })
       return false

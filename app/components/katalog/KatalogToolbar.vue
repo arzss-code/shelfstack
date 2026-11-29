@@ -30,7 +30,7 @@ const emit = defineEmits<{
 
 <template>
   <section
-    class="bg-brand-canvas py-3 px-4 rounded-card border border-brand-hair shadow-whisper flex flex-wrap items-center justify-between gap-3"
+    class="bg-brand-canvas py-3 px-4 rounded-[24px] shadow-shop-sm surface-shop-tile flex flex-wrap items-center justify-between gap-3"
   >
     <!-- Search Input Field with UiInput Primitive -->
     <div class="relative w-full sm:w-80">
@@ -66,16 +66,18 @@ const emit = defineEmits<{
         type="button"
         variant="secondary"
         size="sm"
-        class="lg:hidden rounded-full font-semibold text-xs h-9"
+        class="lg:hidden rounded-full font-semibold text-xs min-h-[44px] whitespace-nowrap"
         icon="pi-filter"
         @click="emit('openMobileFilter')"
       >
-        <span>Filter</span>
-        <span
-          v-if="activeFiltersCount > 0"
-          class="ml-1 w-4 h-4 rounded-full bg-brand-ink text-brand-onink text-[10px] flex items-center justify-center font-bold"
-        >
-          {{ activeFiltersCount }}
+        <span class="inline-flex items-center gap-1.5">
+          <span>Filter</span>
+          <span
+            v-if="activeFiltersCount > 0"
+            class="w-4 h-4 rounded-full bg-brand-ink text-brand-onink text-[10px] inline-flex items-center justify-center font-bold tabular-nums"
+          >
+            {{ activeFiltersCount }}
+          </span>
         </span>
       </UiButton>
 

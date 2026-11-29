@@ -99,15 +99,17 @@ const handleStarClick = (star: number) => {
           </div>
 
           <!-- Distribution Bar Track -->
-          <div class="relative h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+          <div class="relative h-2 w-full rounded-full bg-brand-field overflow-hidden">
             <div
-              class="h-full rounded-full bg-amber-400 transition-all duration-300"
+              class="h-full rounded-full bg-amber-400 transition-[width] duration-300 ease-out"
               :style="{ width: `${item.percentage}%` }"
             />
           </div>
 
           <!-- Count & Percentage -->
-          <div class="w-16 shrink-0 text-right font-mono text-[11px] text-brand-muted tabular-nums">
+          <div
+            class="w-16 shrink-0 text-right font-display text-[11px] text-brand-muted tabular-nums"
+          >
             {{ item.count }} ({{ item.percentage }}%)
           </div>
         </button>

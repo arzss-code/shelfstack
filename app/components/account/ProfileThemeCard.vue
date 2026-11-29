@@ -11,7 +11,7 @@ onMounted(() => {
 
 <template>
   <section
-    class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper"
+    class="bg-brand-canvas rounded-[24px] p-6 shadow-shop-card surface-shop-tile"
     aria-labelledby="theme-settings-heading"
   >
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

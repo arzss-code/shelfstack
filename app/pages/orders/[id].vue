@@ -135,23 +135,25 @@ useSeoMeta({
       <span class="text-brand-ink font-semibold">Detail Pesanan</span>
     </nav>
 
-    <div
-      v-if="errorMsg"
-      class="text-center py-16 px-6 bg-brand-danger-tint border border-brand-danger-edge rounded-card max-w-lg mx-auto space-y-4"
-    >
-      <i class="pi pi-exclamation-triangle text-3xl text-brand-danger" />
-      <h2 class="font-display text-lg font-bold text-brand-danger-text m-0">
-        Gagal Memuat Pesanan
-      </h2>
-      <p class="text-xs text-brand-danger-text m-0">{{ errorMsg }}</p>
-      <UiButton to="/orders" variant="secondary" size="sm">Kembali ke Riwayat Pesanan</UiButton>
+    <div v-if="errorMsg" class="max-w-lg mx-auto py-8">
+      <UiEmptyState
+        mascot="not-found"
+        icon="pi-exclamation-triangle"
+        title="Gagal Memuat Pesanan"
+        :description="errorMsg"
+        action-label="Kembali ke Riwayat Pesanan"
+        @action="navigateTo('/orders')"
+      />
     </div>
 
-    <div v-else-if="loading" class="space-y-6 animate-pulse">
-      <div class="h-16 bg-brand-field rounded-card" />
+    <div v-else-if="loading" class="space-y-6">
+      <UiSkeleton width="w-full" height="h-20" shape="card" />
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-8 h-80 bg-brand-field rounded-card" />
-        <div class="lg:col-span-4 h-60 bg-brand-field rounded-card" />
+        <div class="lg:col-span-8 space-y-4">
+          <UiSkeleton width="w-full" height="h-56" shape="card" />
+          <UiSkeleton width="w-full" height="h-32" shape="card" />
+        </div>
+        <UiSkeleton width="lg:col-span-4 w-full" height="h-64" shape="card" />
       </div>
     </div>
 

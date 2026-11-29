@@ -112,8 +112,9 @@ const eligibilityCriteria = [
         <UiCard
           v-for="item in guarantees"
           :key="item.id"
+          surface="shop"
           :padded="true"
-          class="flex flex-col justify-between border-brand-hair bg-brand-canvas"
+          class="flex flex-col justify-between"
         >
           <div>
             <div class="mb-4 flex items-center justify-between">
@@ -157,8 +158,9 @@ const eligibilityCriteria = [
         <UiCard
           v-for="step in returnSteps"
           :key="step.number"
+          surface="shop"
           :padded="true"
-          class="border-brand-hair bg-brand-canvas flex flex-col justify-between"
+          class="flex flex-col justify-between"
         >
           <div>
             <div class="mb-4 flex items-center justify-between">
@@ -200,7 +202,7 @@ const eligibilityCriteria = [
         </p>
       </div>
 
-      <UiCard :padded="true" class="border-brand-hair bg-brand-canvas">
+      <UiCard surface="shop" :padded="true">
         <div
           class="grid grid-cols-1 gap-6 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-brand-hair"
         >
@@ -225,7 +227,7 @@ const eligibilityCriteria = [
 
     <!-- Direct CTA Strip -->
     <section
-      class="rounded-card border border-brand-hair bg-brand-canvas-soft p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
+      class="rounded-[24px] ring-1 ring-inset ring-brand-hairsoft bg-brand-canvas-soft p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6"
       aria-labelledby="cta-returns-heading"
     >
       <div>
