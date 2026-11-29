@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { useHydrated } from '~/composables/useHydrated'
 import { extractAuthUserId } from '~~/shared/utils/auth'
 import { useCategories } from '~/composables/useCategories'
 import { useCartStore } from '~/features/cart/stores/cart'
@@ -18,10 +19,21 @@ const wishlistStore = useWishlistStore()
 const notificationStore = useNotificationStore()
 const { categories: dynamicCategories, fetchCategories } = useCategories()
 const router = useRouter()
+let route: ReturnType<typeof useRoute> | null = null
+try {
+  route = useRoute()
+} catch {
+  route = null
+}
+const showSubNav = computed(() => route?.path !== '/')
 
 const isMobileMenuOpen = ref(false)
 const searchQuery = ref('')
 const isScrolled = ref(false)
+const isHydrated = useHydrated()
+const clientLoggedIn = computed(() => isHydrated.value && isLoggedIn.value)
+const clientUser = computed(() => (isHydrated.value ? user.value : null))
+const clientAdmin = computed(() => isHydrated.value && isAdmin.value)
 
 const subNavCategories = computed(() => [
   { name: 'Semua Produk', path: '/katalog' },
@@ -108,25 +120,26 @@ const handleLogout = async () => {
 <template>
   <header class="w-full bg-brand-canvas sticky top-0 z-50 shadow-nav select-none">
     <!-- LAYER 1: Top Announcement Bar (Inverted Ink Strip) -->
-    <div class="bg-brand-strip text-white py-1.5 border-b border-white/10 hidden sm:block">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs">
+    <div class="bg-brand-strip text-white py-1.5 border-b border-white/[0.06] hidden sm:block">
+      <div
+        class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs"
+      >
         <div class="flex items-center gap-2.5">
           <p class="tracking-wide m-0 text-[11px] sm:text-xs flex items-center gap-2.5">
             <span>Gratis Ongkir min. belanja Rp500.000</span>
-            <span class="h-3 w-px bg-white/20" aria-hidden="true" />
+            <span class="h-3 w-px bg-white/15" aria-hidden="true" />
             <span>Garansi Retur 7 Hari</span>
-            <span class="h-3 w-px bg-white/20" aria-hidden="true" />
+            <span class="h-3 w-px bg-white/15" aria-hidden="true" />
             <span>Koleksi Produk Original</span>
           </p>
         </div>
-        <div class="hidden sm:flex items-center gap-4 text-white/70 text-[11px]">
+        <div class="hidden sm:flex items-center gap-3.5 text-white/75 text-[11px]">
           <NuxtLink to="/help" class="hover:text-white transition-colors no-underline">
             Pusat Bantuan
           </NuxtLink>
           <NuxtLink to="/tracking" class="hover:text-white transition-colors no-underline">
             Lacak Pesanan
           </NuxtLink>
-          <span class="text-white/70">IDR (Rp)</span>
         </div>
       </div>
     </div>
@@ -134,7 +147,7 @@ const handleLogout = async () => {
     <!-- LAYER 2: Main E-Commerce Header Bar -->
     <div class="w-full bg-brand-canvas border-b border-brand-hair">
       <div
-        class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[68px] py-2.5 flex items-center justify-between gap-2 sm:gap-6"
+        class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 min-h-[68px] py-2.5 flex items-center justify-between gap-2 sm:gap-6"
       >
         <!-- Brand Logo -->
         <NuxtLink
@@ -151,7 +164,7 @@ const handleLogout = async () => {
         <!-- Right Commerce Actions -->
         <div class="flex items-center gap-0.5 sm:gap-2 shrink-0">
           <!-- Notification Bell (available in mobile drawer below sm to keep 320px-375px navbar zero-overflow) -->
-          <div v-if="isLoggedIn && user" class="hidden sm:block">
+          <div v-if="clientLoggedIn && clientUser" class="hidden sm:block">
             <NotificationBell variant="light" />
           </div>
 
@@ -168,7 +181,7 @@ const handleLogout = async () => {
                 "
               >
                 <i
-                  class="pi pi-heart text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-95 transition-transform duration-200 ease-out origin-center"
+                  class="pi pi-heart text-base sm:text-lg text-brand-ink group-hover:scale-110 group-active:scale-[0.96] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] origin-center"
                 />
                 <span
                   v-if="wishlistStore.totalItems > 0"
@@ -190,11 +203,11 @@ const handleLogout = async () => {
 
           <!-- User Authentication Section -->
           <NavbarUserMenu
-            :is-logged-in="isLoggedIn"
-            :has-user="Boolean(user)"
-            :user-email="user?.email"
+            :is-logged-in="clientLoggedIn"
+            :has-user="Boolean(clientUser)"
+            :user-email="clientUser?.email"
             :avatar-url="effectiveAvatarUrl"
-            :is-admin="isAdmin"
+            :is-admin="clientAdmin"
             :display-name="displayName"
             :initial="initial"
             @logout="handleLogout"
@@ -203,7 +216,7 @@ const handleLogout = async () => {
           <!-- Mobile Hamburger Trigger -->
           <button
             type="button"
-            class="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-brand-ink transition-colors cursor-pointer active:scale-95"
+            class="md:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-brand-ink transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer active:scale-[0.96]"
             aria-label="Buka menu navigasi"
             :aria-expanded="isMobileMenuOpen"
             @click="isMobileMenuOpen = !isMobileMenuOpen"
@@ -218,16 +231,19 @@ const handleLogout = async () => {
       </div>
     </div>
 
-    <!-- LAYER 3: Sub-Navigation Category Ribbon Bar (Melipat Saat Scroll) -->
+    <!-- LAYER 3: Sub-Navigation Category Ribbon Bar (hanya untuk halaman sekunder agar beranda tetap bersih) -->
     <div
-      class="w-full bg-brand-canvas-soft border-brand-hairsoft transition-all duration-300 ease-in-out [scrollbar-width:none] overflow-hidden"
+      v-if="showSubNav"
+      class="w-full bg-brand-canvas-soft border-brand-hairsoft transition-[max-height,opacity,transform] duration-200 ease-out [scrollbar-width:none] overflow-hidden"
       :class="[
         isScrolled
           ? 'max-h-0 opacity-0 py-0 border-b-0 -translate-y-2 pointer-events-none'
           : 'max-h-14 opacity-100 py-2 border-b translate-y-0 overflow-x-auto',
       ]"
     >
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div
+        class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4"
+      >
         <nav
           class="flex items-center gap-1 sm:gap-2 whitespace-nowrap text-xs font-medium"
           aria-label="Kategori Utama"
@@ -261,8 +277,8 @@ const handleLogout = async () => {
       v-model:search-query="searchQuery"
       :wishlist-count="wishlistStore.totalItems"
       :unread-notifications-count="notificationStore.unreadCount"
-      :is-logged-in="isLoggedIn"
-      :is-admin="isAdmin"
+      :is-logged-in="clientLoggedIn"
+      :is-admin="clientAdmin"
       @search="handleSearch"
       @logout="handleLogout"
     />

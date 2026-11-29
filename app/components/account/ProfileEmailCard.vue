@@ -25,7 +25,7 @@ const handleUpdate = () => {
 </script>
 
 <template>
-  <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper">
+  <UiCard surface="shop">
     <div class="flex items-center gap-2 mb-1">
       <i class="pi pi-envelope text-brand-muted text-sm" />
       <h2 class="text-base font-display font-bold text-brand-ink m-0">
@@ -41,20 +41,15 @@ const handleUpdate = () => {
 
     <div class="space-y-4 max-w-lg">
       <div
-        class="p-3.5 rounded-field bg-brand-canvas border border-brand-hair flex items-center justify-between"
+        class="p-3.5 rounded-[18px] bg-brand-canvas-soft/80 ring-1 ring-inset ring-brand-hairsoft flex items-center justify-between gap-3"
       >
         <div>
           <span class="text-[11px] text-brand-muted block font-medium"
             >Alamat Email Terdaftar:</span
           >
-          <span class="font-bold text-brand-ink font-mono text-xs">{{ currentEmail }}</span>
+          <span class="font-semibold text-brand-ink font-sans text-xs">{{ currentEmail }}</span>
         </div>
-        <span
-          class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 flex items-center gap-1"
-        >
-          <i class="pi pi-check text-[9px]" />
-          <span>Terverifikasi</span>
-        </span>
+        <UiBadge label="Terverifikasi" variant="success" />
       </div>
 
       <UiInput
@@ -68,17 +63,16 @@ const handleUpdate = () => {
       />
     </div>
 
-    <div class="pt-5 mt-6 border-t border-brand-hair flex justify-end">
+    <div class="pt-5 mt-6 border-t border-brand-hairsoft flex justify-end">
       <UiButton
         variant="secondary"
         size="sm"
         :loading="isUpdatingEmail"
         :disabled="!newEmail || isUpdatingEmail"
-        class="active:scale-95"
         @click="handleUpdate"
       >
         Perbarui Email
       </UiButton>
     </div>
-  </div>
+  </UiCard>
 </template>

@@ -1,14 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { useHydrated } from '~/composables/useHydrated'
 
 const { isLoggedIn, isAdmin } = useAuth()
+const isHydrated = useHydrated()
+const clientLoggedIn = computed(() => isHydrated.value && isLoggedIn.value)
+const clientAdmin = computed(() => isHydrated.value && isAdmin.value)
 </script>
 
 <template>
   <footer
-    class="w-full bg-brand-strip text-white rounded-t-card mt-16 border-t border-white/10 overflow-hidden"
+    class="w-full bg-brand-strip text-white rounded-t-[28px] mt-16 border-t border-white/10 overflow-hidden"
   >
-    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 md:py-16">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
       <div
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-white/10"
       >
@@ -21,13 +26,6 @@ const { isLoggedIn, isAdmin } = useAuth()
             Kurasi perlengkapan kerja, audio, furnitur, dan kebutuhan rumah tangga modern dengan
             standar kualitas terpercaya dan jaminan keaslian.
           </p>
-
-          <div
-            class="mt-2 inline-flex items-center gap-2 bg-white/10 px-3.5 py-1.5 rounded-full text-xs font-medium text-white/90"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-brand-success" />
-            <span>Layanan Pelanggan Aktif · 100% Produk Terverifikasi</span>
-          </div>
         </div>
 
         <!-- Links Columns: 4 distinct columns (lg:col-span-8) -->
@@ -139,7 +137,7 @@ const { isLoggedIn, isAdmin } = useAuth()
               >
                 Tentang Kami
               </NuxtLink>
-              <template v-if="!isLoggedIn">
+              <template v-if="!clientLoggedIn">
                 <NuxtLink
                   to="/auth/login"
                   class="text-white/80 hover:text-white transition-colors no-underline"
@@ -162,7 +160,7 @@ const { isLoggedIn, isAdmin } = useAuth()
                 </NuxtLink>
               </template>
               <NuxtLink
-                v-if="isAdmin"
+                v-if="clientAdmin"
                 to="/admin/products"
                 class="text-white/80 hover:text-white transition-colors no-underline"
               >

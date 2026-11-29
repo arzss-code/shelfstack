@@ -115,7 +115,7 @@ const couponExtraInfo = computed(() => {
     <!-- State 1: Active Coupon Applied -->
     <div
       v-if="cartStore.appliedCoupon"
-      class="rounded-xl border border-brand-success-edge bg-brand-success-tint/70 p-3 transition-all"
+      class="rounded-xl border border-brand-success-edge bg-brand-success-tint/70 p-3 transition-[border-color,background-color]"
     >
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -126,7 +126,9 @@ const couponExtraInfo = computed(() => {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-mono text-xs font-bold text-brand-ink uppercase tracking-wider">
+              <span
+                class="font-display tabular-nums text-xs font-bold text-brand-ink uppercase tracking-wider"
+              >
                 {{ cartStore.appliedCoupon.code }}
               </span>
               <span
@@ -181,7 +183,7 @@ const couponExtraInfo = computed(() => {
     <!-- State 2: Auto-Discount Best Recommendation (When not applied yet, but best discount available) -->
     <div
       v-else-if="bestEligibleCoupon && bestSavingsCents > 0"
-      class="rounded-xl border border-brand-warning-edge bg-brand-warning-tint p-3 transition-all"
+      class="rounded-xl border border-brand-warning-edge bg-brand-warning-tint p-3 transition-[border-color,background-color]"
     >
       <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -197,7 +199,9 @@ const couponExtraInfo = computed(() => {
               >
                 Diskon Terbaik
               </span>
-              <span class="font-mono text-xs font-bold text-brand-ink uppercase tracking-wider">
+              <span
+                class="font-display tabular-nums text-xs font-bold text-brand-ink uppercase tracking-wider"
+              >
                 {{ bestEligibleCoupon.code }}
               </span>
             </div>

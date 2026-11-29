@@ -91,28 +91,35 @@ const warrantyBadge = computed(() => {
   <div class="flex flex-col gap-4 w-full">
     <!-- Main Media Container (Full Width of Column) -->
     <div
-      class="relative w-full aspect-square rounded-card bg-brand-canvas-soft border border-brand-hair overflow-hidden shadow-whisper group"
+      class="relative w-full aspect-square rounded-[24px] bg-brand-canvas-soft media-hairline overflow-hidden shadow-shop-card group"
     >
-      <img
-        v-if="activeImage && !imageFailed"
-        ref="mainImgEl"
-        :src="activeImage"
-        :alt="product.name"
-        width="800"
-        height="800"
-        fetchpriority="high"
-        decoding="async"
-        class="w-full h-full object-cover transition-all duration-300 group-hover:scale-[1.03]"
-        @error="imageFailed = true"
-      />
-      <div v-else class="flex flex-col items-center justify-center w-full h-full text-brand-faint">
-        <i class="pi pi-image text-5xl mb-2" aria-hidden="true" />
-        <span class="text-xs font-medium">Gambar Produk Belum Tersedia</span>
-      </div>
+      <Transition name="stage-fade" mode="out-in">
+        <img
+          v-if="activeImage && !imageFailed"
+          ref="mainImgEl"
+          :key="activeImage"
+          :src="activeImage"
+          :alt="product.name"
+          width="800"
+          height="800"
+          fetchpriority="high"
+          decoding="async"
+          class="w-full h-full object-cover hover-media-zoom"
+          @error="imageFailed = true"
+        />
+        <div
+          v-else
+          key="fallback"
+          class="flex flex-col items-center justify-center w-full h-full text-brand-faint"
+        >
+          <i class="pi pi-image text-5xl mb-2" aria-hidden="true" />
+          <span class="text-xs font-medium">Gambar Produk Belum Tersedia</span>
+        </div>
+      </Transition>
 
       <!-- Architectural Badge -->
       <div
-        class="absolute bottom-4 right-4 bg-brand-ink text-brand-onink text-xs font-medium px-3 py-1 rounded-full shadow-whisper"
+        class="absolute bottom-4 right-4 bg-brand-ink/90 backdrop-blur-sm text-brand-onink text-xs font-medium px-3 py-1 rounded-full shadow-shop-sm"
       >
         ShelfStack Original
       </div>
@@ -128,10 +135,10 @@ const warrantyBadge = computed(() => {
         v-for="(img, idx) in galleryImages"
         :key="idx"
         type="button"
-        class="w-12 h-12 sm:w-14 sm:h-14 aspect-square rounded-field border bg-brand-canvas-soft shrink-0 transition-all cursor-pointer overflow-hidden focus:outline-none flex items-center justify-center"
+        class="w-12 h-12 sm:w-14 sm:h-14 aspect-square rounded-[14px] bg-brand-canvas-soft shrink-0 transition-[border-color,opacity,transform] duration-200 cursor-pointer overflow-hidden focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-2 flex items-center justify-center"
         :class="[
           activeImage === img
-            ? 'border-2 border-brand-ink ring-2 ring-brand-ink/20 shadow-whisper'
+            ? 'border-2 border-brand-ink ring-2 ring-brand-ink/15 shadow-shop-sm'
             : 'border border-brand-hair hover:border-brand-muted opacity-70 hover:opacity-100',
         ]"
         :aria-label="`Pilih sudut gambar ${idx + 1}`"
@@ -151,36 +158,42 @@ const warrantyBadge = computed(() => {
 
     <!-- Micro-Showcase Spec Grid (3 Triad Boxes) -->
     <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-1 w-full">
-      <div
-        class="bg-brand-canvas-soft border border-brand-hairsoft p-2.5 sm:p-3 rounded-field flex flex-col items-center justify-center text-center shadow-whisper"
+      <UiCard
+        surface="soft"
+        :padded="false"
+        class="p-2.5 sm:p-3 rounded-[18px] flex flex-col items-center justify-center text-center"
       >
-        <i class="pi pi-shield text-brand-ink text-base mb-1" />
+        <i class="pi pi-shield text-brand-ink text-base mb-1" aria-hidden="true" />
         <span class="font-display font-bold text-xs sm:text-sm text-brand-ink">{{
           warrantyBadge.value
         }}</span>
         <span class="text-[10px] sm:text-[11px] text-brand-muted">{{ warrantyBadge.label }}</span>
-      </div>
-      <div
-        class="bg-brand-canvas-soft border border-brand-hairsoft p-2.5 sm:p-3 rounded-field flex flex-col items-center justify-center text-center shadow-whisper"
+      </UiCard>
+      <UiCard
+        surface="soft"
+        :padded="false"
+        class="p-2.5 sm:p-3 rounded-[18px] flex flex-col items-center justify-center text-center"
       >
-        <i class="pi pi-check-circle text-brand-accent text-base mb-1" />
+        <i class="pi pi-check-circle text-brand-accent text-base mb-1" aria-hidden="true" />
         <span class="font-display font-bold text-xs sm:text-sm text-brand-ink">100% Asli</span>
         <span class="text-[10px] sm:text-[11px] text-brand-muted">Terverifikasi</span>
-      </div>
-      <div
-        class="bg-brand-canvas-soft border border-brand-hairsoft p-2.5 sm:p-3 rounded-field flex flex-col items-center justify-center text-center shadow-whisper"
+      </UiCard>
+      <UiCard
+        surface="soft"
+        :padded="false"
+        class="p-2.5 sm:p-3 rounded-[18px] flex flex-col items-center justify-center text-center"
       >
-        <i class="pi pi-box text-brand-ink text-base mb-1" />
+        <i class="pi pi-box text-brand-ink text-base mb-1" aria-hidden="true" />
         <span class="font-display font-bold text-xs sm:text-sm text-brand-ink">Kemasan Aman</span>
         <span class="text-[10px] sm:text-[11px] text-brand-muted">Proteksi Ekstra</span>
-      </div>
+      </UiCard>
     </div>
 
     <!-- Social Share Actions -->
     <ProductSocialShare :product="product" class="w-full" />
 
     <!-- Description & Information -->
-    <UiCard :padded="true" class="w-full mt-2 space-y-4">
+    <UiCard surface="shop" :padded="true" class="w-full mt-2 space-y-4">
       <h2 class="font-display text-lg font-bold text-brand-ink m-0">
         Deskripsi &amp; Informasi Produk
       </h2>

@@ -124,14 +124,14 @@ export function generateEmailHtml(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${generateEmailSubject(type, order)}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #334155;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; padding: 32px 16px;">
+<body style="margin: 0; padding: 0; background-color: #f8f8f9; font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #3f3f46;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8f8f9; padding: 32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" style="max-width: 580px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);" cellspacing="0" cellpadding="0">
+        <table role="presentation" width="100%" style="max-width: 580px; background-color: #ffffff; border-radius: 20px; border: 1px solid #ededef; overflow: hidden; box-shadow: 0 4px 14px rgba(20, 20, 20, 0.06);" cellspacing="0" cellpadding="0">
           <!-- Header -->
           <tr>
-            <td style="background-color: #0f172a; padding: 20px 28px; text-align: left;">
+            <td style="background-color: #12131a; padding: 20px 28px; text-align: left;">
               <table width="100%" cellspacing="0" cellpadding="0">
                 <tr>
                   <td style="vertical-align: middle;">
@@ -259,7 +259,7 @@ export function generateEmailHtml(
           <!-- Action Button CTA -->
           <tr>
             <td align="center" style="padding: 0 32px 32px 32px;">
-              <a href="${appUrl}/orders/${order.id}" target="_blank" style="display: inline-block; background-color: #0f172a; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 12px 28px; border-radius: 8px;">
+              <a href="${appUrl}/orders/${order.id}" target="_blank" style="display: inline-block; background-color: #141414; color: #ffffff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 12px 28px; border-radius: 9999px;">
                 Buka Rincian Pesanan
               </a>
             </td>

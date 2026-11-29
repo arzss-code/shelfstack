@@ -20,7 +20,7 @@ const emit = defineEmits<{
       @click="emit('open')"
     >
       <i
-        class="pi pi-shopping-bag text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-95 transition-transform duration-200 ease-out origin-center"
+        class="pi pi-shopping-bag text-base sm:text-lg text-brand-ink group-hover:scale-125 group-active:scale-[0.96] transition-transform duration-200 ease-out origin-center"
       />
       <span
         v-if="totalItems > 0"
@@ -40,7 +40,7 @@ const emit = defineEmits<{
           <span class="font-display text-sm font-bold text-white tabular-nums tracking-tight">
             {{ formattedTotalPrice }}
           </span>
-          <span class="text-[10px] text-brand-accent font-semibold flex items-center gap-0.5">
+          <span class="text-[10px] text-[#60a5fa] font-semibold flex items-center gap-0.5">
             Buka <i class="pi pi-arrow-right text-[8px]" />
           </span>
         </div>

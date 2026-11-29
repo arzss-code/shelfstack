@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
 import UiButton from '~/components/ui/UiButton.vue'
+import UiCard from '~/components/ui/UiCard.vue'
 import UiEmptyState from '~/components/ui/UiEmptyState.vue'
 import ProductList from '~/features/products/components/ProductList.vue'
 import ProductCompactList from '~/features/products/components/ProductCompactList.vue'
@@ -87,7 +88,7 @@ function onExploreCatalog() {
 
     <!-- State: Kategori Ditemukan -->
     <template v-if="currentCategory">
-      <header class="rounded-card border border-brand-hair bg-brand-canvas-soft p-4 sm:p-6">
+      <UiCard surface="shop" class="p-4 sm:p-6">
         <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div class="space-y-1.5 max-w-2xl min-w-0">
             <div class="flex flex-wrap items-center gap-2">
@@ -144,7 +145,7 @@ function onExploreCatalog() {
             </dd>
           </div>
         </dl>
-      </header>
+      </UiCard>
 
       <!-- Navigasi Cepat Antar Kategori (dengan jumlah produk nyata per kategori) -->
       <nav aria-label="Pilih kategori produk" class="min-w-0">
@@ -257,8 +258,9 @@ function onExploreCatalog() {
     </template>
 
     <!-- State: Slug Kategori Tidak Dikenal -->
-    <div v-else class="py-12">
+    <div v-else class="py-10">
       <UiEmptyState
+        mascot="not-found"
         icon="pi-compass"
         title="Kategori Tidak Ditemukan"
         :description="`Kategori '${slug}' tidak terdaftar di etalase resmi ShelfStack.`"

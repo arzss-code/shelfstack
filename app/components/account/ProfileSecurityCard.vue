@@ -37,7 +37,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper">
+  <UiCard surface="shop">
     <div class="flex items-center gap-2 mb-1">
       <i class="pi pi-lock text-brand-muted text-sm" />
       <h2 class="text-base font-display font-bold text-brand-ink m-0">Keamanan &amp; Kata Sandi</h2>
@@ -105,17 +105,16 @@ defineExpose({
       </div>
     </div>
 
-    <div class="pt-5 mt-6 border-t border-brand-hair flex justify-end">
+    <div class="pt-5 mt-6 border-t border-brand-hairsoft flex justify-end">
       <UiButton
         variant="primary"
         size="sm"
         :loading="loading"
         :disabled="!isPasswordLengthValid || !isPasswordMatch || loading"
-        class="active:scale-95"
         @click="handleSave"
       >
         Simpan Kata Sandi
       </UiButton>
     </div>
-  </div>
+  </UiCard>
 </template>

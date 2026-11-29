@@ -126,9 +126,11 @@ describe('Help Center Page (app/pages/help.vue)', () => {
     expect(wrapper.text()).toContain('Pertanyaan Tidak Ditemukan')
 
     // Klik tombol reset pada empty state
-    const emptyStateActionBtn = wrapper.find('button.bg-brand-canvas-soft')
-    expect(emptyStateActionBtn.exists()).toBe(true)
-    await emptyStateActionBtn.trigger('click')
+    const emptyStateActionBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Reset Filter'))
+    expect(emptyStateActionBtn).toBeDefined()
+    await emptyStateActionBtn!.trigger('click')
     await flushPromises()
 
     expect(wrapper.findAll('[data-testid="faq-item"]').length).toBe(15)

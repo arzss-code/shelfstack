@@ -116,9 +116,10 @@ const goToCheckout = () => {
     <!-- Empty State -->
     <UiEmptyState
       v-if="cartStore.isEmpty"
+      mascot="empty-bag"
       icon="pi-shopping-bag"
       title="Keranjang Belanja Masih Kosong"
-      description="Belum ada produk yang Anda tambahkan. Kunjungi katalog untuk memilih produk kurasi ShelfStack."
+      description="Belum ada produk yang kamu tambahkan. Kunjungi katalog untuk memilih produk kurasi ShelfStack."
       action-label="Jelajahi Katalog"
       @action="router.push('/katalog')"
     />
@@ -127,30 +128,22 @@ const goToCheckout = () => {
     <div v-else class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
       <div class="lg:col-span-8 space-y-3.5">
         <!-- Drift Warnings Banner (Semantic Dark/Light Safe) -->
-        <div
-          v-if="driftWarnings.length > 0"
-          role="alert"
-          class="bg-brand-warning-tint border border-brand-warning-edge rounded-card p-3.5 space-y-1.5 text-xs text-brand-warning-text"
-        >
-          <div class="flex items-center justify-between gap-2 font-semibold">
-            <span class="flex items-center gap-1.5">
-              <i class="pi pi-exclamation-triangle text-xs shrink-0" aria-hidden="true" />
-              Penyesuaian Inventaris
-            </span>
+        <UiAlert v-if="driftWarnings.length > 0" tone="warning" title="Penyesuaian Inventaris">
+          <div class="flex items-start justify-between gap-2">
+            <ul class="list-disc list-inside space-y-0.5 m-0 pl-1 text-[11px] flex-1">
+              <li v-for="(warn, idx) in driftWarnings" :key="idx">{{ warn }}</li>
+            </ul>
             <button
               type="button"
-              class="text-brand-warning-text hover:underline text-[11px] font-medium cursor-pointer bg-transparent border-0 p-0 focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 rounded-sm"
+              class="shrink-0 text-brand-warning-text hover:underline text-[11px] font-semibold cursor-pointer bg-transparent border-0 p-0"
               @click="driftWarnings = []"
             >
               Tutup
             </button>
           </div>
-          <ul class="list-disc list-inside space-y-0.5 m-0 pl-1 text-[11px] opacity-90">
-            <li v-for="(warn, idx) in driftWarnings" :key="idx">{{ warn }}</li>
-          </ul>
-        </div>
+        </UiAlert>
 
-        <UiCard :padded="false" class="shadow-none">
+        <UiCard surface="shop" :padded="false">
           <ul class="m-0 list-none p-0 divide-y divide-brand-hairsoft">
             <CartItemRow
               v-for="item in cartStore.items"

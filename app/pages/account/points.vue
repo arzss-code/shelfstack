@@ -106,16 +106,14 @@ const handleRefresh = async () => {
         />
 
         <!-- Tab Navigasi Koin -->
-        <div
-          class="rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper sm:p-5"
-        >
+        <UiCard surface="shop" class="p-4 sm:p-5">
           <div
             class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-hairsoft pb-3"
           >
             <div class="flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
-                class="min-h-[44px] cursor-pointer rounded-field border-0 px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
+                class="min-h-[44px] cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
                 :class="
                   activeTab === 'exchange'
                     ? 'bg-brand-warning-text text-white dark:bg-brand-warning dark:text-brand-onink shadow-whisper'
@@ -128,7 +126,7 @@ const handleRefresh = async () => {
 
               <button
                 type="button"
-                class="min-h-[44px] cursor-pointer rounded-field border-0 px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
+                class="min-h-[44px] cursor-pointer rounded-full border-0 px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
                 :class="
                   activeTab === 'transactions'
                     ? 'bg-brand-ink text-brand-onink shadow-whisper'
@@ -140,15 +138,15 @@ const handleRefresh = async () => {
               </button>
             </div>
 
-            <button
-              type="button"
-              class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-brand-hair bg-brand-canvas px-3 py-1.5 text-xs font-medium text-brand-muted transition-colors hover:bg-brand-canvas-soft hover:text-brand-ink cursor-pointer"
-              :disabled="isLoading"
+            <UiButton
+              variant="outline"
+              size="sm"
+              icon="pi-refresh"
+              :loading="isLoading"
               @click="handleRefresh"
             >
-              <i class="pi pi-refresh text-xs" :class="{ 'animate-spin': isLoading }" />
-              <span>Segarkan</span>
-            </button>
+              Segarkan
+            </UiButton>
           </div>
 
           <!-- Tab Content Views -->
@@ -164,7 +162,7 @@ const handleRefresh = async () => {
 
             <CoinTransactionList v-else :transactions="transactions" :is-loading="isLoading" />
           </div>
-        </div>
+        </UiCard>
       </div>
     </div>
   </div>

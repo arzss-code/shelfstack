@@ -41,7 +41,7 @@ const timerSegments = computed(() => {
       <!-- Segmented Watch Ticker -->
       <div class="flex items-center gap-2 text-xs" role="timer" aria-live="polite">
         <span class="text-[11px] font-medium text-white/70">Berakhir dalam:</span>
-        <div class="inline-flex items-center gap-1 font-mono text-xs font-bold tabular-nums">
+        <div class="inline-flex items-center gap-1 font-display text-xs font-bold tabular-nums">
           <span class="rounded border border-white/10 bg-white/10 px-1.5 py-0.5 text-white">
             {{ timerSegments.hours }}
           </span>

@@ -11,7 +11,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper">
+  <UiCard surface="shop">
     <div class="flex items-center justify-between pb-4 mb-6 border-b border-brand-hairsoft">
       <div class="flex items-center gap-2">
         <i class="pi pi-compass text-brand-accent text-sm" />
@@ -22,23 +22,16 @@ defineProps<{
     </div>
 
     <!-- Cancelled State Alert -->
-    <div
-      v-if="order.status === 'cancelled'"
-      class="p-4 bg-red-50 text-red-700 border border-red-200 rounded-card text-xs flex items-start gap-3"
-    >
-      <i class="pi pi-times-circle text-lg shrink-0 text-red-600 mt-0.5" />
-      <div class="space-y-1">
-        <p class="font-semibold text-sm m-0">Pesanan Dibatalkan</p>
-        <p v-if="order.cancellation_reason" class="text-xs text-red-700 m-0">
-          Alasan: <span class="font-medium text-red-800">{{ order.cancellation_reason }}</span>
-        </p>
-        <p class="text-[11px] text-red-600/90 m-0">
-          Dibatalkan pada
-          {{ formatDate(order.cancelled_at || order.updated_at || order.created_at) }}. Stok produk
-          telah dikembalikan ke etalase.
-        </p>
-      </div>
-    </div>
+    <UiAlert v-if="order.status === 'cancelled'" tone="danger" title="Pesanan Dibatalkan">
+      <p v-if="order.cancellation_reason" class="text-xs m-0 mt-1">
+        Alasan: <span class="font-medium">{{ order.cancellation_reason }}</span>
+      </p>
+      <p class="text-[11px] opacity-90 m-0 mt-0.5">
+        Dibatalkan pada
+        {{ formatDate(order.cancelled_at || order.updated_at || order.created_at) }}. Stok produk
+        telah dikembalikan ke etalase.
+      </p>
+    </UiAlert>
 
     <!-- Active Stepper -->
     <div v-else class="relative pt-2 pb-1">
@@ -107,5 +100,5 @@ defineProps<{
         </div>
       </div>
     </div>
-  </div>
+  </UiCard>
 </template>

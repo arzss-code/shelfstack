@@ -1,6 +1,6 @@
 <template>
   <!-- Divider "atau" -->
-  <div class="relative my-6 text-center">
+  <div class="relative my-4 text-center">
     <div class="absolute inset-0 flex items-center">
       <div class="w-full border-t border-brand-hairsoft" />
     </div>

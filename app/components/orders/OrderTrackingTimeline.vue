@@ -24,7 +24,9 @@
             </span>
           </div>
           <div class="flex items-center gap-2 mt-0.5">
-            <span class="text-xs text-brand-muted font-mono">{{ trackingNumber }}</span>
+            <span class="text-xs text-brand-muted font-display tabular-nums">{{
+              trackingNumber
+            }}</span>
             <button
               v-if="trackingNumber"
               type="button"

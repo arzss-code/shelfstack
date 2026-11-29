@@ -127,6 +127,25 @@ export function useHomeFlashDeals(
     }
   })
 
+  const activeDealIndex = ref(0)
+
+  const setActiveDeal = (idx: number) => {
+    activeDealIndex.value = idx
+  }
+
+  const spotlightProduct = computed<Product | null>(
+    () => displayProducts.value[activeDealIndex.value] ?? displayProducts.value[0] ?? null,
+  )
+
+  watch(
+    () => displayProducts.value.length,
+    (len) => {
+      if (activeDealIndex.value >= len) {
+        activeDealIndex.value = 0
+      }
+    },
+  )
+
   return {
     countdownData,
     isLoading,
@@ -135,5 +154,8 @@ export function useHomeFlashDeals(
     failedDealImages,
     onImageError,
     flashSectionRef,
+    activeDealIndex,
+    setActiveDeal,
+    spotlightProduct,
   }
 }

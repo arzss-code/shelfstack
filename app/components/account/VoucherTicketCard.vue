@@ -57,7 +57,7 @@ const handleClaim = () => {
 
 <template>
   <div
-    class="relative flex flex-col sm:flex-row bg-brand-canvas border border-brand-hair rounded-card overflow-hidden shadow-whisper transition-all duration-150 hover:shadow-floating"
+    class="relative flex flex-col sm:flex-row bg-brand-canvas rounded-[24px] overflow-hidden shadow-shop-card surface-shop-tile transition-[box-shadow,transform] duration-150 hover:shadow-shop-card-hover"
     :class="{ 'opacity-65 grayscale-25': mode === 'history' }"
   >
     <!-- Left Ticket Cutout Notch (Decorative for desktop) -->
@@ -91,7 +91,7 @@ const handleClaim = () => {
 
       <!-- Mobile code tag -->
       <span
-        class="sm:hidden font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-brand-canvas border border-brand-hair text-brand-ink"
+        class="sm:hidden font-display tabular-nums text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-canvas ring-1 ring-inset ring-brand-hairsoft text-brand-ink"
       >
         {{ voucher.code }}
       </span>
@@ -106,7 +106,7 @@ const handleClaim = () => {
           </h3>
           <button
             type="button"
-            class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-brand-canvas-soft border border-brand-hair text-brand-ink hover:bg-brand-canvas text-[11px] font-mono font-bold transition-colors cursor-pointer"
+            class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-canvas-soft ring-1 ring-inset ring-brand-hairsoft text-brand-ink hover:bg-brand-field text-[11px] font-display tabular-nums font-bold transition-colors cursor-pointer"
             title="Klik untuk menyalin kode voucher"
             @click="handleCopyCode"
           >

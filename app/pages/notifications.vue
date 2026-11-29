@@ -93,48 +93,42 @@ const handleNavigate = async (item: NotificationItem) => {
         />
 
         <!-- Notification List -->
-        <div
-          class="bg-brand-canvas border border-brand-hair rounded-card overflow-hidden shadow-whisper"
-        >
+        <UiCard surface="shop" :padded="false" overflow-hidden>
           <!-- Loading -->
-          <div v-if="isLoading" class="p-12 text-center text-xs text-brand-muted">
-            <i class="pi pi-spin pi-spinner text-2xl text-brand-muted mb-2 block" />
-            Memuat daftar notifikasi...
+          <div
+            v-if="isLoading"
+            class="divide-y divide-brand-hairsoft"
+            role="status"
+            aria-busy="true"
+          >
+            <span class="sr-only">Memuat daftar notifikasi...</span>
+            <div v-for="n in 4" :key="n" class="p-4 flex items-start gap-3">
+              <UiSkeleton width="w-9 shrink-0" height="h-9" shape="pill" />
+              <div class="flex-1 min-w-0 space-y-2">
+                <UiSkeleton width="w-40" height="h-4" shape="pill" />
+                <UiSkeleton width="w-full" height="h-3.5" shape="pill" />
+              </div>
+            </div>
           </div>
 
           <!-- Empty State -->
-          <div
-            v-else-if="filteredItems.length === 0"
-            class="px-6 py-16 text-center flex flex-col items-center justify-center gap-3"
-          >
-            <div
-              class="w-14 h-14 rounded-full bg-brand-canvas-soft flex items-center justify-center text-brand-muted"
-            >
-              <i class="pi pi-bell-slash text-2xl" />
-            </div>
-            <div>
-              <h3 class="text-sm sm:text-base font-bold text-brand-ink m-0">
-                {{
-                  activeTab === 'unread'
-                    ? 'Semua notifikasi telah dibaca'
-                    : 'Tidak ada notifikasi untuk kategori ini'
-                }}
-              </h3>
-              <p class="text-xs text-brand-muted mt-1 max-w-sm m-0">
-                {{
-                  activeTab === 'unread'
-                    ? 'Beralih ke tab Semua untuk melihat riwayat pesan sebelumnya.'
-                    : 'Pembaruan otomatis pesanan, pembayaran Midtrans, dan pengiriman ekspedisi akan muncul di sini.'
-                }}
-              </p>
-            </div>
-            <NuxtLink
-              to="/katalog"
-              class="mt-2 px-4 py-2 rounded-full bg-brand-ink text-brand-onink text-xs font-semibold hover:bg-brand-inkhover transition-colors no-underline inline-flex items-center gap-1.5"
-            >
-              <span>Mulai Belanja</span>
-              <i class="pi pi-arrow-right text-[10px]" />
-            </NuxtLink>
+          <div v-else-if="filteredItems.length === 0" class="p-4">
+            <UiEmptyState
+              mascot="empty-search"
+              icon="pi-bell-slash"
+              :title="
+                activeTab === 'unread'
+                  ? 'Semua Notifikasi Telah Dibaca'
+                  : 'Belum Ada Notifikasi untuk Kategori Ini'
+              "
+              :description="
+                activeTab === 'unread'
+                  ? 'Beralih ke tab Semua untuk melihat riwayat pembaruan sebelumnya.'
+                  : 'Pembaruan otomatis pesanan, pembayaran Midtrans, dan pengiriman kurir akan muncul di sini.'
+              "
+              action-label="Mulai Belanja"
+              @action="navigateTo('/katalog')"
+            />
           </div>
 
           <!-- Items (Modular NotificationCard) -->
@@ -153,17 +147,16 @@ const handleNavigate = async (item: NotificationItem) => {
             v-if="hasMore && activeTab === 'all'"
             class="p-4 text-center border-t border-brand-hairsoft bg-brand-canvas-soft/30"
           >
-            <button
-              type="button"
-              class="px-5 py-2 text-xs font-semibold text-brand-ink bg-brand-canvas border border-brand-hair hover:bg-brand-canvas-soft rounded-full transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
-              :disabled="isLoadingMore"
+            <UiButton
+              variant="outline"
+              size="sm"
+              :loading="isLoadingMore"
               @click="notificationStore.loadMore"
             >
-              <i v-if="isLoadingMore" class="pi pi-spin pi-spinner text-xs" />
-              <span>{{ isLoadingMore ? 'Memuat notifikasi...' : 'Muat Lebih Banyak' }}</span>
-            </button>
+              {{ isLoadingMore ? 'Memuat notifikasi...' : 'Muat Lebih Banyak' }}
+            </UiButton>
           </div>
-        </div>
+        </UiCard>
       </div>
     </div>
   </div>

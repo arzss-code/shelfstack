@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useProductStore } from '~/features/products/stores/product'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 useSeoMeta({
   title: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
@@ -10,16 +11,23 @@ useSeoMeta({
 const productStore = useProductStore()
 const toast = useUiToast()
 
-const featured = computed(() => productStore.products.slice(0, 4))
+const featured = computed(() => {
+  const list = productStore.products
+  return list.length >= 8 ? list.slice(4, 8) : list.slice(0, 4)
+})
 
 onMounted(async () => {
   try {
-    await productStore.fetchProducts()
+    if (typeof productStore.fetchAllProducts === 'function') {
+      await productStore.fetchAllProducts()
+    } else {
+      await productStore.fetchProducts()
+    }
   } catch (error: unknown) {
     toast.add({
       severity: 'error',
       summary: 'Gagal Memuat Produk',
-      detail: error instanceof Error ? error.message : 'Gagal mengambil daftar produk.',
+      detail: sanitizeUserErrorMessage(error, 'Daftar produk belum dapat dimuat saat ini.'),
       life: 5000,
     })
   }
@@ -27,8 +35,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-16 sm:space-y-24">
+  <div class="space-y-12 sm:space-y-14 lg:space-y-16">
     <HomeHero />
+    <HomeCategoryShelf />
     <HomeAssurances />
     <HomeFeaturedCategories />
     <HomeFlashDeals />

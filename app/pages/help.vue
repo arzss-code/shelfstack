@@ -236,6 +236,7 @@ const resetSearch = () => {
     <!-- Empty State -->
     <div v-else class="my-6">
       <UiEmptyState
+        mascot="empty-search"
         icon="pi-search"
         title="Pertanyaan Tidak Ditemukan"
         :description="`Tidak ada jawaban yang sesuai dengan pencarian '${searchQuery}'. Coba gunakan kata kunci lain atau tampilkan seluruh kategori.`"

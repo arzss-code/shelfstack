@@ -7,6 +7,7 @@ import {
   type AccountStats,
 } from '~~/shared/schemas/profile'
 import { useAuth } from '~/features/auth/composables/useAuth'
+import { sanitizeAuthErrorMessage, sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export function useUserProfile() {
   const supabase = useSupabaseClient<Database>()
@@ -29,8 +30,7 @@ export function useUserProfile() {
       stats.value = response.data || null
       return stats.value
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      error.value = fetchErr?.data?.message || fetchErr?.message || 'Gagal memuat statistik akun.'
+      error.value = sanitizeUserErrorMessage(err, 'Statistik akun belum dapat dimuat.')
       return null
     } finally {
       isLoadingStats.value = false
@@ -59,8 +59,7 @@ export function useUserProfile() {
       successMessage.value = 'Nama lengkap berhasil diperbarui.'
       return true
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      error.value = fetchErr?.data?.message || fetchErr?.message || 'Gagal memperbarui profil.'
+      error.value = sanitizeUserErrorMessage(err, 'Gagal memperbarui profil.')
       return false
     } finally {
       isUpdatingName.value = false
@@ -103,8 +102,7 @@ export function useUserProfile() {
       successMessage.value = 'Foto profil berhasil diperbarui.'
       return true
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      error.value = fetchErr?.data?.message || fetchErr?.message || 'Gagal mengunggah foto profil.'
+      error.value = sanitizeUserErrorMessage(err, 'Gagal mengunggah foto profil.')
       return false
     } finally {
       isUploadingAvatar.value = false
@@ -128,8 +126,7 @@ export function useUserProfile() {
       successMessage.value = 'Foto profil berhasil dihapus.'
       return true
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
-      error.value = fetchErr?.data?.message || fetchErr?.message || 'Gagal menghapus foto profil.'
+      error.value = sanitizeUserErrorMessage(err, 'Gagal menghapus foto profil.')
       return false
     } finally {
       isUploadingAvatar.value = false
@@ -157,15 +154,14 @@ export function useUserProfile() {
       })
 
       if (authError) {
-        error.value = authError.message || 'Gagal mengubah kata sandi.'
+        error.value = sanitizeAuthErrorMessage(authError, 'Gagal mengubah kata sandi.')
         return false
       }
 
       successMessage.value = 'Kata sandi berhasil diperbarui.'
       return true
     } catch (err: unknown) {
-      const e = err as Error
-      error.value = e.message || 'Gagal mengubah kata sandi.'
+      error.value = sanitizeAuthErrorMessage(err, 'Gagal mengubah kata sandi.')
       return false
     } finally {
       isUpdatingPassword.value = false
@@ -190,7 +186,7 @@ export function useUserProfile() {
       })
 
       if (authError) {
-        error.value = authError.message || 'Gagal memperbarui alamat email.'
+        error.value = sanitizeAuthErrorMessage(authError, 'Gagal memperbarui alamat email.')
         return false
       }
 
@@ -198,8 +194,7 @@ export function useUserProfile() {
         'Tautan konfirmasi telah dikirim ke alamat email baru Anda. Silakan verifikasi melalui email tersebut.'
       return true
     } catch (err: unknown) {
-      const e = err as Error
-      error.value = e.message || 'Gagal memperbarui alamat email.'
+      error.value = sanitizeAuthErrorMessage(err, 'Gagal memperbarui alamat email.')
       return false
     } finally {
       isUpdatingEmail.value = false

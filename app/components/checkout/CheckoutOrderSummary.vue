@@ -126,7 +126,7 @@ const emit = defineEmits<{
             <span>Potongan Voucher</span>
             <span
               v-if="couponCode"
-              class="rounded border border-brand-hair bg-brand-canvas-soft px-1.5 py-0.5 font-mono text-[10px] uppercase text-brand-ink"
+              class="rounded border border-brand-hair bg-brand-canvas-soft px-1.5 py-0.5 font-display tabular-nums text-[10px] uppercase text-brand-ink"
             >
               {{ couponCode }}
             </span>
@@ -143,7 +143,7 @@ const emit = defineEmits<{
             <span>Potongan Koin</span>
             <span
               v-if="coinsUsed"
-              class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+              class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-display tabular-nums text-[10px] text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
             >
               {{ new Intl.NumberFormat('id-ID').format(coinsUsed) }} Koin
             </span>

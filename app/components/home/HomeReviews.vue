@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
+import { useRevealOnScroll } from '~/composables/useRevealOnScroll'
 
 export interface TrustCommitment {
   title: string
@@ -36,15 +37,15 @@ const commitments: TrustCommitment[] = [
     tag: 'Keaslian Terjamin',
     icon: 'pi pi-shield',
     description:
-      'Setiap unit produk melewati pemeriksaan fisik dan inspeksi kualitas langsung sebelum diarsipkan ke inventaris resmi ShelfStack.',
-    metric: 'Inspeksi Fisik Mandiri',
+      'Setiap unit produk melewati pemeriksaan fisik dan inspeksi kelengkapan sebelum masuk katalog resmi.',
+    metric: 'Inspeksi Mandiri',
   },
   {
     title: 'Jaminan Pengembalian 7 Hari',
     tag: 'Garansi Resmi',
     icon: 'pi pi-refresh',
     description:
-      'Kebijakan purna jual transparan. Dapatkan penggantian unit atau pengembalian dana penuh jika produk cacat produksi dalam 7 hari.',
+      'Tukar unit baru atau pengembalian dana penuh jika produk mengalami cacat produksi dalam 7 hari.',
     metric: 'Garansi Purna Jual',
   },
   {
@@ -52,7 +53,7 @@ const commitments: TrustCommitment[] = [
     tag: 'Standar Logistik',
     icon: 'pi pi-box',
     description:
-      'Protokol proteksi ganda dengan bantalan berdensitas tinggi dan segel keamanan untuk menjaga keutuhan produk hingga alamat tujuan.',
+      'Bantalan pengaman berlapis dengan segel terpantau untuk menjaga keutuhan barang hingga tujuan.',
     metric: 'Proteksi Berlapis',
   },
   {
@@ -60,21 +61,31 @@ const commitments: TrustCommitment[] = [
     tag: 'Dukungan Langsung',
     icon: 'pi pi-headphones',
     description:
-      'Dukungan operasional langsung oleh tim ShelfStack untuk bantuan pesanan, konfirmasi pembayaran, dan informasi teknis produk.',
+      'Tim dukungan langsung untuk cek pesanan, konfirmasi pembayaran, dan detail teknis produk.',
     metric: 'Dukungan Operasional',
   },
 ]
 
 const reviews = ref<FeaturedReview[]>(props.initialReviews)
+const isReviewsLoading = ref(false)
+const sectionRef = ref<HTMLElement | null>(null)
+useRevealOnScroll(sectionRef)
 
-// Ambil ulasan nyata pembeli terverifikasi dari backend API secara aman
 try {
-  const { data: reviewsResponse } = useFetch<{
+  const { data: reviewsResponse, pending } = useFetch<{
     data: FeaturedReview[]
   }>('/api/reviews/featured', {
     lazy: true,
-    server: true,
+    server: false,
   })
+
+  watch(
+    () => Boolean(pending?.value),
+    (isPending) => {
+      isReviewsLoading.value = isPending
+    },
+    { immediate: true },
+  )
 
   watch(
     () => reviewsResponse.value?.data,
@@ -86,128 +97,96 @@ try {
     { immediate: true },
   )
 } catch {
-  // Fallback aman untuk lingkungan unit test tanpa instance NuxtApp aktif
+  // Fallback aman untuk unit test tanpa NuxtApp
 }
 
-const featuredReviews = computed<FeaturedReview[]>(() => reviews.value)
+const featuredReviews = computed<FeaturedReview[]>(() => reviews.value.slice(0, 3))
 </script>
 
 <template>
-  <section class="w-full space-y-12" data-testid="customer-trust-section">
-    <!-- Header Section -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+  <section
+    ref="sectionRef"
+    class="w-full space-y-5 sm:space-y-6"
+    data-testid="customer-trust-section"
+  >
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
       <div>
-        <div class="flex items-center gap-2 mb-1.5 text-brand-accent">
-          <i class="pi pi-verified text-base" aria-hidden="true" />
-          <span class="text-xs font-bold tracking-wide uppercase"
-            >Jaminan &amp; Integritas Produk</span
-          >
-        </div>
-        <h2 class="font-display m-0 text-2xl sm:text-4xl font-bold text-brand-ink">
+        <h2 class="font-display m-0 text-xl sm:text-2xl font-bold tracking-tight text-brand-ink">
           Standar Kualitas &amp; Kepuasan Pelanggan ShelfStack
         </h2>
-        <p class="font-body text-sm sm:text-base text-brand-muted max-w-2xl m-0 mt-2">
-          Komitmen transparansi tanpa rekayasa. Setiap pesanan dilindungi kurasi ketat, garansi
-          resmi, dan perlindungan purna jual terpercaya.
+        <p class="font-body text-xs sm:text-sm text-brand-muted max-w-2xl m-0 mt-1">
+          Catatan ulasan terverifikasi dari pembeli selesai beserta standar operasional layanan
+          kami.
         </p>
       </div>
-
-      <div
-        class="flex items-center gap-2 bg-brand-canvas-soft border border-brand-hair px-4 py-2 rounded-card text-xs text-brand-ink shrink-0 shadow-whisper"
+      <span
+        class="rounded-full bg-brand-canvas-soft dark:bg-brand-canvas-soft px-3.5 py-1.5 shadow-shop-sm badge-gloss text-xs font-semibold text-brand-ink shrink-0 w-fit"
       >
-        <i class="pi pi-check-circle text-brand-success text-sm" aria-hidden="true" />
-        <span class="font-semibold">Standar Operasional Terverifikasi</span>
-      </div>
+        Standar Operasional Terverifikasi
+      </span>
     </div>
 
-    <!-- Verified Customer Reviews Showcase (Real Database Backed) -->
-    <div v-if="featuredReviews.length > 0" class="space-y-4" data-testid="featured-reviews-block">
-      <div class="flex items-center justify-between">
-        <h3
-          class="font-display text-lg sm:text-xl font-bold text-brand-ink m-0 flex items-center gap-2"
-        >
-          <i class="pi pi-comments text-brand-accent text-sm" aria-hidden="true" />
-          <span>Ulasan Pembeli Terverifikasi</span>
+    <!-- Real Verified Buyer Floating Cards -->
+    <div v-if="featuredReviews.length > 0" class="space-y-3" data-testid="featured-reviews-block">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-display text-sm sm:text-base font-bold text-brand-ink m-0">
+          Ulasan Pembeli Terverifikasi
         </h3>
-        <span class="text-xs text-brand-muted font-medium">Berdasarkan Pesanan Selesai</span>
+        <span class="text-[11px] font-medium text-brand-muted">Berdasarkan pesanan selesai</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
         <article
           v-for="review in featuredReviews"
           :key="review.id"
-          class="bg-brand-canvas border border-brand-hair rounded-card p-6 flex flex-col justify-between gap-5 shadow-whisper transition-all hover:border-brand-accent/40"
+          data-reveal
+          class="rounded-[22px] border-0 bg-brand-canvas dark:bg-brand-canvas-soft surface-shop-tile p-4 shadow-shop-sm hover-lift flex flex-col justify-between gap-3"
           data-testid="featured-review-card"
         >
-          <div class="space-y-3">
-            <!-- Reviewer Info & Rating -->
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div
-                  class="w-9 h-9 rounded-full bg-brand-canvas-soft border border-brand-hair flex items-center justify-center font-display font-bold text-xs text-brand-ink shrink-0"
-                >
-                  {{ review.reviewer_name.charAt(0).toUpperCase() }}
-                </div>
-                <div class="min-w-0">
-                  <p class="font-display text-xs sm:text-sm font-bold text-brand-ink m-0 truncate">
-                    {{ review.reviewer_name }}
-                  </p>
-                  <p
-                    class="font-body text-[10px] text-brand-success-text m-0 flex items-center gap-1"
-                  >
-                    <i class="pi pi-verified text-[10px]" aria-hidden="true" />
-                    <span>Pembeli Terverifikasi</span>
-                  </p>
-                </div>
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <p class="font-display text-sm font-bold text-brand-ink m-0 truncate">
+                  {{ review.reviewer_name }}
+                </p>
+                <UiBadge label="Pembeli Terverifikasi" variant="success" />
               </div>
-
-              <!-- Rating Stars -->
               <div
                 role="img"
-                class="flex items-center gap-1 text-brand-warning shrink-0"
+                class="flex items-center gap-0.5 text-brand-warning shrink-0 pt-0.5"
                 :aria-label="`Rating ${review.rating} dari 5 bintang`"
               >
                 <i
                   v-for="star in 5"
                   :key="star"
-                  class="text-xs"
+                  class="text-[11px]"
                   :class="star <= review.rating ? 'pi pi-star-fill' : 'pi pi-star'"
                   aria-hidden="true"
                 />
               </div>
             </div>
 
-            <!-- Review Text -->
-            <blockquote
-              class="font-body text-xs sm:text-sm text-brand-muted leading-relaxed m-0 italic"
-            >
+            <blockquote class="font-body text-xs sm:text-sm text-brand-ink/85 leading-relaxed m-0">
               "{{ review.review_text }}"
             </blockquote>
           </div>
 
-          <!-- Product Context Link Pill -->
           <NuxtLink
             :to="`/product/${review.product_slug || review.product_id}`"
-            class="pt-3 border-t border-brand-hairsoft flex items-center justify-between gap-3 no-underline group/link min-h-[44px]"
+            class="flex items-center justify-between gap-2.5 rounded-[16px] border-0 bg-brand-canvas-soft/90 dark:bg-brand-field px-3 py-2 shadow-whisper hover:bg-brand-field transition-colors duration-200 no-underline group/link min-h-[44px]"
             :aria-label="`Buka detail produk ${review.product_name}`"
           >
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0">
               <img
                 v-if="review.product_image_url"
                 :src="review.product_image_url"
                 :alt="review.product_name"
                 width="32"
                 height="32"
-                class="w-8 h-8 rounded object-cover border border-brand-hair shrink-0"
+                class="w-8 h-8 rounded-[10px] object-cover shrink-0 outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                 loading="lazy"
                 decoding="async"
               />
-              <div
-                v-else
-                class="w-8 h-8 rounded bg-brand-canvas-soft border border-brand-hair flex items-center justify-center text-brand-muted shrink-0"
-              >
-                <i class="pi pi-box text-xs" aria-hidden="true" />
-              </div>
               <span
                 class="text-xs font-semibold text-brand-ink group-hover/link:text-brand-accent transition-colors truncate"
               >
@@ -215,7 +194,7 @@ const featuredReviews = computed<FeaturedReview[]>(() => reviews.value)
               </span>
             </div>
             <i
-              class="pi pi-arrow-right text-[10px] text-brand-muted group-hover/link:text-brand-accent transition-colors shrink-0"
+              class="pi pi-arrow-right text-[10px] text-brand-muted group-hover/link:text-brand-accent [@media(hover:hover)_and_(pointer:fine)]:group-hover/link:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
               aria-hidden="true"
             />
           </NuxtLink>
@@ -223,48 +202,61 @@ const featuredReviews = computed<FeaturedReview[]>(() => reviews.value)
       </div>
     </div>
 
-    <!-- 4 Core Trust Commitments Grid -->
-    <div class="space-y-4">
-      <h3 class="font-display text-lg sm:text-xl font-bold text-brand-ink m-0">
+    <!-- Loading Skeleton for Async Verified Reviews -->
+    <div
+      v-else-if="isReviewsLoading"
+      class="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4"
+      aria-hidden="true"
+    >
+      <div
+        v-for="n in 3"
+        :key="n"
+        class="rounded-[22px] bg-brand-canvas dark:bg-brand-canvas-soft p-4 shadow-shop-sm space-y-3"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1.5 w-1/2">
+            <UiSkeleton width="w-28" height="h-4" shape="pill" />
+            <UiSkeleton width="w-24" height="h-4" shape="pill" />
+          </div>
+          <UiSkeleton width="w-16" height="h-3.5" shape="pill" />
+        </div>
+        <UiSkeleton width="w-full" height="h-3.5" />
+        <UiSkeleton width="w-5/6" height="h-3.5" />
+        <UiSkeleton width="w-full" height="h-11" shape="media" />
+      </div>
+    </div>
+
+    <!-- Borderless Elevated Service Commitments -->
+    <div class="space-y-3">
+      <h3 class="font-display text-sm sm:text-base font-bold text-brand-ink m-0">
         Empat Komitmen Layanan Resmi
       </h3>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
         <div
-          v-for="item in commitments"
+          v-for="(item, idx) in commitments"
           :key="item.title"
-          class="bg-brand-canvas border border-brand-hair rounded-card p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-whisper transition-all hover:border-brand-accent/40"
+          data-reveal
+          class="rounded-[20px] border-0 bg-brand-canvas-soft/85 dark:bg-brand-canvas-soft surface-shop-tile p-3.5 sm:p-4 shadow-shop-sm hover-lift space-y-2"
           data-testid="trust-commitment-card"
         >
-          <div>
-            <div class="flex items-center justify-between mb-2.5">
-              <div
-                class="w-9 h-9 rounded-full bg-brand-accent/10 text-brand-accent flex items-center justify-center shrink-0"
-              >
-                <i :class="[item.icon, 'text-sm']" aria-hidden="true" />
-              </div>
-              <span
-                class="bg-brand-canvas-soft border border-brand-hair px-2 py-0.5 rounded-full text-[10px] font-semibold text-brand-muted"
-              >
-                {{ item.tag }}
-              </span>
-            </div>
-
-            <h4 class="font-display text-sm font-bold text-brand-ink m-0 mb-1">
-              {{ item.title }}
-            </h4>
-
-            <p class="font-body text-xs text-brand-muted leading-relaxed m-0">
-              {{ item.description }}
-            </p>
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="w-9 h-9 rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper flex items-center justify-center shrink-0"
+            >
+              <i :class="[item.icon, 'text-xs text-brand-accent']" aria-hidden="true" />
+            </span>
+            <span
+              class="rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper px-2.5 py-0.5 text-[10px] font-semibold text-brand-muted tabular-nums"
+            >
+              0{{ idx + 1 }} · {{ item.metric }}
+            </span>
           </div>
-
-          <div
-            class="pt-2.5 border-t border-brand-hairsoft flex items-center justify-between text-caption text-brand-muted"
-          >
-            <span class="font-medium">{{ item.metric }}</span>
-            <i class="pi pi-check text-brand-accent text-xs" aria-hidden="true" />
-          </div>
+          <h4 class="font-display text-xs sm:text-sm font-bold text-brand-ink m-0">
+            {{ item.title }}
+          </h4>
+          <p class="font-body text-xs text-brand-muted leading-relaxed m-0">
+            {{ item.description }}
+          </p>
         </div>
       </div>
     </div>

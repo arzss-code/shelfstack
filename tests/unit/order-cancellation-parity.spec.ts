@@ -218,13 +218,13 @@ describe('Order Cancellation Transactional Parity & Shared Product Schema', () =
       })
 
       const images = wrapper.findAll('img')
-      expect(images).toHaveLength(3)
-      expect(images[0]?.attributes('fetchpriority')).toBe('high')
-      expect(images[0]?.attributes('loading')).toBeUndefined()
-      expect(images[0]?.attributes('width')).toBe('800')
-      expect(images[0]?.attributes('height')).toBe('800')
-      expect(images[1]?.attributes('fetchpriority')).toBeUndefined()
-      expect(images[2]?.attributes('fetchpriority')).toBeUndefined()
+      const highPriorityImgs = images.filter((img) => img.attributes('fetchpriority') === 'high')
+
+      expect(images.length).toBeGreaterThanOrEqual(3)
+      expect(highPriorityImgs).toHaveLength(1)
+      expect(highPriorityImgs[0]?.attributes('loading')).toBeUndefined()
+      expect(highPriorityImgs[0]?.attributes('width')).toBe('1376')
+      expect(highPriorityImgs[0]?.attributes('height')).toBe('768')
     })
 
     it('wraps NavbarSearchBar in semantic <search> with type="search" and disabled text correction', () => {

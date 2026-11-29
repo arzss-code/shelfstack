@@ -50,43 +50,37 @@ const getTransactionBadge = (type: CoinTransactionType) => {
   <div class="space-y-4">
     <!-- Loading skeleton state -->
     <div v-if="isLoading" class="space-y-3">
-      <div
+      <UiCard
         v-for="i in 4"
         :key="i"
-        class="flex animate-pulse items-center justify-between rounded-xl border border-brand-hair bg-brand-canvas p-4"
+        surface="shop"
+        data-testid="coin-tx-skeleton"
+        class="flex items-center justify-between"
       >
         <div class="flex items-center gap-3">
-          <div class="h-10 w-10 rounded-lg bg-brand-field" />
+          <UiSkeleton width="w-10" height="h-10" shape="media" />
           <div class="space-y-2">
-            <div class="h-4 w-36 rounded bg-brand-field" />
-            <div class="h-3 w-24 rounded bg-brand-canvas-soft" />
+            <UiSkeleton width="w-36" height="h-4" />
+            <UiSkeleton width="w-24" height="h-3" />
           </div>
         </div>
-        <div class="h-5 w-20 rounded bg-brand-field" />
-      </div>
+        <UiSkeleton width="w-20" height="h-5" shape="pill" />
+      </UiCard>
     </div>
 
     <!-- Empty state -->
-    <div
+    <UiEmptyState
       v-else-if="transactions.length === 0"
-      class="flex flex-col items-center justify-center rounded-card border border-dashed border-brand-hair bg-brand-canvas-soft px-6 py-12 text-center"
-    >
-      <div
-        class="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-brand-warning-tint text-brand-warning-text"
-      >
-        <i class="pi pi-history text-2xl" />
-      </div>
-      <h3 class="text-base font-bold text-brand-ink">Belum Ada Riwayat Mutasi</h3>
-      <p class="mt-1 max-w-sm text-xs text-brand-muted">
-        Koin Anda akan otomatis bertambah dari bonus sambutan dan cashback 1% setiap kali pesanan
-        Anda selesai.
-      </p>
-    </div>
+      icon="pi-history"
+      title="Belum Ada Riwayat Mutasi"
+      description="Koin Anda akan otomatis bertambah dari bonus sambutan dan cashback 1% setiap kali pesanan Anda selesai."
+      compact
+    />
 
     <!-- Transaction list -->
     <div
       v-else
-      class="divide-y divide-brand-hairsoft overflow-hidden rounded-card border border-brand-hair bg-brand-canvas shadow-whisper"
+      class="divide-y divide-brand-hairsoft overflow-hidden rounded-[24px] bg-brand-canvas shadow-shop-card surface-shop-tile"
     >
       <div
         v-for="tx in transactions"

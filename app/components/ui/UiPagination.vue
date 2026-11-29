@@ -196,8 +196,8 @@ const onPageSizeSelect = (rawValue: string) => {
         type="button"
         :class="
           compact
-            ? 'inline-flex h-7 items-center gap-1 px-2.5 rounded-full text-[11px] font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
-            : 'inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 rounded-full text-xs font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 active:scale-[0.97] transition-all disabled:opacity-40 disabled:pointer-events-none disabled:hover:bg-brand-canvas cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
+            ? 'inline-flex h-7 items-center gap-1 px-2.5 rounded-full text-[11px] font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 transition-[background-color,border-color,color] disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
+            : 'inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 rounded-full text-xs font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 active:scale-[0.96] transition-[transform,background-color,border-color,color] disabled:opacity-40 disabled:pointer-events-none disabled:hover:bg-brand-canvas cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
         "
         :disabled="isFirstPage || loading"
         aria-label="Halaman Sebelumnya"
@@ -229,7 +229,7 @@ const onPageSizeSelect = (rawValue: string) => {
           <button
             v-else
             type="button"
-            class="rounded-full font-semibold flex items-center justify-center transition-all cursor-pointer select-none active:scale-95 focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
+            class="rounded-full font-semibold flex items-center justify-center transition-[transform,background-color,border-color,color,box-shadow] cursor-pointer select-none active:scale-[0.96] focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
             :class="[
               compact
                 ? 'min-w-[28px] h-7 px-1 text-[11px]'
@@ -253,8 +253,8 @@ const onPageSizeSelect = (rawValue: string) => {
         type="button"
         :class="
           compact
-            ? 'inline-flex h-7 items-center gap-1 px-2.5 rounded-full text-[11px] font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
-            : 'inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 rounded-full text-xs font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 active:scale-[0.97] transition-all disabled:opacity-40 disabled:pointer-events-none disabled:hover:bg-brand-canvas cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
+            ? 'inline-flex h-7 items-center gap-1 px-2.5 rounded-full text-[11px] font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 transition-[background-color,border-color,color] disabled:opacity-40 disabled:pointer-events-none cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
+            : 'inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 rounded-full text-xs font-semibold border border-brand-hair bg-brand-canvas text-brand-ink hover:bg-brand-canvas-soft hover:border-brand-ink/40 active:scale-[0.96] transition-[transform,background-color,border-color,color] disabled:opacity-40 disabled:pointer-events-none disabled:hover:bg-brand-canvas cursor-pointer select-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0'
         "
         :disabled="isLastPage || loading"
         aria-label="Halaman Selanjutnya"

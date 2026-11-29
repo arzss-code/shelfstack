@@ -32,8 +32,8 @@ const getBadgeVariant = (
 
 <template>
   <article
-    class="bg-brand-canvas border border-brand-hair rounded-card overflow-hidden transition-colors shadow-whisper"
-    :class="{ 'border-brand-ink/40': isOpen }"
+    class="bg-brand-canvas rounded-[24px] overflow-hidden transition-[box-shadow,ring-color] shadow-shop-card surface-shop-tile"
+    :class="{ 'ring-2 ring-brand-ink/20': isOpen }"
     data-testid="faq-item"
     :data-category="item.category"
     role="listitem"

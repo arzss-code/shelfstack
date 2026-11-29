@@ -47,7 +47,7 @@ try {
     <!-- Proven Stats Strip -->
     <section class="mb-16 sm:mb-20">
       <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        <UiCard :padded="true" class="text-left">
+        <UiCard surface="shop" :padded="true" class="text-left">
           <p class="mb-1 font-display text-3xl font-bold text-brand-ink sm:text-4xl">5 Kategori</p>
           <p class="text-xs font-semibold text-brand-ink sm:text-sm">Koleksi Terkurasi</p>
           <p class="mt-1 text-xs leading-normal text-brand-muted">
@@ -55,7 +55,7 @@ try {
           </p>
         </UiCard>
 
-        <UiCard :padded="true" class="text-left">
+        <UiCard surface="shop" :padded="true" class="text-left">
           <p class="mb-1 font-display text-3xl font-bold text-brand-ink sm:text-4xl">100%</p>
           <p class="text-xs font-semibold text-brand-ink sm:text-sm">Lulus Uji Standar</p>
           <p class="mt-1 text-xs leading-normal text-brand-muted">
@@ -63,7 +63,7 @@ try {
           </p>
         </UiCard>
 
-        <UiCard :padded="true" class="text-left">
+        <UiCard surface="shop" :padded="true" class="text-left">
           <p class="mb-1 font-display text-3xl font-bold text-brand-ink sm:text-4xl">2 Tahun</p>
           <p class="text-xs font-semibold text-brand-ink sm:text-sm">Garansi Resmi</p>
           <p class="mt-1 text-xs leading-normal text-brand-muted">
@@ -71,7 +71,7 @@ try {
           </p>
         </UiCard>
 
-        <UiCard :padded="true" class="text-left">
+        <UiCard surface="shop" :padded="true" class="text-left">
           <p class="mb-1 font-display text-2xl font-bold text-brand-ink sm:text-3xl lg:text-4xl">
             Cepat &amp; Aman
           </p>
@@ -104,7 +104,7 @@ try {
 
       <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <!-- Pillar 1 -->
-        <UiCard :padded="true" class="flex flex-col justify-between border-brand-hair">
+        <UiCard surface="shop" :padded="true" class="flex flex-col justify-between">
           <div>
             <div
               class="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-brand-ink"
@@ -125,7 +125,7 @@ try {
         </UiCard>
 
         <!-- Pillar 2 -->
-        <UiCard :padded="true" class="flex flex-col justify-between border-brand-hair">
+        <UiCard surface="shop" :padded="true" class="flex flex-col justify-between">
           <div>
             <div
               class="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-brand-ink"
@@ -147,7 +147,7 @@ try {
         </UiCard>
 
         <!-- Pillar 3 -->
-        <UiCard :padded="true" class="flex flex-col justify-between border-brand-hair">
+        <UiCard surface="shop" :padded="true" class="flex flex-col justify-between">
           <div>
             <div
               class="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-brand-ink"
@@ -172,7 +172,7 @@ try {
 
     <!-- Single Vendor Assurance Box -->
     <section class="mb-16">
-      <div class="rounded-card border border-brand-hair bg-brand-canvas-soft p-6 sm:p-10">
+      <UiCard surface="soft" :padded="false" class="p-6 sm:p-10">
         <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div class="space-y-4 lg:col-span-7">
             <UiBadge label="Jaminan Standar Tunggal" variant="default" />
@@ -218,15 +218,12 @@ try {
             </NuxtLink>
           </div>
         </div>
-      </div>
+      </UiCard>
     </section>
 
     <!-- Direct CTA Strip -->
     <section class="mb-8">
-      <UiCard
-        :padded="true"
-        class="border border-brand-hair bg-brand-canvas px-6 py-10 text-center sm:py-14"
-      >
+      <UiCard surface="shop" :padded="false" class="px-6 py-10 text-center sm:py-14">
         <div class="mx-auto max-w-2xl space-y-4">
           <h2 class="font-display text-2xl font-bold tracking-tight text-brand-ink sm:text-3xl">
             Temukan Perangkat Meja Kerja Anda

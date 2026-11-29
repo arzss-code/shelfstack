@@ -231,17 +231,23 @@ const handleClear = () => {
         <!-- Loading Skeleton State -->
         <UiCard
           v-if="wishlistStore.isSyncing && wishlistStore.isEmpty"
+          surface="shop"
           :padded="false"
           role="status"
           aria-busy="true"
-          class="shadow-none divide-y divide-brand-hairsoft"
+          class="divide-y divide-brand-hairsoft"
         >
-          <span class="sr-only">Memuat daftar wishlist…</span>
+          <span class="sr-only">Memuat daftar wishlist...</span>
           <div v-for="n in 3" :key="n" class="p-3 sm:px-4 flex items-center gap-3">
-            <UiSkeleton width="w-16 sm:w-[72px]" height="h-16 sm:h-[72px]" class="shrink-0" />
+            <UiSkeleton
+              width="w-16 sm:w-[72px]"
+              height="h-16 sm:h-[72px]"
+              shape="media"
+              class="shrink-0"
+            />
             <div class="flex-1 min-w-0 space-y-2">
-              <UiSkeleton width="w-3/5" height="h-4" />
-              <UiSkeleton width="w-40" height="h-3" />
+              <UiSkeleton width="w-3/5" height="h-4" shape="pill" />
+              <UiSkeleton width="w-40" height="h-3" shape="pill" />
             </div>
             <UiSkeleton width="w-24" height="h-8" shape="pill" class="hidden sm:block" />
           </div>
@@ -250,6 +256,7 @@ const handleClear = () => {
         <!-- Empty Wishlist State -->
         <UiEmptyState
           v-else-if="wishlistStore.isEmpty"
+          mascot="empty-bag"
           icon="pi-heart"
           title="Belum Ada Produk Tersimpan"
           description="Simpan produk dari katalog untuk memantau harga dan ketersediaan stok kapan saja."
@@ -260,6 +267,7 @@ const handleClear = () => {
         <!-- Empty Filtered Result State -->
         <UiEmptyState
           v-else-if="filteredItems.length === 0"
+          mascot="empty-search"
           icon="pi-filter"
           title="Tidak Ada Produk yang Cocok"
           description="Ubah kata kunci pencarian atau reset filter untuk melihat kembali semua produk tersimpan."
@@ -268,7 +276,7 @@ const handleClear = () => {
         />
 
         <!-- Compact Informative Wishlist List -->
-        <UiCard v-else :padded="false" class="shadow-none">
+        <UiCard v-else surface="shop" :padded="false">
           <ul class="m-0 list-none p-0 divide-y divide-brand-hairsoft">
             <WishlistItemRow
               v-for="(item, index) in filteredItems"

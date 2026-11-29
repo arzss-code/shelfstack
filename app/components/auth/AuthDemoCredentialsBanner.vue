@@ -44,11 +44,11 @@ function selectRole(role: 'customer' | 'admin') {
       <!-- Role: Pelanggan (Buyer) -->
       <button
         type="button"
-        class="group relative flex items-center justify-between rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 min-h-[44px]"
+        class="group relative flex items-center justify-between rounded-[14px] border px-2.5 py-2 text-left transition-[background-color,border-color,box-shadow] cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 min-h-[44px]"
         :class="[
           selectedRole === 'customer'
             ? 'border-brand-ink bg-brand-canvas shadow-whisper text-brand-ink'
-            : 'border-brand-hairsoft bg-white/70 hover:bg-brand-canvas hover:border-brand-hair text-brand-muted',
+            : 'border-brand-hairsoft bg-brand-canvas-soft/80 hover:bg-brand-canvas hover:border-brand-hair text-brand-muted',
         ]"
         aria-label="Pelanggan Etalase & Checkout demo-customer@shelfstack.local"
         @click="selectRole('customer')"
@@ -72,11 +72,11 @@ function selectRole(role: 'customer' | 'admin') {
           <p class="text-[10px] text-brand-muted truncate m-0 mt-0.5">Etalase &amp; Checkout</p>
         </div>
         <span
-          class="shrink-0 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors"
+          class="shrink-0 text-[10px] font-display tabular-nums font-medium px-1.5 py-0.5 rounded transition-colors"
           :class="
             selectedRole === 'customer'
               ? 'bg-brand-canvas-soft text-brand-ink'
-              : 'text-brand-muted/70 group-hover:text-brand-muted'
+              : 'text-brand-muted group-hover:text-brand-ink'
           "
         >
           demo-customer@
@@ -86,11 +86,11 @@ function selectRole(role: 'customer' | 'admin') {
       <!-- Role: Admin Ops (Staff) -->
       <button
         type="button"
-        class="group relative flex items-center justify-between rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 min-h-[44px]"
+        class="group relative flex items-center justify-between rounded-[14px] border px-2.5 py-2 text-left transition-[background-color,border-color,box-shadow] cursor-pointer focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 min-h-[44px]"
         :class="[
           selectedRole === 'admin'
             ? 'border-brand-ink bg-brand-canvas shadow-whisper text-brand-ink'
-            : 'border-brand-hairsoft bg-white/70 hover:bg-brand-canvas hover:border-brand-hair text-brand-muted',
+            : 'border-brand-hairsoft bg-brand-canvas-soft/80 hover:bg-brand-canvas hover:border-brand-hair text-brand-muted',
         ]"
         aria-label="Admin Ops Pesanan, Stok & CS demo-admin@shelfstack.local"
         @click="selectRole('admin')"
@@ -114,11 +114,11 @@ function selectRole(role: 'customer' | 'admin') {
           <p class="text-[10px] text-brand-muted truncate m-0 mt-0.5">Pesanan, Stok &amp; CS</p>
         </div>
         <span
-          class="shrink-0 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors"
+          class="shrink-0 text-[10px] font-display tabular-nums font-medium px-1.5 py-0.5 rounded transition-colors"
           :class="
             selectedRole === 'admin'
               ? 'bg-brand-canvas-soft text-brand-ink'
-              : 'text-brand-muted/70 group-hover:text-brand-muted'
+              : 'text-brand-muted group-hover:text-brand-ink'
           "
         >
           demo-admin@

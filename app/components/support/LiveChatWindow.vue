@@ -137,21 +137,21 @@ const formatTime = (isoString?: string): string => {
 
 <template>
   <div
-    class="live-chat-window fixed bottom-0 right-4 sm:right-6 z-50 flex h-[600px] max-h-[calc(100vh-1rem)] w-[400px] max-w-[calc(100vw-1rem)] flex-col rounded-t-2xl border-t border-x border-brand-hair bg-brand-canvas shadow-floating"
+    class="live-chat-window fixed bottom-0 right-4 sm:right-6 z-50 flex h-[600px] max-h-[calc(100dvh-1rem)] w-[400px] max-w-[calc(100%-1rem)] flex-col rounded-t-[24px] border-t border-x border-brand-hair bg-brand-canvas shadow-floating"
     role="dialog"
     aria-modal="true"
     aria-label="Jendela Live Chat Bantuan ShelfStack"
   >
     <!-- Header: Shopee Style Docked Bar -->
     <header
-      class="chat-header flex items-center justify-between rounded-t-2xl border-b border-brand-hair bg-brand-canvas px-4 py-3 shrink-0"
+      class="chat-header flex items-center justify-between rounded-t-[24px] border-b border-brand-hair bg-brand-canvas px-4 py-3 shrink-0"
     >
       <div class="flex items-center gap-2">
         <span class="font-semibold text-sm text-brand-ink">ShelfStack Support</span>
         <span
-          class="cs-online-badge inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800"
+          class="cs-online-badge inline-flex items-center gap-1.5 rounded-full bg-brand-success-tint px-2.5 py-0.5 text-[11px] font-semibold text-brand-success-text"
         >
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span class="h-1.5 w-1.5 rounded-full bg-brand-success" />
           CS Online
         </span>
       </div>

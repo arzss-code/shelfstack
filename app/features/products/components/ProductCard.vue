@@ -36,6 +36,7 @@ const {
   formattedRating,
   stockStatusText,
   badgeInfo,
+  secondaryImageUrl,
   navigateToDetail,
   handleQuickAdd,
 } = useProductCard(() => props.product)
@@ -43,20 +44,26 @@ const {
 
 <template>
   <article
-    class="product-card group relative isolate flex flex-col bg-brand-canvas rounded-card border border-brand-hair hover:border-brand-muted/40 shadow-whisper hover:shadow-floating transition-shadow duration-200 cursor-pointer"
+    class="product-card group relative isolate flex flex-col h-full w-full bg-brand-canvas cursor-pointer"
+    :class="
+      hideActions
+        ? 'rounded-[24px] border-0 shadow-shop-sm hover:shadow-shop-card-hover hover-lift p-1.5'
+        : 'rounded-card border border-brand-hair hover:border-brand-muted/40 shadow-whisper hover:shadow-floating transition-shadow duration-200'
+    "
     @click="navigateToDetail"
   >
     <!-- Stretched Semantic Link for Accessibility, Hover URL & SEO -->
     <NuxtLink
       :to="`/product/${product.slug || product.id}`"
-      class="absolute inset-0 z-0 rounded-card focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-2"
+      class="absolute inset-0 z-0 focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-2"
+      :class="hideActions ? 'rounded-[24px]' : 'rounded-card'"
       :aria-label="product.name"
     />
 
     <!-- Curved Ribbon Badge: Flush to Left Edge -->
     <div v-if="badgeInfo" class="absolute top-3 left-0 z-10 pointer-events-none">
       <span
-        class="inline-flex items-center text-[10px] font-bold tracking-wider uppercase pl-2.5 pr-3 py-1 rounded-r-full shadow-sm"
+        class="inline-flex items-center text-[10px] font-bold tracking-wider uppercase pl-2.5 pr-3 py-1 rounded-r-full badge-gloss"
         :class="badgeInfo.badgeClass"
       >
         {{ badgeInfo.label }}
@@ -64,13 +71,16 @@ const {
     </div>
 
     <!-- Wishlist Button: Top Right Corner Overlay -->
-    <div v-if="hideActions" class="absolute top-2.5 right-2.5 z-10 pointer-events-auto">
+    <div v-if="hideActions" class="absolute top-3 right-3 z-10 pointer-events-auto">
       <WishlistButton :product="product" :category-name="categoryName" variant="overlay" />
     </div>
 
-    <!-- Media Canvas: 1:1 Aspect Ratio with rounded-t-card -->
+    <!-- Media Canvas: 1:1 Aspect Ratio with concentric inner radius -->
     <div
-      class="relative aspect-square w-full bg-brand-canvas-soft rounded-t-card overflow-hidden pointer-events-none border-b border-brand-hairsoft"
+      class="relative aspect-square w-full bg-brand-canvas-soft overflow-hidden pointer-events-none"
+      :class="
+        hideActions ? 'rounded-[18px] border-0' : 'rounded-t-card border-b border-brand-hairsoft'
+      "
     >
       <img
         v-if="product.image_url && !imageLoadError"
@@ -82,10 +92,21 @@ const {
         decoding="async"
         loading="lazy"
         :class="[
-          'w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-105',
+          'w-full h-full object-cover block hover-media-zoom',
           product.stock === 0 ? 'opacity-60 grayscale' : '',
         ]"
         @error="onImgError"
+      />
+      <img
+        v-if="secondaryImageUrl && !imageLoadError && product.stock > 0"
+        :src="secondaryImageUrl"
+        alt=""
+        width="400"
+        height="400"
+        decoding="async"
+        loading="lazy"
+        aria-hidden="true"
+        class="hidden md:block absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-200 ease-out pointer-events-none"
       />
       <div
         v-else
@@ -104,13 +125,25 @@ const {
       >
         <button
           type="button"
-          class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-brand-canvas text-brand-ink shadow-sm border border-brand-hair flex items-center justify-center cursor-pointer hover:bg-brand-ink hover:text-brand-onink transition-colors duration-150 active:scale-95"
+          class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full btn-gloss-glass bg-brand-canvas/90 text-brand-ink shadow-shop-sm border-0 flex items-center justify-center cursor-pointer hover:bg-brand-ink hover:text-brand-onink transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.96]"
           :title="justAdded ? 'Ditambahkan ke Bag' : `Tambah ${product.name} ke Bag`"
           :aria-label="`Tambah ${product.name} ke Keranjang`"
           @click.stop.prevent="handleQuickAdd"
         >
-          <i v-if="justAdded" class="pi pi-check text-xs text-brand-success" aria-hidden="true" />
-          <i v-else class="pi pi-plus text-xs" aria-hidden="true" />
+          <span class="relative w-4 h-4 flex items-center justify-center" aria-hidden="true">
+            <i
+              class="pi pi-plus text-xs icon-morph"
+              :class="
+                justAdded ? 'opacity-0 scale-[0.25] blur-[4px]' : 'opacity-100 scale-100 blur-0'
+              "
+            />
+            <i
+              class="pi pi-check text-xs text-brand-success absolute inset-0 flex items-center justify-center icon-morph"
+              :class="
+                justAdded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-[0.25] blur-[4px]'
+              "
+            />
+          </span>
         </button>
       </div>
     </div>
@@ -142,7 +175,7 @@ const {
 
         <!-- Product Title: Small, crisp font without raw blue hyperlink color -->
         <h3
-          class="font-display font-semibold text-xs sm:text-[13px] text-brand-ink tracking-tight line-clamp-2 transition-colors m-0 leading-snug"
+          class="font-display font-semibold text-xs sm:text-[13px] text-brand-ink tracking-tight line-clamp-2 min-h-[2.75em] transition-colors m-0 leading-snug"
           :title="product.name"
         >
           {{ product.name }}

@@ -107,8 +107,9 @@ describe('Customer Portal & Default Address Auto-Select (E-05 & E-06)', () => {
         },
       })
 
-      const skeletons = wrapper.findAll('.animate-pulse')
+      const skeletons = wrapper.findAll('[data-testid="coin-tx-skeleton"]')
       expect(skeletons.length).toBe(4)
+      expect(wrapper.findAll('.ui-skeleton').length).toBeGreaterThan(0)
     })
   })
 })

@@ -42,7 +42,7 @@ describe('Component: SearchAutocompletePopover', () => {
     const popover = wrapper.find('#instant-search-popover')
     expect(popover.exists()).toBe(true)
     expect(popover.attributes('aria-busy')).toBe('true')
-    expect(wrapper.findAll('.animate-pulse').length).toBeGreaterThan(0)
+    expect(wrapper.findAll('.ui-skeleton').length).toBeGreaterThan(0)
   })
 
   it('merender pesan error dan tombol coba lagi saat errorMessage ada', async () => {

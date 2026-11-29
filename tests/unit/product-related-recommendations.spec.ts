@@ -170,7 +170,7 @@ describe('Product Related Recommendations (Backlog C-03)', () => {
       await nextTick()
 
       expect(wrapper.find('[aria-label="Memuat rekomendasi produk terkait"]').exists()).toBe(true)
-      expect(wrapper.findAll('.animate-pulse').length).toBeGreaterThan(0)
+      expect(wrapper.findAll('[data-testid="related-skeleton-card"]').length).toBe(6)
     })
 
     it('renders 6 ProductCard items on success', async () => {

@@ -5,6 +5,90 @@
 @layer tailwind-utilities {
   @tailwind components;
   @tailwind utilities;
+
+  .shadow-shop-sm {
+    box-shadow: var(--shadow-shop-sm);
+  }
+
+  .shadow-shop-card {
+    box-shadow: var(--shadow-shop-card);
+  }
+
+  .shadow-shop-card-hover {
+    box-shadow: var(--shadow-shop-card-hover);
+  }
+
+  .shadow-shop-btn-hover {
+    box-shadow: var(--shadow-shop-btn-hover);
+  }
+
+  .btn-gloss-accent {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0) 58%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+      var(--shadow-accent-halo);
+  }
+
+  .btn-gloss-ink {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 58%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-gloss-glass {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 1px 3px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(12px);
+  }
+
+  .badge-gloss {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 1px 4px rgba(0, 0, 0, 0.07);
+  }
+
+  .surface-shop-tile {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0) 48%
+    );
+  }
+
+  .dark .badge-gloss {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 65%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 1px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .dark .surface-shop-tile {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04) 0%,
+      rgba(255, 255, 255, 0) 45%
+    );
+  }
 }
 
 /* Gallery Modernist Design System tokens (adaptif Light/Dark mode) */
@@ -17,27 +101,49 @@
 
   /* Palet Warna - Light Mode (Near-Black Ink on Pure Canvas + Refined Subtle Accents) */
   --brand-canvas: #ffffff;
+  --brand-canvas-rgb: 255 255 255;
   --brand-canvas-soft: #f8f8f9;
+  --brand-canvas-soft-rgb: 248 248 249;
   --brand-field: #f2f3f5;
+  --brand-field-rgb: 242 243 245;
   --brand-ink: #141414;
+  --brand-ink-rgb: 20 20 20;
   --brand-ink-soft: #262626;
+  --brand-ink-soft-rgb: 38 38 38;
   --brand-onink: #ffffff;
+  --brand-onink-rgb: 255 255 255;
   --brand-inkhover: #2e2e2e;
+  --brand-inkhover-rgb: 46 46 46;
   --brand-body: #141414;
+  --brand-body-rgb: 20 20 20;
   --brand-muted: #5c5f64;
+  --brand-muted-rgb: 92 95 100;
   --brand-faint: #6f7279;
+  --brand-faint-rgb: 111 114 121;
   --brand-hair: #e4e5e7;
+  --brand-hair-rgb: 228 229 231;
   --brand-hairsoft: #f0f1f3;
+  --brand-hairsoft-rgb: 240 241 243;
   --brand-soft: #f8f8f9;
+  --brand-soft-rgb: 248 248 249;
   --brand-accent: #0066ff;
+  --brand-accent-rgb: 0 102 255;
   --brand-accent-hover: #0052cc;
+  --brand-accent-hover-rgb: 0 82 204;
   --brand-cobalt: #0066ff;
+  --brand-cobalt-rgb: 0 102 255;
   --brand-cobaltdeep: #0052cc;
+  --brand-cobaltdeep-rgb: 0 82 204;
   --brand-strip: #141414;
+  --brand-strip-rgb: 20 20 20;
   --brand-success: #00875a;
+  --brand-success-rgb: 0 135 90;
   --brand-warning: #f59e0b;
+  --brand-warning-rgb: 245 158 11;
   --brand-danger: #e41e3f;
+  --brand-danger-rgb: 228 30 63;
   --brand-obsidian: #12131a;
+  --brand-obsidian-rgb: 18 19 26;
 
   /* Status ramp: satu resep untuk badge, alert, toast, dan tint tabel.
      Tiap status punya tiga lapis, yaitu warna teks, latar, dan garis tepi. */
@@ -53,9 +159,13 @@
 
   /* Teks status di atas tint, langkah lebih gelap agar kontras tetap di atas 4.5:1. */
   --brand-success-text: #006b47;
+  --brand-success-text-rgb: 0 107 71;
   --brand-warning-text: #92400e;
+  --brand-warning-text-rgb: 146 64 14;
   --brand-danger-text: #b3152f;
+  --brand-danger-text-rgb: 179 21 47;
   --brand-accent-text: #0044b3;
+  --brand-accent-text-rgb: 0 68 179;
 
   /* Geometri & Sudut Lengkung Standar: Refined Architectural Scale (Anti-Bubbly) */
   --radius-sm: 8px;
@@ -71,33 +181,74 @@
   --shadow-whisper: 0 1px 3px rgba(20, 20, 20, 0.04);
   --shadow-nav: 0 1px 8px rgba(20, 20, 20, 0.04);
   --shadow-floating: 0 8px 24px rgba(20, 20, 20, 0.06);
+  --shadow-accent-glow: 0 2px 8px rgba(0, 102, 255, 0.14);
+  --shadow-shop-sm:
+    0 0 0 1px rgba(0, 0, 0, 0.035), 0 2px 6px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-shop-btn-hover:
+    0 0 0 1px rgba(0, 0, 0, 0.045), 0 2px 6px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-shop-card:
+    0 0 0 1px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.065),
+    0 2px 4px -1px rgba(0, 0, 0, 0.035);
+  --shadow-shop-card-hover:
+    0 0 0 1px rgba(0, 0, 0, 0.055), 0 10px 22px -6px rgba(0, 0, 0, 0.095),
+    0 4px 8px -3px rgba(0, 0, 0, 0.045);
+  --shadow-accent-halo: 0 2px 6px rgba(0, 102, 255, 0.14), 0 1px 2px rgba(0, 102, 255, 0.08);
+
+  /* Kurva Motion (Emil Design Engineering & Compositor-Only Transitions) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-icon: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Mode gelap hanya aktif bila class .dark disematkan eksplisit ke elemen html */
 .dark {
   color-scheme: dark;
   --brand-canvas: #0c0d0e;
+  --brand-canvas-rgb: 12 13 14;
   --brand-canvas-soft: #17181a;
+  --brand-canvas-soft-rgb: 23 24 26;
   --brand-field: #1e2022;
+  --brand-field-rgb: 30 32 34;
   --brand-ink: #fcfcfc;
+  --brand-ink-rgb: 252 252 252;
   --brand-ink-soft: #e2e2e2;
+  --brand-ink-soft-rgb: 226 226 226;
   --brand-onink: #0c0d0e;
+  --brand-onink-rgb: 12 13 14;
   --brand-inkhover: #d1d1d1;
+  --brand-inkhover-rgb: 209 209 209;
   --brand-body: #f0f0f0;
+  --brand-body-rgb: 240 240 240;
   --brand-muted: #9e9e9e;
+  --brand-muted-rgb: 158 158 158;
   --brand-faint: #8a8d94;
-  --brand-hair: #2c2e33;
-  --brand-hairsoft: #202226;
+  --brand-faint-rgb: 138 141 148;
+  --brand-hair: #23252a;
+  --brand-hair-rgb: 35 37 42;
+  --brand-hairsoft: #1b1d21;
+  --brand-hairsoft-rgb: 27 29 33;
   --brand-soft: #17181a;
+  --brand-soft-rgb: 23 24 26;
   --brand-accent: #0066ff;
+  --brand-accent-rgb: 0 102 255;
   --brand-accent-hover: #3385ff;
+  --brand-accent-hover-rgb: 51 133 255;
   --brand-cobalt: #0066ff;
+  --brand-cobalt-rgb: 0 102 255;
   --brand-cobaltdeep: #3385ff;
+  --brand-cobaltdeep-rgb: 51 133 255;
   --brand-strip: #000000;
+  --brand-strip-rgb: 0 0 0;
   --brand-success: #00a86b;
+  --brand-success-rgb: 0 168 107;
   --brand-warning: #fbbf24;
+  --brand-warning-rgb: 251 191 36;
   --brand-danger: #ff5c78;
+  --brand-danger-rgb: 255 92 120;
   --brand-obsidian: #12131a;
+  --brand-obsidian-rgb: 18 19 26;
 
   --brand-success-tint: rgb(0 168 107 / 0.16);
   --brand-success-edge: rgb(0 168 107 / 0.4);
@@ -110,13 +261,25 @@
   --brand-neutral-tint: #1e2022;
 
   --brand-success-text: #4ade9f;
+  --brand-success-text-rgb: 74 222 159;
   --brand-warning-text: #ffc65c;
+  --brand-warning-text-rgb: 255 198 92;
   --brand-danger-text: #ff8fa3;
+  --brand-danger-text-rgb: 255 143 163;
   --brand-accent-text: #7fb0ff;
+  --brand-accent-text-rgb: 127 176 255;
 
   --shadow-whisper: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-nav: 0 1px 12px rgba(0, 0, 0, 0.4);
   --shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-shop-sm: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-shop-btn-hover: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 4px 10px rgba(0, 0, 0, 0.34);
+  --shadow-shop-card: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-shop-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 32px rgba(0, 0, 0, 0.55);
+}
+
+html {
+  scroll-padding-top: 5.5rem;
 }
 
 body {
@@ -140,6 +303,7 @@ h4 {
 
 :where(button, a, input, select, textarea, summary, [role='button']) {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 p,
@@ -166,14 +330,181 @@ dialog:modal,
 .storefront h2,
 .storefront h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.media-hairline {
+  outline: 1px solid oklch(0 0 0 / 0.08);
+  outline-offset: -1px;
+}
+
+.dark .media-hairline {
+  outline-color: oklch(1 0 0 / 0.1);
 }
 
 /* Micro-interaction tactile push feedback */
 button:active:not(:disabled),
 .btn-tactile:active:not(:disabled) {
-  transform: scale(0.98);
-  transition: transform 0.1s ease;
+  transform: scale(0.96);
+  transition: transform 0.15s var(--ease-out);
+}
+
+/* Keyframes GPU-composited untuk hero showcase & tab rail beranda */
+@keyframes hero-roll-in {
+  0% {
+    opacity: 0.45;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-pop-in {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rail-enter-next {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes rail-enter-prev {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.hero-roll-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.hero-roll-item {
+  display: inline-block;
+  animation: hero-roll-in 0.26s var(--ease-out) both;
+}
+
+.hero-pop-item {
+  animation: hero-pop-in 0.22s var(--ease-out) both;
+}
+
+.rail-enter-next {
+  animation: rail-enter-next 0.24s var(--ease-out) both;
+}
+
+.rail-enter-prev {
+  animation: rail-enter-prev 0.24s var(--ease-out) both;
+}
+
+/* Progressive GPU-only scroll reveal */
+[data-reveal-state='pending'] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+[data-reveal-state='visible'] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
+  transition-delay: calc(min(var(--reveal-idx, 0), 6) * 55ms);
+}
+
+/* Blur-masked Vue stage transitions */
+.stage-fade-enter-active,
+.stage-fade-leave-active {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    filter 220ms var(--ease-out);
+}
+
+.stage-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(2px);
+}
+
+.stage-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+}
+
+/* Contextual icon morph helper */
+.icon-morph {
+  transition:
+    opacity 300ms var(--ease-icon),
+    transform 300ms var(--ease-icon),
+    filter 300ms var(--ease-icon);
+}
+
+/* Efek hover gambar hanya aktif pada perangkat berpointer presisi (menghindari sticky hover di sentuh) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-media-zoom {
+    transition: transform 0.26s var(--ease-out);
+  }
+  .group:hover .hover-media-zoom {
+    transform: scale(1.045);
+  }
+
+  .hover-pill-artwork {
+    transition: transform 0.2s var(--ease-snap);
+  }
+  .group\/pill:hover .hover-pill-artwork {
+    transform: scale(1.22) translateY(-1px);
+  }
+
+  .hover-lift {
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-shop-card-hover);
+  }
+  .hover-pill-lift {
+    transition:
+      transform 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
+  }
+  .hover-pill-lift:hover {
+    transform: translateY(-1px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,10 +519,46 @@ button:active:not(:disabled),
     animation: none;
   }
 
+  .hero-roll-item,
+  .hero-pop-item,
+  .rail-enter-next,
+  .rail-enter-prev {
+    animation: none;
+    transform: none;
+  }
+
   button:active:not(:disabled),
   .btn-tactile:active:not(:disabled),
-  .group:hover img {
+  .group:hover img,
+  .group:hover .hover-media-zoom,
+  .group\/pill:hover .hover-pill-artwork,
+  .hover-lift:hover,
+  .hover-pill-lift:hover {
     transform: none;
+  }
+
+  [data-reveal-state='pending'],
+  [data-reveal-state='visible'] {
+    transform: none;
+    transition: opacity 200ms ease;
+    transition-delay: 0ms;
+  }
+
+  .stage-fade-enter-active,
+  .stage-fade-leave-active {
+    transition: opacity 200ms ease;
+  }
+
+  .stage-fade-enter-from,
+  .stage-fade-leave-to {
+    transform: none;
+    filter: none;
+  }
+
+  .icon-morph {
+    transition: opacity 200ms ease;
+    transform: none !important;
+    filter: none !important;
   }
 }
 
@@ -260,6 +627,10 @@ button:active:not(:disabled),
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 1.5px solid var(--brand-ink);
   outline-offset: 0px;
+}
+
+.dark :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: rgba(252, 252, 252, 0.52);
 }
 
 input:-webkit-autofill,

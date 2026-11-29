@@ -6,6 +6,7 @@ import SavedAddressForm from '~/components/checkout/SavedAddressForm.vue'
 import AddressPickerCard from '~/components/checkout/AddressPickerCard.vue'
 import UiModal from '~/components/ui/UiModal.vue'
 import UiEmptyState from '~/components/ui/UiEmptyState.vue'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 type AddressCategoryFilter = 'all' | 'default' | 'rumah' | 'kantor'
 
@@ -110,11 +111,7 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
     emit('select', created)
     visible.value = false
   } catch (err: unknown) {
-    const errObj = err as { data?: { message?: string } } | null
-    addFormError.value =
-      errObj?.data?.message ||
-      (err instanceof Error ? err.message : '') ||
-      'Gagal menyimpan alamat baru.'
+    addFormError.value = sanitizeUserErrorMessage(err, 'Gagal menyimpan alamat baru.')
   } finally {
     isSubmittingNew.value = false
   }
@@ -158,16 +155,13 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
     <div v-else class="space-y-4">
       <!-- Search Bar & Add Button (matching menu daftar alamat) -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-        <div class="relative flex-1">
-          <i
-            class="pi pi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-brand-faint"
-            aria-hidden="true"
-          />
-          <input
+        <div class="flex-1">
+          <UiInput
             v-model="searchQuery"
             type="search"
+            size="sm"
+            left-icon="pi-search"
             placeholder="Cari penerima, jalan, atau kota..."
-            class="w-full pl-8 pr-3 py-2 text-xs rounded-full border border-brand-hair bg-brand-canvas text-brand-ink placeholder:text-brand-faint focus:outline-none focus:border-brand-ink focus:ring-1 focus:ring-inset focus:ring-brand-ink transition-all"
           />
         </div>
 
@@ -194,7 +188,7 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
           v-for="opt in filterOptions"
           :key="opt.id"
           type="button"
-          class="px-3 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer whitespace-nowrap active:scale-95"
+          class="px-3 py-1 rounded-full text-[11px] font-semibold border transition-[background-color,border-color,color,transform] cursor-pointer whitespace-nowrap active:scale-[0.96] focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
           :class="[
             activeFilter === opt.id
               ? 'border-brand-ink bg-brand-ink text-brand-onink shadow-2xs'
@@ -208,18 +202,14 @@ const handleSaveNewAddress = async (data: CreateAddressInput) => {
 
       <!-- Loading State Skeleton -->
       <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div
-          v-for="i in 2"
-          :key="i"
-          class="border border-brand-hairsoft rounded-card p-4 bg-brand-canvas-soft/40 animate-pulse space-y-3"
-        >
+        <UiCard v-for="i in 2" :key="i" surface="soft" class="space-y-3">
           <div class="flex items-center justify-between">
-            <div class="h-4 w-28 bg-brand-hair rounded" />
-            <div class="h-4 w-12 bg-brand-hair rounded" />
+            <UiSkeleton width="w-28" height="h-4" />
+            <UiSkeleton width="w-12" height="h-4" shape="pill" />
           </div>
-          <div class="h-3 w-44 bg-brand-hair/70 rounded" />
-          <div class="h-3 w-36 bg-brand-hair/70 rounded" />
-        </div>
+          <UiSkeleton width="w-44" height="h-3" />
+          <UiSkeleton width="w-36" height="h-3" />
+        </UiCard>
       </div>
 
       <!-- Error Alert -->

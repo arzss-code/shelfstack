@@ -81,8 +81,8 @@ const effectiveInputMode = computed<'email' | 'tel' | 'url' | 'search' | 'decima
 const controlClass = computed(() => {
   const geometry = props.size === 'sm' ? 'h-9 rounded-full text-xs' : 'h-11 rounded-field text-sm'
   const border = props.error
-    ? 'border-rose-300 focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-rose-500'
-    : 'border-brand-hair hover:border-brand-faint focus:border-brand-ink focus:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-ink'
+    ? 'border-brand-danger-edge focus:border-brand-danger focus-visible:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-danger'
+    : 'border-brand-hair hover:border-brand-faint focus:border-brand-ink focus-visible:outline-none focus:ring-1 focus:ring-inset focus:ring-brand-ink'
   const padding = props.leftIcon
     ? props.size === 'sm'
       ? 'pl-[34px]'

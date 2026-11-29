@@ -134,7 +134,7 @@ const handleKeydown = (event: KeyboardEvent, currentIndex: number) => {
         :aria-checked="modelValue === svc.key"
         :tabindex="modelValue === svc.key ? 0 : -1"
         :data-testid="`shipping-option-${svc.key}`"
-        class="relative flex items-center justify-between p-4 cursor-pointer select-none transition-colors duration-150 group text-left focus:outline-none focus:ring-2 focus:ring-brand-ink/20"
+        class="relative flex items-center justify-between p-4 cursor-pointer select-none transition-colors duration-150 group text-left focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-[-2px]"
         :class="[
           !svc.isAvailable
             ? 'opacity-40 cursor-not-allowed bg-brand-canvas-soft/20'
@@ -155,7 +155,7 @@ const handleKeydown = (event: KeyboardEvent, currentIndex: number) => {
         <div class="flex items-center gap-3.5 min-w-0 pr-4">
           <!-- Tactile Radio Button Indicator -->
           <div
-            class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-all duration-150"
+            class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-[border-color,background-color] duration-150"
             :class="[
               modelValue === svc.key
                 ? 'border-2 border-brand-ink bg-brand-canvas'

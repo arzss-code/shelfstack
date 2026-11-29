@@ -1,64 +1,74 @@
 <template>
-  <section
-    class="w-full bg-brand-canvas border border-brand-hair rounded-card p-5 sm:p-6 shadow-whisper"
-  >
-    <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-4 divide-y sm:divide-y-0 sm:divide-x divide-brand-hairsoft"
-    >
-      <div class="flex items-center gap-3.5 sm:px-3">
-        <div
-          class="w-11 h-11 rounded-full bg-brand-canvas-soft border border-brand-hair flex items-center justify-center shrink-0 text-brand-accent shadow-whisper"
+  <section aria-label="Komitmen layanan toko" class="w-full py-1">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div
+        class="rounded-[22px] bg-brand-canvas-soft/85 dark:bg-brand-canvas-soft p-4 shadow-shop-sm hover-lift flex items-start gap-3"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper flex items-center justify-center shrink-0"
         >
-          <i class="pi pi-verified text-lg" aria-hidden="true" />
-        </div>
-        <div>
-          <p class="font-display m-0 text-sm font-bold text-brand-ink">100% Produk Original</p>
+          <i class="pi pi-verified text-sm text-brand-accent" aria-hidden="true" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-display m-0 text-xs sm:text-sm font-bold text-brand-ink">
+            100% Produk Original
+          </p>
           <p class="font-body m-0 text-xs text-brand-muted mt-0.5">
-            Jaminan keaslian resmi langsung dari produsen
+            Stok resmi langsung dari gudang pusat
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 pt-4 sm:pt-0 sm:px-3">
-        <div
-          class="w-11 h-11 rounded-full bg-brand-canvas-soft border border-brand-hair flex items-center justify-center shrink-0 text-brand-ink shadow-whisper"
+      <div
+        class="rounded-[22px] bg-brand-canvas-soft/85 dark:bg-brand-canvas-soft p-4 shadow-shop-sm hover-lift flex items-start gap-3"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper flex items-center justify-center shrink-0"
         >
-          <i class="pi pi-truck text-lg" aria-hidden="true" />
-        </div>
-        <div>
-          <p class="font-display m-0 text-sm font-bold text-brand-ink">
+          <i class="pi pi-truck text-sm text-brand-ink" aria-hidden="true" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-display m-0 text-xs sm:text-sm font-bold text-brand-ink">
             Gratis Ongkir Se-Indonesia
           </p>
           <p class="font-body m-0 text-xs text-brand-muted mt-0.5">
-            Bebas ongkos kirim min. belanja Rp500.000
+            Berlaku untuk pesanan minimal Rp500.000
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 pt-4 sm:pt-0 sm:px-3">
-        <div
-          class="w-11 h-11 rounded-full bg-brand-canvas-soft border border-brand-hair flex items-center justify-center shrink-0 text-brand-ink shadow-whisper"
+      <div
+        class="rounded-[22px] bg-brand-canvas-soft/85 dark:bg-brand-canvas-soft p-4 shadow-shop-sm hover-lift flex items-start gap-3"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper flex items-center justify-center shrink-0"
         >
-          <i class="pi pi-replay text-lg" aria-hidden="true" />
-        </div>
-        <div>
-          <p class="font-display m-0 text-sm font-bold text-brand-ink">Garansi Retur 7 Hari</p>
+          <i class="pi pi-replay text-sm text-brand-ink" aria-hidden="true" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-display m-0 text-xs sm:text-sm font-bold text-brand-ink">
+            Garansi Retur 7 Hari
+          </p>
           <p class="font-body m-0 text-xs text-brand-muted mt-0.5">
-            Jaminan tukar baru jika barang cacat atau tidak sesuai
+            Tukar baru bila unit cacat produksi
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-3.5 pt-4 sm:pt-0 sm:px-3">
-        <div
-          class="w-11 h-11 rounded-full bg-brand-canvas-soft border border-brand-hair flex items-center justify-center shrink-0 text-brand-accent shadow-whisper"
+      <div
+        class="rounded-[22px] bg-brand-canvas-soft/85 dark:bg-brand-canvas-soft p-4 shadow-shop-sm hover-lift flex items-start gap-3"
+      >
+        <span
+          class="w-9 h-9 rounded-full bg-brand-canvas dark:bg-brand-field badge-gloss shadow-whisper flex items-center justify-center shrink-0"
         >
-          <i class="pi pi-comments text-lg" aria-hidden="true" />
-        </div>
-        <div>
-          <p class="font-display m-0 text-sm font-bold text-brand-ink">Layanan Bantuan 24/7</p>
+          <i class="pi pi-comments text-sm text-brand-accent" aria-hidden="true" />
+        </span>
+        <div class="min-w-0">
+          <p class="font-display m-0 text-xs sm:text-sm font-bold text-brand-ink">
+            Layanan Bantuan 24/7
+          </p>
           <p class="font-body m-0 text-xs text-brand-muted mt-0.5">
-            Respon cepat untuk konsultasi dan lacak pesanan
+            Bantuan pesanan dan lacak pengiriman langsung
           </p>
         </div>
       </div>

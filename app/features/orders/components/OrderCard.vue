@@ -70,7 +70,7 @@ const handleCardClick = () => {
 
 <template>
   <article
-    class="bg-brand-canvas border border-brand-hair rounded-card p-5 sm:p-6 shadow-whisper hover:border-brand-ink/25 transition-all cursor-pointer space-y-4"
+    class="bg-brand-canvas rounded-[24px] p-5 sm:p-6 shadow-shop-card surface-shop-tile hover:shadow-shop-card-hover transition-[box-shadow,transform] duration-200 cursor-pointer space-y-4"
     @click="handleCardClick"
   >
     <!-- Top Metadata Header -->

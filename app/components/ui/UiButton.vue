@@ -31,15 +31,15 @@ const props = withDefaults(
 const variantClasses = computed(() => {
   switch (props.variant) {
     case 'primary':
-      return 'bg-brand-ink text-brand-onink hover:bg-brand-inkhover hover:shadow-floating active:scale-[0.98]'
+      return 'bg-brand-ink text-brand-onink btn-gloss-ink hover:bg-brand-inkhover'
     case 'accent':
-      return 'bg-brand-accent text-white hover:bg-brand-accent-hover hover:shadow-floating active:scale-[0.98]'
+      return 'bg-brand-accent text-white btn-gloss-accent hover:bg-brand-accent-hover'
     case 'danger':
-      return 'bg-brand-danger-tint text-brand-danger-text border border-brand-danger-edge hover:bg-brand-danger hover:text-white hover:border-brand-danger'
+      return 'bg-brand-danger-tint text-brand-danger-text border border-brand-danger-edge/60 shadow-whisper hover:bg-brand-danger hover:text-white hover:border-brand-danger'
     case 'secondary':
-      return 'bg-brand-canvas-soft text-brand-ink border border-brand-hair hover:bg-brand-field'
+      return 'border-0 bg-brand-canvas-soft dark:bg-brand-field text-brand-ink shadow-whisper hover:shadow-shop-sm [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px motion-reduce:hover:translate-y-0 hover:bg-brand-field dark:hover:bg-brand-canvas-soft'
     case 'outline':
-      return 'bg-brand-canvas text-brand-ink border border-brand-hair hover:border-brand-ink hover:bg-brand-canvas-soft'
+      return 'bg-brand-canvas/90 dark:bg-brand-canvas-soft/80 text-brand-ink border border-brand-hair/80 dark:border-white/[0.12] shadow-whisper hover:shadow-shop-sm hover:border-brand-muted/50 hover:bg-brand-canvas dark:hover:bg-brand-field'
     case 'ghost':
     default:
       return 'bg-transparent text-brand-muted hover:bg-brand-field hover:text-brand-ink'
@@ -65,7 +65,7 @@ const iconSizeClass = computed(() => (props.size === 'xs' ? 'text-[10px]' : 'tex
 const isInert = computed(() => props.disabled || props.loading)
 
 const buttonClasses = computed(() => [
-  'inline-flex items-center justify-center rounded-full font-semibold no-underline transition-all',
+  'inline-flex items-center justify-center rounded-full font-semibold no-underline transition-[transform,background-color,border-color,box-shadow] duration-200 active:scale-[0.96]',
   'focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0',
   variantClasses.value,
   sizeClasses.value,

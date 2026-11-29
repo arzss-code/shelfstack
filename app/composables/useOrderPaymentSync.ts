@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { useMidtransSnap } from '~/composables/useMidtransSnap'
 import { useUiToast } from '~/composables/useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export interface PaymentSyncCallbacks {
   onSuccess?: () => void
@@ -70,14 +71,13 @@ export function useOrderPaymentSync() {
         },
       })
     } catch (err: unknown) {
-      const fetchErr = err as { data?: { message?: string }; message?: string }
       toast.add({
         severity: 'warn',
         summary: 'Perhatian Pembayaran',
-        detail:
-          fetchErr.data?.message ||
-          fetchErr.message ||
-          'Layanan pembayaran sedang mengalami kendala. Mengalihkan...',
+        detail: sanitizeUserErrorMessage(
+          err,
+          'Layanan pembayaran sedang mengalami kendala. Silakan coba kembali.',
+        ),
         life: 5000,
       })
       callbacks?.onClose?.()

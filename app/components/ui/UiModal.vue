@@ -14,7 +14,7 @@ const props = withDefaults(
     description?: string
     /** Lebar panel: sm untuk konfirmasi, md default, lg untuk formulir lebar. */
     size?: 'sm' | 'md' | 'lg'
-    /** Batas tinggi maksimum panel modal. Default 'max-h-[90dvh] sm:max-h-[85vh]'. */
+    /** Batas tinggi maksimum panel modal. Default 'max-h-[90dvh] sm:max-h-[85dvh]'. */
     maxHeight?: string
     /** Tutup saat area gelap di luar panel diklik. */
     closeOnOverlay?: boolean
@@ -25,7 +25,7 @@ const props = withDefaults(
     title: '',
     description: '',
     size: 'md',
-    maxHeight: 'max-h-[90dvh] sm:max-h-[85vh]',
+    maxHeight: 'max-h-[90dvh] sm:max-h-[85dvh]',
     closeOnOverlay: true,
     closeOnEscape: true,
   },
@@ -139,7 +139,7 @@ onBeforeUnmount(() => lockBodyScroll(false))
             :aria-label="title && $slots.header ? title : undefined"
             :class="[
               'relative flex w-full flex-col overflow-hidden border border-brand-hair bg-brand-canvas shadow-floating',
-              'rounded-t-card sm:rounded-card',
+              'rounded-t-[28px] sm:rounded-[28px]',
               maxHeight,
               panelWidth,
             ]"
@@ -169,7 +169,7 @@ onBeforeUnmount(() => lockBodyScroll(false))
               </slot>
               <button
                 type="button"
-                class="-mr-1.5 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-brand-muted transition-colors hover:bg-brand-canvas-soft hover:text-brand-ink"
+                class="-mr-1.5 -mt-1 flex h-9 w-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full text-brand-muted transition-colors hover:bg-brand-canvas-soft hover:text-brand-ink active:scale-[0.96]"
                 aria-label="Tutup dialog"
                 @click="visible = false"
               >
@@ -199,13 +199,13 @@ onBeforeUnmount(() => lockBodyScroll(false))
 <style scoped>
 .ui-modal-enter-active,
 .ui-modal-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.22s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 .ui-modal-enter-active > div,
 .ui-modal-leave-active > div {
   transition:
-    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.2s ease;
+    transform 0.26s var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)),
+    opacity 0.22s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 .ui-modal-enter-from,
 .ui-modal-leave-to {

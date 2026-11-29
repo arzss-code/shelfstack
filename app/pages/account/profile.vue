@@ -169,9 +169,9 @@ const handleUpdatePassword = async (newPass: string, confirmPass: string) => {
         <ProfileAvatarCard />
 
         <!-- Section 1: Informasi Pribadi & Nama Lengkap -->
-        <div class="bg-brand-canvas border border-brand-hair rounded-card p-6 shadow-whisper">
+        <UiCard surface="shop" class="p-6">
           <div class="flex items-center gap-2 mb-1">
-            <i class="pi pi-user text-brand-muted text-sm" />
+            <i class="pi pi-user text-brand-muted text-sm" aria-hidden="true" />
             <h2 class="text-base font-display font-bold text-brand-ink m-0">Informasi Pribadi</h2>
           </div>
           <p class="text-xs text-brand-muted mb-4">
@@ -192,27 +192,27 @@ const handleUpdatePassword = async (newPass: string, confirmPass: string) => {
             />
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-brand-muted pt-1">
-              <div class="p-3 rounded-field bg-brand-canvas border border-brand-hair">
+              <UiCard surface="soft" :padded="false" class="p-3 rounded-[16px]">
                 <span class="text-[11px] text-brand-muted block font-medium">Tipe Akun</span>
                 <span class="font-bold text-brand-ink uppercase">{{
                   profile?.role || 'Customer'
                 }}</span>
-              </div>
-              <div class="p-3 rounded-field bg-brand-canvas border border-brand-hair">
+              </UiCard>
+              <UiCard surface="soft" :padded="false" class="p-3 rounded-[16px]">
                 <span class="text-[11px] text-brand-muted block font-medium"
                   >Tanggal Bergabung</span
                 >
                 <span class="font-bold text-brand-ink">{{ formattedMemberSince }}</span>
-              </div>
+              </UiCard>
             </div>
           </div>
 
-          <div class="pt-5 mt-6 border-t border-brand-hair flex items-center justify-between">
+          <div class="pt-5 mt-6 border-t border-brand-hairsoft flex items-center justify-between">
             <span
               v-if="isNameChanged"
               class="text-[11px] text-brand-accent font-semibold flex items-center gap-1"
             >
-              <i class="pi pi-exclamation-circle text-[10px]" />
+              <i class="pi pi-exclamation-circle text-[10px]" aria-hidden="true" />
               <span>Perubahan belum disimpan</span>
             </span>
             <span v-else class="text-[11px] text-brand-faint">Identitas profil sesuai</span>
@@ -222,13 +222,12 @@ const handleUpdatePassword = async (newPass: string, confirmPass: string) => {
               size="sm"
               :loading="isUpdatingName"
               :disabled="!isNameChanged || isUpdatingName"
-              class="active:scale-95"
               @click="handleUpdateName"
             >
               Simpan Profil
             </UiButton>
           </div>
-        </div>
+        </UiCard>
 
         <!-- Section 2: Kontak Pribadi & Verifikasi Email (Shopee pattern) -->
         <ProfileEmailCard

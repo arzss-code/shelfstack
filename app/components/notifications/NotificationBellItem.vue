@@ -17,7 +17,7 @@ const emit = defineEmits<{
   <button
     type="button"
     class="w-full text-left p-3.5 sm:p-4 hover:bg-brand-canvas-soft transition-colors flex items-start gap-3 cursor-pointer bg-transparent border-0 relative group"
-    :class="{ 'bg-blue-50/20': !item.is_read }"
+    :class="{ 'bg-brand-accent-tint/40': !item.is_read }"
     @click="emit('select', item)"
   >
     <!-- Status Icon -->
@@ -49,7 +49,7 @@ const emit = defineEmits<{
     <!-- Unread Dot Indicator -->
     <span
       v-if="!item.is_read"
-      class="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-2.5"
+      class="w-2 h-2 rounded-full bg-brand-accent shrink-0 mt-2.5"
       aria-label="Belum dibaca"
     />
   </button>

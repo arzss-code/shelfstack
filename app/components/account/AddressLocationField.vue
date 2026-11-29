@@ -70,7 +70,7 @@ const handleLocationSelect = (loc: AdministrativeSelection) => {
           <p class="text-xs font-bold text-brand-ink m-0 truncate">
             {{ city }}
           </p>
-          <p class="text-[11px] font-mono text-brand-muted m-0 mt-0.5">
+          <p class="text-[11px] font-sans tabular-nums text-brand-muted m-0 mt-0.5">
             Kode Pos: <span class="font-bold text-brand-ink">{{ postal || '-' }}</span>
           </p>
         </div>
@@ -81,7 +81,7 @@ const handleLocationSelect = (loc: AdministrativeSelection) => {
         size="xs"
         type="button"
         icon="pi pi-pencil"
-        class="shrink-0 active:scale-95"
+        class="shrink-0"
         :disabled="disabled"
         @click="isLocationModalOpen = true"
       >

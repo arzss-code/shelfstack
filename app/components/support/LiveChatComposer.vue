@@ -205,7 +205,7 @@ const handleFileChange = async (event: Event) => {
         rows="2"
         maxlength="1000"
         placeholder="Ketik pesan untuk Customer Support..."
-        class="composer-input w-full resize-none rounded-field border border-brand-hair bg-brand-canvas-soft px-3 py-2 text-xs text-brand-ink placeholder:text-brand-faint focus:border-brand-ink focus:bg-brand-canvas focus:outline-none transition-colors leading-relaxed"
+        class="composer-input w-full resize-none rounded-field border border-brand-hair bg-brand-canvas-soft px-3 py-2 text-xs text-brand-ink placeholder:text-brand-faint focus:border-brand-ink focus:bg-brand-canvas focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 transition-colors leading-relaxed"
         @keydown.enter.exact.prevent="handleSend"
       />
 

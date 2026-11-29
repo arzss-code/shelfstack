@@ -1,6 +1,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useUiConfirm } from '~/composables/useUiConfirm'
 import { useUiToast } from '~/composables/useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 import type {
   ProductReview,
   ProductReviewsResponse,
@@ -192,11 +193,10 @@ export function useProductReviews(getProductId: () => number | string) {
           })
           await refreshAll()
         } catch (err: unknown) {
-          const errorData = err as { data?: { message?: string }; message?: string }
           toast.show({
             severity: 'error',
             summary: 'Gagal Menghapus',
-            message: errorData?.data?.message || errorData?.message || 'Gagal menghapus ulasan.',
+            message: sanitizeUserErrorMessage(err, 'Gagal menghapus ulasan.'),
           })
         }
       },

@@ -174,12 +174,7 @@ const clauses: TermClause[] = [
 
     <!-- Clauses List -->
     <div class="mb-16 space-y-6 sm:space-y-8">
-      <UiCard
-        v-for="clause in clauses"
-        :key="clause.number"
-        :padded="true"
-        class="border-brand-hair"
-      >
+      <UiCard v-for="clause in clauses" :key="clause.number" surface="shop" :padded="true">
         <div class="mb-5 flex flex-wrap items-center gap-3 pb-4 border-b border-brand-hairsoft">
           <span
             class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-canvas-soft text-xs font-bold text-brand-ink"
@@ -215,7 +210,7 @@ const clauses: TermClause[] = [
 
     <!-- Quick Contact Footer Banner -->
     <section class="mt-12">
-      <UiCard :padded="true" class="border-brand-hair bg-brand-canvas">
+      <UiCard surface="soft" :padded="true">
         <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div class="max-w-xl">
             <div class="mb-2 inline-flex items-center gap-2">

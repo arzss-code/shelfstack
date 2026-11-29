@@ -173,7 +173,7 @@ describe('Category Page & Compact List View Suite', () => {
         global: globalStubs,
       })
 
-      expect(loadingWrapper.findAll('.animate-pulse').length).toBe(12)
+      expect(loadingWrapper.findAll('[data-testid="product-skeleton-card"]').length).toBe(12)
       expect(loadingWrapper.find('.lg\\:grid-cols-6').exists()).toBe(true)
 
       const gridWrapper = mount(ProductList, {
@@ -228,7 +228,7 @@ describe('Category Page & Compact List View Suite', () => {
         global: globalStubs,
       })
 
-      expect(wrapper.findAll('.animate-pulse').length).toBe(6)
+      expect(wrapper.findAll('[data-testid="compact-skeleton-card"]').length).toBe(6)
     })
 
     it('merender empty state saat produk kosong dan loading=false', () => {

@@ -105,7 +105,7 @@ watch(
             'text-xs',
             isExpired
               ? 'pi pi-times-circle text-brand-danger-text'
-              : 'pi pi-clock text-brand-warning-text animate-pulse',
+              : 'pi pi-clock text-brand-warning-text',
           ]"
           aria-hidden="true"
         />
@@ -113,7 +113,7 @@ watch(
       </div>
       <span
         :class="[
-          'font-mono text-sm font-bold tracking-wider tabular-nums px-2 py-0.5 rounded border',
+          'font-display text-sm font-bold tracking-wider tabular-nums px-2 py-0.5 rounded border',
           isExpired
             ? 'bg-brand-danger-edge/20 text-brand-danger-text border-brand-danger-edge'
             : 'bg-brand-warning-edge/20 text-brand-warning-text border-brand-warning-edge',

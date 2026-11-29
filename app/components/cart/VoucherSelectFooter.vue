@@ -36,7 +36,9 @@ const emit = defineEmits<{
       </div>
       <div v-else-if="selectedCoupon" class="text-xs text-brand-muted">
         Voucher
-        <span class="font-mono font-bold text-brand-ink uppercase">{{ selectedCoupon.code }}</span>
+        <span class="font-display tabular-nums font-bold text-brand-ink uppercase">{{
+          selectedCoupon.code
+        }}</span>
         dipilih
       </div>
       <div v-else class="text-xs text-brand-muted">Belum ada voucher dipilih</div>

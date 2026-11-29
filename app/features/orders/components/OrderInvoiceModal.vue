@@ -63,7 +63,9 @@ const handlePrint = () => {
     </div>
 
     <!-- Printable Invoice Sheet -->
-    <div class="invoice-sheet space-y-8 bg-white p-6 font-sans text-brand-ink sm:p-10">
+    <div
+      class="invoice-sheet space-y-8 rounded-[20px] bg-brand-canvas p-6 font-sans text-brand-ink ring-1 ring-inset ring-brand-hairsoft sm:p-10"
+    >
       <!-- Invoice Header -->
       <div
         class="flex flex-col justify-between gap-6 border-b border-brand-hair pb-6 sm:flex-row sm:items-start"
@@ -87,7 +89,7 @@ const handlePrint = () => {
           >
             FAKTUR PENJUALAN
           </div>
-          <h2 class="m-0 font-mono text-base font-bold tabular text-brand-ink">
+          <h2 class="m-0 font-display text-base font-bold tabular-nums text-brand-ink">
             {{ invoiceNumber }}
           </h2>
           <p class="m-0 text-xs text-brand-muted">Tanggal: {{ formatDate(order.created_at) }}</p>
@@ -155,11 +157,11 @@ const handlePrint = () => {
           </thead>
           <tbody class="divide-y divide-brand-hairsoft">
             <tr v-for="(item, idx) in order.items || []" :key="item.id">
-              <td class="px-3 py-3 font-mono text-brand-muted tabular">{{ idx + 1 }}</td>
+              <td class="px-3 py-3 font-display text-brand-muted tabular-nums">{{ idx + 1 }}</td>
               <td class="px-3 py-3 font-medium text-brand-ink">
                 {{ item.product?.name || `Item #${item.id.slice(0, 8)}` }}
               </td>
-              <td class="px-3 py-3 text-center font-mono tabular text-brand-muted">
+              <td class="px-3 py-3 text-center font-display tabular-nums text-brand-muted">
                 {{ item.qty }}
               </td>
               <td class="px-3 py-3 text-right tabular text-brand-muted">
@@ -178,16 +180,19 @@ const handlePrint = () => {
         class="flex flex-col-reverse items-start justify-between gap-6 border-t border-brand-hair pt-4 sm:flex-row"
       >
         <div
-          class="flex items-center gap-3 rounded-lg border border-brand-hair bg-brand-canvas p-2.5"
+          class="flex items-center gap-3 rounded-[16px] bg-brand-canvas-soft/80 p-3 ring-1 ring-inset ring-brand-hairsoft"
         >
           <!-- eslint-disable-next-line vue/no-v-html -->
-          <div class="shrink-0" v-html="verificationQrSvg" />
+          <div
+            class="shrink-0 rounded-lg bg-white p-1.5 text-[#141414]"
+            v-html="verificationQrSvg"
+          />
           <div class="text-[10px] leading-tight text-brand-muted">
             <p class="m-0 font-bold text-brand-ink">Verifikasi Dokumen</p>
             <p class="m-0 mt-0.5 text-brand-faint">
               Pindai kode QR untuk memvalidasi keaslian transaksi digital ini.
             </p>
-            <p class="m-0 mt-1 font-mono text-[9px] text-brand-muted">
+            <p class="m-0 mt-1 font-display tabular-nums text-[9px] text-brand-muted">
               REF: {{ order.id.slice(0, 8).toUpperCase() }}
             </p>
           </div>
@@ -250,7 +255,7 @@ const handlePrint = () => {
             class="flex items-center justify-between border-t border-brand-hair pt-2 text-sm font-bold text-brand-ink"
           >
             <span>Total Tagihan:</span>
-            <span class="font-mono text-base tabular">{{
+            <span class="font-display text-base tabular-nums">{{
               formatRupiah(order.total_cents / 100)
             }}</span>
           </div>

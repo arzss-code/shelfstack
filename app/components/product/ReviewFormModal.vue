@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useUiToast } from '~/composables/useUiToast'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export interface ExistingReviewPayload {
   id: string
@@ -151,9 +152,7 @@ const handleSubmit = async () => {
     isOpen.value = false
     resetForm()
   } catch (err: unknown) {
-    const errorData = err as { data?: { message?: string }; message?: string }
-    submitError.value =
-      errorData?.data?.message || errorData?.message || 'Gagal mengirimkan ulasan produk.'
+    submitError.value = sanitizeUserErrorMessage(err, 'Gagal mengirimkan ulasan produk.')
   } finally {
     isSubmitting.value = false
   }
@@ -187,7 +186,7 @@ const handleSubmit = async () => {
               v-for="star in 5"
               :key="star"
               type="button"
-              class="group rounded p-1 text-2xl transition-transform duration-150 hover:scale-110 active:scale-95 focus:outline-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0"
+              class="group rounded p-1 text-2xl transition-transform duration-150 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-110 active:scale-[0.96] focus-visible:outline focus-visible:outline-[1.5px] focus-visible:outline-brand-ink focus-visible:outline-offset-0 cursor-pointer"
               :aria-label="`${star} bintang`"
               @click="setRating(star)"
               @mouseenter="hoverRating = star"
@@ -235,7 +234,7 @@ const handleSubmit = async () => {
           </span>
           <span v-else class="text-brand-muted"> Tulis ulasan yang jujur dan objektif. </span>
           <span
-            class="font-mono tabular-nums"
+            class="font-display tabular-nums"
             :class="charCount > 950 ? 'font-bold text-amber-600' : 'text-brand-muted'"
           >
             {{ charCount }} / 1000 karakter

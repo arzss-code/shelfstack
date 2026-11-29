@@ -3,6 +3,7 @@ import type {
   SupportAttachmentType,
   SupportMessageItem,
 } from '~~/shared/schemas/support-chat'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
 
 export const MAX_SUPPORT_ATTACHMENT_SIZE = 5 * 1024 * 1024 // 5 MB
 export const ALLOWED_SUPPORT_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -56,10 +57,8 @@ export function enrichIncomingMessage(
 }
 
 /**
- * Mengekstrak pesan kesalahan dari respons API atau exception error.
+ * Mengekstrak pesan kesalahan aman dari respons API atau exception error.
  */
 export function extractErrorMessage(err: unknown, fallbackMessage: string): string {
-  if (!err) return fallbackMessage
-  const obj = err as { data?: { message?: string }; message?: string }
-  return obj?.data?.message || obj?.message || fallbackMessage
+  return sanitizeUserErrorMessage(err, fallbackMessage)
 }
