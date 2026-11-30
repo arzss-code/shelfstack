@@ -6,9 +6,9 @@
 
 ## 📌 Status Terkini
 
-- **Pekerjaan aktif:** Branch `fix/sw-cache-revalidation` di atas `develop` (`v1.1.0-beta.36` setelah PR `#125` ter-merge): menaikkan Service Worker ke `shelfstack-static-v2` dengan _stale-while-revalidate_ untuk `/images/*`, menonaktifkan registrasi SW di mode dev, dan menyetel header `no-cache` untuk `/sw.js`.
-- **Versi rilis aktif:** `v1.1.0-beta.36` (sinkron pada `version.json`, `package.json`, dan `CHANGELOG.md`).
-- **Quality Gate Terkini (2026-11-27):** `pnpm audit --audit-level=high` 0 kerentanan · `pnpm lint` EXIT 0 · `nuxi typecheck` EXIT 0 · `vitest run` 150 file / 1.462 test lolos 100% · `pnpm build` EXIT 0 (`30.1 MB`) · Playwright suite lengkap (`36 passed`, `1 skipped` `shots.spec.ts`) + `category-journey.spec.ts` + `a11y.spec.ts` (Light & Dark 0 violation & 0 SSR hydration mismatch) · 0 file `app/`/`server/` melampaui 300 baris · 0 `: any` / `as any` di luar `app/types/database.types.ts`.
+- **Pekerjaan aktif:** Branch `chore/release-beta-37` di atas `develop` (`v1.1.0-beta.37` setelah PR `#130` redesign storefront & PR `#131` video showcase Veo pada `AuthCard.vue` ter-merge ke `develop`).
+- **Versi rilis aktif:** `v1.1.0-beta.37` (sinkron pada `version.json`, `package.json`, dan `CHANGELOG.md`).
+- **Quality Gate Terkini (2026-11-30):** `pnpm lint` EXIT 0 · `nuxi typecheck` EXIT 0 · `vitest run` 158 file / 1.502 test lolos 100% · `pnpm build` EXIT 0 (`Nuxt 4.6.4`) · Playwright suite CI lengkap + `a11y.spec.ts` (Light & Dark 0 violation & 0 SSR hydration mismatch) lolos di GitHub Actions PR `#131`.
 - **Keputusan Arsitektur:**
   - Model Bisnis: **Single-Vendor E-Commerce** (ShelfStack sebagai penjual kurasi resmi)
   - Payment Gateway: **Midtrans Sandbox** (metode Snap Popup/Redirect; BUKAN mock, tidak ada lapisan mock di kode)
