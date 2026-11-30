@@ -4,6 +4,8 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+## [v1.1.0-beta.37] - 2026-11-30
+
 ### Video Showcase Showroom Veo pada Halaman Autentikasi (2026-11-30)
 
 - **Panel Visual Autentikasi (`AuthCard.vue`, `public/videos/auth-showcase.mp4`, `public/images/auth-showcase-poster.jpg`)**: Menggantikan gambar statis panel kiri masuk/daftar dengan video showroom potret (`720x1280`, 10 detik, audio dihapus dan dioptimasi dengan `-movflags +faststart` ke ~765 KB), lengkap dengan poster frame-0 untuk mencegah kilatan saat muat serta fallback `prefers-reduced-motion` dan error ke `/images/auth-showcase.jpg`.
