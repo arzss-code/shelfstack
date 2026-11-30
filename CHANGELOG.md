@@ -4,6 +4,10 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+### Video Showcase Showroom Veo pada Halaman Autentikasi (2026-11-30)
+
+- **Panel Visual Autentikasi (`AuthCard.vue`, `public/videos/auth-showcase.mp4`, `public/images/auth-showcase-poster.jpg`)**: Menggantikan gambar statis panel kiri masuk/daftar dengan video showroom potret (`720x1280`, 10 detik, audio dihapus dan dioptimasi dengan `-movflags +faststart` ke ~765 KB), lengkap dengan poster frame-0 untuk mencegah kilatan saat muat serta fallback `prefers-reduced-motion` dan error ke `/images/auth-showcase.jpg`.
+
 ### Redesign Storefront Menyeluruh, Viewport Auth, & Audit Konsistensi Dark Mode (2026-11-29)
 
 - **Sistem Desain Storefront (`DESIGN.md`, `app/assets/css/main.css`, `tailwind.config.js`)**: Mengadopsi proporsi Shop Design System (`rounded-[24px]`-`28px`, concentric `18px`-`20px`, elevasi multi-layer `--shadow-shop-*`, tracking tipografi `-0.05em`/`-0.031em`, transisi `--ease-out` / `--ease-drawer`, dan viewport `dvh`) dengan tetap mempertahankan aksen Electric Blue `#0066ff`. Mengonversi token warna `brand-*` Tailwind v3 ke variabel saluran RGB (`--brand-*-rgb`) agar modifier opasitas (`/70`, `/80`, `/90`) valid pada Light & Dark mode tanpa fallback `currentColor`.

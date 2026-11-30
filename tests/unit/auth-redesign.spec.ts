@@ -91,6 +91,10 @@ describe('Auth Redesign & Show Password Toggle', () => {
     // Left visual showcase
     expect(wrapper.text()).toContain('Furnitur dan perlengkapan kerja')
     expect(wrapper.text()).toContain('Pilihan meja, kursi ergonomis, dan rak penyimpanan')
+    const video = wrapper.find('video')
+    expect(video.exists()).toBe(true)
+    expect(video.attributes('src')).toBe('/videos/auth-showcase.mp4')
+    expect(video.attributes('poster')).toBe('/images/auth-showcase-poster.jpg')
     const img = wrapper.find('img')
     expect(img.exists()).toBe(true)
     expect(img.attributes('src')).toBe('/images/auth-showcase.jpg')
