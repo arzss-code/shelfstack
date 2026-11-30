@@ -1,14 +1,18 @@
 <script setup lang="ts">
 /**
  * AuthCard: Shell container card for all authentication pages.
- * Implements a modernist split layout with an aesthetic visual banner on the left
- * and a compact form container on the right.
+ * Implements a modernist split layout with an ambient showroom video/image banner
+ * on the left and a compact form container on the right.
  */
+import { ref } from 'vue'
+
 withDefaults(
   defineProps<{
     title: string
     subtitle?: string
     imageSrc?: string
+    posterSrc?: string
+    videoSrc?: string
     imageAlt?: string
     visualTitle?: string
     visualSubtitle?: string
@@ -16,11 +20,15 @@ withDefaults(
   {
     subtitle: '',
     imageSrc: '/images/auth-showcase.jpg',
+    posterSrc: '/images/auth-showcase-poster.jpg',
+    videoSrc: '/videos/auth-showcase.mp4',
     imageAlt: 'Display rak dan furnitur ShelfStack',
     visualTitle: 'Furnitur dan perlengkapan kerja',
     visualSubtitle: 'Pilihan meja, kursi ergonomis, dan rak penyimpanan dengan stok siap kirim.',
   },
 )
+
+const videoError = ref(false)
 </script>
 
 <template>
@@ -31,19 +39,33 @@ withDefaults(
     <div
       class="w-full max-w-[920px] bg-brand-canvas rounded-[24px] sm:rounded-[28px] shadow-shop-card ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06] overflow-hidden grid grid-cols-1 md:grid-cols-12"
     >
-      <!-- Left Column: Aesthetic Visual Showcase & Brand Insignia -->
+      <!-- Left Column: Ambient Showroom Video Showcase & Brand Insignia -->
       <div
         class="relative col-span-12 md:col-span-5 bg-[#12131a] text-white p-5 sm:p-6 flex flex-col justify-between overflow-hidden min-h-[210px] sm:min-h-[240px] md:min-h-[430px]"
       >
-        <!-- Background Aesthetic Photo with Scrim -->
+        <!-- Ambient Showroom Loop Video with Reduced-Motion & Error Poster Fallback -->
+        <video
+          v-if="!videoError"
+          :src="videoSrc"
+          :poster="posterSrc"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          aria-hidden="true"
+          class="absolute inset-0 w-full h-full object-cover object-center opacity-85 contrast-105 motion-reduce:hidden"
+          @error="videoError = true"
+        />
         <img
           :src="imageSrc"
           :alt="imageAlt"
           class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity filter brightness-90 contrast-105"
+          :class="videoError ? '' : 'hidden motion-reduce:block'"
         />
         <!-- Dark Neutral Gradient Scrim -->
         <div
-          class="absolute inset-0 bg-gradient-to-t from-[#12131a] via-[#12131a]/15 to-[#12131a]/45 pointer-events-none"
+          class="absolute inset-0 bg-gradient-to-t from-[#12131a]/90 via-[#12131a]/25 to-[#12131a]/55 pointer-events-none"
         />
 
         <!-- Top Content: Brand Wordmark / Emblem -->
