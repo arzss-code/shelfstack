@@ -60,3 +60,13 @@ pnpm-debug.log*
 # NOTE: opencode.json is intentionally TRACKED (project MCP wiring).
 # It must only contain public refs + {env:}/{file:} placeholders, never secrets.
 
+# Internal audit reports, standups, roadmaps, and legacy archives (kept locally only)
+docs/report/
+docs/archive/
+docs/roadmap/
+docs/PROJECT-AUDIT.md
+docs/AUDIT-NEXT-PHASE.md
+docs/DESIGN-REFERENCES.md
+docs/MCP-SETUP.md
+scratch/hyperframes-showcase/
+

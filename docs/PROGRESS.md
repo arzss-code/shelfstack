@@ -21,7 +21,7 @@
 
 ## Remediasi audit: tahap 1A, 1B, 1C, Tahap 2, Tahap 3, dan Tahap 4 (2026-11-17)
 
-**Status:** seluruh implementasi kode, migrasi SQL korektif, konfigurasi deployment, dan suite pengujian handler asli lolos penuh (`pnpm lint` EXIT 0 dengan 0 error/warning, `nuxi typecheck` EXIT 0, `order-service` 25 test lolos, `vitest run` 138 file / 1.377 test lolos 100%). Snapshot audit awal dipertahankan di [`PROJECT-AUDIT.md`](./PROJECT-AUDIT.md).
+**Status:** seluruh implementasi kode, migrasi SQL korektif, konfigurasi deployment, dan suite pengujian handler asli lolos penuh (`pnpm lint` EXIT 0 dengan 0 error/warning, `nuxi typecheck` EXIT 0, `order-service` 25 test lolos, `vitest run` 138 file / 1.377 test lolos 100%). Snapshot audit historis tetap disimpan secara lokal (tidak dilacak di repositori publik).
 
 - **1A & 1B (Isolasi Resource, Storage Privat, Trusted Proxy, & Privasi Tracking):**
   - POST/GET support memvalidasi kepemilikan order, mengizinkan transisi lampiran order A-ke-B yang dimiliki, dan kedua handler avatar membatasi cleanup ke folder milik sendiri.

@@ -79,7 +79,7 @@
 
 ## EPIC 6 : Post-v1 Commerce Enhancements & Hardening (Fase 6)
 
-Spesifikasi arsitektural lengkap tercatat pada `docs/roadmap/extended-enhancements-plan.md`.
+Rincian backlog ekstensi fase 6 diarsipkan secara lokal.
 
 | ID   | Story                                                                                   | Prioritas           | AC                                                                                                                             |
 | ---- | --------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
