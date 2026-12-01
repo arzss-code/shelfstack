@@ -103,7 +103,12 @@ const {
       isOpen ? 'z-50' : '',
     ]"
   >
-    <label v-if="label" :for="selectId" class="text-xs font-semibold text-brand-ink sm:text-sm">
+    <label
+      v-if="label"
+      :for="selectId"
+      class="text-xs font-semibold text-brand-ink sm:text-sm"
+      @click.prevent="triggerRef?.focus()"
+    >
       {{ label }}
     </label>
 
@@ -112,6 +117,7 @@ const {
         :id="selectId"
         tabindex="-1"
         aria-hidden="true"
+        inert
         :value="modelValue ?? ''"
         :disabled="disabled"
         :class="['sr-only pointer-events-none', selectClass]"
