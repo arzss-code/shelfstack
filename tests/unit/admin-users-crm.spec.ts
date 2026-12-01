@@ -116,6 +116,23 @@ describe('Admin Users & Customer Lifetime Value CRM (E-07)', () => {
       expect(sorted[1]?.totalOrders).toBe(1)
       expect(sorted[2]?.totalOrders).toBe(0)
     })
+
+    it('filters customers accurately by segment (vip, repeat, active, no_orders)', () => {
+      const aggregated = calculateCustomerAggregations(mockProfiles, mockOrders)
+
+      expect(filterAndSortCustomers(aggregated, { segment: 'vip' }).map((c) => c.userId)).toEqual([
+        'usr-1',
+      ])
+      expect(
+        filterAndSortCustomers(aggregated, { segment: 'repeat' }).map((c) => c.userId),
+      ).toEqual(['usr-1'])
+      expect(
+        filterAndSortCustomers(aggregated, { segment: 'active' }).map((c) => c.userId),
+      ).toEqual(['usr-1', 'usr-2'])
+      expect(
+        filterAndSortCustomers(aggregated, { segment: 'no_orders' }).map((c) => c.userId),
+      ).toEqual(['usr-3'])
+    })
   })
 
   describe('Service Layer: calculateCrmMetrics', () => {

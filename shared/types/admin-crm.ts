@@ -1,3 +1,5 @@
+export type AdminCustomerSegment = 'all' | 'vip' | 'repeat' | 'active' | 'no_orders'
+
 export interface AdminCustomerSummary {
   userId: string
   fullName: string

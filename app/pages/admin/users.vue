@@ -19,12 +19,14 @@ const {
   loading,
   error,
   searchQuery,
+  selectedSegment,
   selectedSort,
   currentPage,
   totalPages,
   totalCustomersCount,
   pageSize,
   setPageSize,
+  segmentOptions,
   sortOptions,
   hasCustomers,
   hasActiveFilters,
@@ -119,8 +121,30 @@ const formatDate = (dateStr?: string | null) => {
           placeholder="Cari nama atau email..."
         />
       </form>
-      <div class="flex items-center gap-2">
-        <UiSelect v-model="selectedSort" size="sm" prefix="Urutkan:" :options="sortOptions" pill />
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="w-full sm:w-52">
+          <UiSelect
+            v-model="selectedSegment"
+            size="sm"
+            prefix="Segmen:"
+            :options="segmentOptions"
+            block
+            pill
+          />
+        </div>
+        <div class="w-full sm:w-48">
+          <UiSelect
+            v-model="selectedSort"
+            size="sm"
+            prefix="Urutkan:"
+            :options="sortOptions"
+            block
+            pill
+          />
+        </div>
+        <UiButton v-if="hasActiveFilters" variant="ghost" size="sm" @click="resetFilters">
+          Reset
+        </UiButton>
       </div>
     </div>
 

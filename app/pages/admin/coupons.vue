@@ -23,6 +23,10 @@ const {
   searchQuery,
   statusFilter,
   typeFilter,
+  currentPage,
+  pageSize,
+  totalCount,
+  totalPages,
   isModalOpen,
   isEditing,
   selectedCoupon,
@@ -34,6 +38,8 @@ const {
   typeOptions,
   hasActiveFilters,
   fetchCoupons,
+  fetchFromFirstPage,
+  setPageSize,
   resetFilters,
   triggerSearchNow,
   openCreateModal,
@@ -93,7 +99,7 @@ const {
             size="sm"
             block
             :options="statusOptions"
-            @change="fetchCoupons"
+            @change="fetchFromFirstPage"
           />
         </div>
 
@@ -104,7 +110,7 @@ const {
             block
             align="right"
             :options="typeOptions"
-            @change="fetchCoupons"
+            @change="fetchFromFirstPage"
           />
         </div>
       </div>
@@ -115,6 +121,12 @@ const {
       :coupons="coupons"
       :loading="loading"
       :has-active-filters="hasActiveFilters"
+      :page="currentPage"
+      :page-size="pageSize"
+      :total-count="totalCount"
+      :total-pages="totalPages"
+      @update:page="(p) => (currentPage = p)"
+      @update:page-size="setPageSize"
       @toggle-status="toggleCouponStatus"
       @edit="openEditModal"
       @delete="confirmDelete"

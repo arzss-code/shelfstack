@@ -4,6 +4,12 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+### Perbaikan CSP Zod v4 (`jitless`), Halaman Admin Sekunder, & Pagination Server-Side (2026-12-01)
+
+- **Keamanan CSP Zod v4 (`nuxt.config.ts`, `app/plugins/00.zod-jitless.ts`)**: Menambahkan pre-init `__zod_globalConfig.jitless = true` di `app.head.script` dan plugin `z.config({ jitless: true })` untuk menonaktifkan kompilasi JIT `new Function(...)` pada Zod v4 di sisi klien sebelum schema dimuat, sehingga validasi tidak memicu pelanggaran CSP `script-src` tanpa melonggarkan `'unsafe-eval'`.
+- **Halaman Admin Sekunder (`/admin/users`, `/admin/promotions`, `/admin/support`)**: Menambahkan filter segmen pelanggan (`VIP`, `Repeat`, `Pernah Order`, `Belum Order`) ke `GET /api/admin/users` dan `users.vue`, menambahkan filter status siklus hidup promo (`Berlangsung`, `Terjadwal`, `Berakhir / Habis`, `Nonaktif`) beserta pencarian ke `/admin/promotions` (`useAdminPromotions.ts`, `flash-deals/index.get.ts`), serta memperbaiki ergonomi pane `/admin/support` pada viewport laptop pendek (`min-h`, `overscroll-contain`, dan posisi dinamis popover `bottom-full mb-2`).
+- **Migrasi Pagination Server-Side (`server/utils/pagination.ts`, `useTablePaginationBridge.ts`)**: Menambahkan endpoint baru `GET /api/admin/activities` dan `GET /api/admin/products` dengan `.range(from, to)` serta memperbarui `GET /api/admin/returns`, `GET /api/admin/coupons`, dan `GET /api/admin/promotions/flash-deals` beserta tabel frontend (`AdminActivityTable.vue`, `AdminProductTable.vue`, `AdminReturnTable.vue`, `AdminCouponTable.vue`, `AdminFlashDealTable.vue`) ke pagination server-side.
+
 ### Perbaikan Kerentanan Transitive `cross-spawn` (`GHSA-ghv9-86vm-4v8m`) (2026-12-01)
 
 - **Keamanan Dependensi (`pnpm-workspace.yaml`, `pnpm-lock.yaml`)**: Menambahkan override `'cross-spawn@7': '^7.1.2'` sehingga seluruh jalur transitif (`@modelcontextprotocol/client`, `eslint`, `execa`) menggunakan `cross-spawn@7.1.2` dan lolos `pnpm audit --audit-level=high`.

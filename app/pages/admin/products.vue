@@ -32,6 +32,13 @@ const {
   sortOptionsList,
   tabItems,
   filteredProducts,
+  tableLoading,
+  tablePage,
+  tablePageSize,
+  tableTotalCount,
+  tableTotalPages,
+  fetchTableProducts,
+  setTablePageSize,
   setViewMode,
   resetProductFilters,
   openStockMovements,
@@ -48,7 +55,11 @@ const handleProductRestocked = (newStock: number) => {
   if (stockAuditProduct.value) {
     stockAuditProduct.value.stock = newStock
   }
-  productStore.fetchProducts()
+  if (viewMode.value === 'table') {
+    void fetchTableProducts()
+  } else {
+    void productStore.fetchProducts()
+  }
 }
 </script>
 
@@ -149,8 +160,14 @@ const handleProductRestocked = (newStock: number) => {
       <AdminProductTable
         v-if="viewMode === 'table'"
         :products="filteredProducts"
-        :loading="productStore.loading"
+        :loading="tableLoading"
         :is-searching="searchQuery.trim().length > 0"
+        :page="tablePage"
+        :page-size="tablePageSize"
+        :total-count="tableTotalCount"
+        :total-pages="tableTotalPages"
+        @update:page="(p) => (tablePage = p)"
+        @update:page-size="setTablePageSize"
         @edit="openEditForm"
         @delete="handleDelete"
         @view-stock-movements="openStockMovements"
@@ -194,9 +211,15 @@ const handleProductRestocked = (newStock: number) => {
       <AdminProductTable
         v-if="viewMode === 'table'"
         :products="filteredProducts"
-        :loading="productStore.loading"
+        :loading="tableLoading"
         :is-searching="searchQuery.trim().length > 0"
+        :page="tablePage"
+        :page-size="tablePageSize"
+        :total-count="tableTotalCount"
+        :total-pages="tableTotalPages"
         is-trash
+        @update:page="(p) => (tablePage = p)"
+        @update:page-size="setTablePageSize"
         @restore="handleRestore"
         @reset-filters="resetProductFilters"
       />

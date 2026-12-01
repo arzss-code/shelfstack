@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import {
   flashDealItemSchema,
   flashSaleCampaignSchema,
+  adminFlashDealStatusSchema,
+  classifyFlashDealStatus,
   calculateClaimPercentage,
   calculateDiscountPrice,
 } from '../../shared/schemas/flash-deals'
@@ -104,6 +106,32 @@ describe('Flash Sale & Limited-Time Promotion Engine', () => {
       expect(calculateDiscountPrice(250000, 30)).toBe(175000)
       // 50.000 diskon 15% -> 42.500
       expect(calculateDiscountPrice(50000, 15)).toBe(42500)
+    })
+
+    it('classifies admin flash deal lifecycle statuses and validates status filter schema', () => {
+      const nowMs = new Date('2026-12-01T12:00:00.000Z').getTime()
+      const base = {
+        starts_at: '2026-12-01T00:00:00.000Z',
+        ends_at: '2026-12-01T23:59:59.000Z',
+        quota: 10,
+        claimed: 2,
+        is_active: true,
+      }
+      expect(classifyFlashDealStatus(base, nowMs)).toBe('active')
+      expect(classifyFlashDealStatus({ ...base, is_active: false }, nowMs)).toBe('inactive')
+      expect(
+        classifyFlashDealStatus(
+          { ...base, starts_at: '2026-12-02T00:00:00.000Z', ends_at: '2026-12-03T00:00:00.000Z' },
+          nowMs,
+        ),
+      ).toBe('scheduled')
+      expect(classifyFlashDealStatus({ ...base, ends_at: '2026-12-01T10:00:00.000Z' }, nowMs)).toBe(
+        'expired',
+      )
+      expect(classifyFlashDealStatus({ ...base, claimed: 10 }, nowMs)).toBe('expired')
+
+      expect(adminFlashDealStatusSchema.safeParse('expired').success).toBe(true)
+      expect(adminFlashDealStatusSchema.safeParse('invalid').success).toBe(false)
     })
   })
 

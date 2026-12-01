@@ -5,7 +5,7 @@ import UiPagination from '~/components/ui/UiPagination.vue'
 import UiSkeleton from '~/components/ui/UiSkeleton.vue'
 import UiSortHeader from '~/components/ui/UiSortHeader.vue'
 import UiTooltip from '~/components/ui/UiTooltip.vue'
-import { useClientPagination } from '~/composables/useClientPagination'
+import { useTablePaginationBridge } from '~/composables/useTablePaginationBridge'
 import { useClientTableSort } from '~/composables/useClientTableSort'
 import type { ActivityLog } from '~/features/activities/composables/useActivities'
 import {
@@ -15,13 +15,27 @@ import {
 } from '~/features/activities/utils/activity-filter'
 import { formatDateTime } from '~/utils/format'
 
-const props = defineProps<{
-  activities: ActivityLog[]
-  loading: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    activities: ActivityLog[]
+    loading: boolean
+    page?: number
+    pageSize?: number
+    totalCount?: number
+    totalPages?: number
+  }>(),
+  {
+    page: undefined,
+    pageSize: undefined,
+    totalCount: undefined,
+    totalPages: undefined,
+  },
+)
 
 const emit = defineEmits<{
   viewDetails: [activity: ActivityLog]
+  'update:page': [page: number]
+  'update:pageSize': [size: number]
 }>()
 
 const activityColumns = [
@@ -47,12 +61,18 @@ const {
 })
 
 const {
-  page,
-  pageSize,
-  totalCount,
-  totalPages,
-  paginatedItems: paginatedActivities,
-} = useClientPagination(sortedActivities, 10)
+  activePage,
+  activePageSize,
+  effectiveTotalCount,
+  effectiveTotalPages,
+  displayedItems: paginatedActivities,
+} = useTablePaginationBridge(
+  sortedActivities,
+  props,
+  (val) => emit('update:page', val),
+  (val) => emit('update:pageSize', val),
+  10,
+)
 
 const formatDate = (dateStr: string | null) => formatDateTime(dateStr)
 
@@ -175,10 +195,10 @@ const rowClass = (data: ActivityLog) =>
     </div>
     <UiPagination
       v-if="!loading && activities.length > 0"
-      v-model="page"
-      v-model:page-size="pageSize"
-      :total-pages="totalPages"
-      :total-count="totalCount"
+      v-model="activePage"
+      v-model:page-size="activePageSize"
+      :total-pages="effectiveTotalPages"
+      :total-count="effectiveTotalCount"
       :loading="loading"
       item-name="aktivitas"
       compact

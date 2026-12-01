@@ -147,7 +147,7 @@ const formatTime = (isoString?: string): string => {
       <!-- Message Stream -->
       <div
         ref="messageContainer"
-        class="pane-messages flex-1 overflow-y-auto bg-brand-canvas-soft/40 p-4 space-y-3"
+        class="pane-messages min-h-[180px] flex-1 overflow-y-auto overscroll-contain bg-brand-canvas-soft/40 p-3.5 space-y-2.5"
       >
         <template v-for="msg in effectiveMessages" :key="msg.id">
           <!-- System Note (Clean Informational Card instead of Oval Badge) -->

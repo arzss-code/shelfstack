@@ -3,6 +3,7 @@ import type { Database } from '~/types/database.types'
 import { formatRupiah } from '~/utils/format'
 import { requireAdmin } from '../../../utils/auth'
 import { successResponse, errorResponse } from '../../../utils/response'
+import { parsePaginationParams, paginateFilteredArray } from '../../../utils/pagination'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -13,6 +14,7 @@ export default defineEventHandler(async (event) => {
     const search = ((query.search as string) || '').trim()
     const status = (query.status as string) || 'all'
     const discountType = (query.discount_type as string) || 'all'
+    const { page, limit } = parsePaginationParams(query as Record<string, unknown>, { limit: 10 })
 
     // Fetch all non-deleted coupons
     let dbQuery = client
@@ -121,8 +123,11 @@ export default defineEventHandler(async (event) => {
       }
     })
 
+    const { items: pagedCoupons, pagination } = paginateFilteredArray(formattedList, page, limit)
+
     return successResponse('Daftar voucher admin berhasil diambil', {
-      coupons: formattedList,
+      coupons: pagedCoupons,
+      pagination,
       metrics: {
         total_coupons: totalCoupons,
         active_coupons: activeCouponsCount,

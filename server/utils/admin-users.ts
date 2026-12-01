@@ -1,4 +1,10 @@
-import type { AdminCustomerSummary, AdminCrmMetrics } from '~~/shared/types/admin-crm'
+import type {
+  AdminCustomerSegment,
+  AdminCustomerSummary,
+  AdminCrmMetrics,
+} from '~~/shared/types/admin-crm'
+
+const VIP_MIN_LTV_CENTS = 100_000_000 // Rp 1.000.000
 
 export interface RawProfile {
   id: string
@@ -82,14 +88,37 @@ export function calculateCustomerAggregations(
   })
 }
 
+export function matchesCustomerSegment(
+  customer: AdminCustomerSummary,
+  segment: AdminCustomerSegment = 'all',
+): boolean {
+  switch (segment) {
+    case 'vip':
+      return customer.totalSpentCents >= VIP_MIN_LTV_CENTS || customer.completedOrders >= 3
+    case 'repeat':
+      return customer.completedOrders >= 2
+    case 'active':
+      return customer.totalOrders > 0
+    case 'no_orders':
+      return customer.totalOrders === 0
+    default:
+      return true
+  }
+}
+
 export function filterAndSortCustomers(
   customers: AdminCustomerSummary[],
   options: {
     search?: string
+    segment?: AdminCustomerSegment
     sort?: 'ltv_desc' | 'orders_desc' | 'latest' | 'name_asc'
   },
 ): AdminCustomerSummary[] {
   let list = [...customers]
+
+  if (options.segment && options.segment !== 'all') {
+    list = list.filter((c) => matchesCustomerSegment(c, options.segment))
+  }
 
   if (options.search && options.search.trim()) {
     const q = options.search.trim().toLowerCase()
