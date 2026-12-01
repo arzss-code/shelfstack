@@ -118,6 +118,50 @@ export async function enqueueOrderExpiryNotification(
 }
 
 /**
+ * Enqueues an asynchronous BullMQ retry job for deleting orphaned Supabase Storage avatar objects
+ * when immediate deletion fails, keeping profile upload/delete responses fail-open.
+ */
+export async function enqueueAvatarCleanupRetry(
+  params: {
+    userId: string
+    path: string
+    requestId?: string
+  },
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  const { baseUrl, secret } = resolveOrderServiceConfig()
+
+  try {
+    const response = await fetchImpl(`${baseUrl}/api/v1/storage/avatar-cleanup`, {
+      method: 'POST',
+      headers: buildInternalHeaders(params.requestId, secret),
+      body: JSON.stringify({
+        user_id: params.userId,
+        path: params.path,
+      }),
+      signal: AbortSignal.timeout(1_500),
+    })
+
+    if (!response.ok) {
+      logger.warn('[OrderServiceBridge] Non-2xx response while queueing avatar cleanup retry', {
+        bucket: 'avatars',
+        requestId: params.requestId,
+        statusCode: response.status,
+      })
+      return false
+    }
+
+    return true
+  } catch {
+    logger.warn('[OrderServiceBridge] Order service unreachable for avatar cleanup retry', {
+      bucket: 'avatars',
+      requestId: params.requestId,
+    })
+    return false
+  }
+}
+
+/**
  * Fetches BullMQ queue counts and DLQ entries from @shelfstack/order-service for admin telemetry.
  */
 export async function fetchOrderExpiryQueueTelemetry(

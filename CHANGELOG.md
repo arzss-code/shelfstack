@@ -4,6 +4,12 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+### Review Pengajuan Refund Order Paid, Tata Letak Detail Pesanan Admin, & Antrean Retry Cleanup Avatar (2026-12-01)
+
+- **Alur Review Pembatalan & Refund Pra-Pengiriman (`reject-refund.post.ts`, `request-refund.post.ts`, `request-refund.get.ts`, `orders/[id]/index.ts`, `admin/orders.get.ts`, `useAdminOrdersList.ts`, `AdminOrderTable.vue`, `OrderDetailPaymentCard.vue`)**: Menambahkan tab `Pengajuan Refund` (dengan badge jumlah aktif) dan `Direfund` di `/admin/orders`, menyertakan `refund_request` pada `GET /api/orders/[id]`, menambahkan endpoint `POST /api/orders/[id]/reject-refund` memakai RPC atomik `finalize_refund(..., p_success: false)` beserta notifikasi pelanggan dan log aktivitas, mencegah pengajuan ulang setelah ditolak Admin (`409`), serta menampilkan alasan penolakan di detail pesanan pelanggan.
+- **Tata Letak Detail Pesanan Admin (`/admin/orders/[id]`, `useAdminOrderDetail.ts`, `AdminOrderCustomerCard.vue`, `AdminRefundReviewBanner.vue`, `AdminRejectRefundModal.vue`)**: Mengelompokkan tombol utilitas dokumen (`Label Resi`, `Invoice`, `Pratinjau Email`) terpisah dari aksi utama `Kirim Pesanan` (yang dikunci saat pengajuan refund masih `pending`), menyelaraskan grid `lg:grid-cols-12` (8/4), menambahkan ringkasan finansial lengkap (`Subtotal`, `Diskon Voucher`, `Potongan Koin`, `Ongkos Kirim`, `Total Dibayar`) di `Detail Pembayaran`, serta menampilkan banner review refund pelanggan di posisi teratas.
+- **Antrean Retry Cleanup Avatar BullMQ (`avatar-cleanup.queue.ts`, `avatar-cleanup.worker.ts`, `storage.routes.ts`, `server/utils/order-service.ts`, `server/utils/avatar-storage.ts`)**: Menambahkan antrean BullMQ `avatar-cleanup` + `avatar-cleanup-dlq` dengan exponential backoff di `@shelfstack/order-service` dan endpoint internal `POST /api/v1/storage/avatar-cleanup` bervalidasi kepemilikan folder user sehingga kegagalan hapus foto profil lama dijadwalkan ulang secara fail-open.
+
 ### Perbaikan CSP Zod v4 (`jitless`), Halaman Admin Sekunder, & Pagination Server-Side (2026-12-01)
 
 - **Keamanan CSP Zod v4 (`nuxt.config.ts`, `app/plugins/00.zod-jitless.ts`)**: Menambahkan pre-init `__zod_globalConfig.jitless = true` di `app.head.script` dan plugin `z.config({ jitless: true })` untuk menonaktifkan kompilasi JIT `new Function(...)` pada Zod v4 di sisi klien sebelum schema dimuat, sehingga validasi tidak memicu pelanggaran CSP `script-src` tanpa melonggarkan `'unsafe-eval'`.

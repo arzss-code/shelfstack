@@ -183,9 +183,9 @@ onMounted(() => {
     >
       <!-- Dedicated Admin Header Bar -->
       <header
-        class="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between border-b border-brand-hair bg-brand-canvas/95 backdrop-blur-md px-4 sm:px-6 lg:px-8"
+        class="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-brand-hair bg-brand-canvas/95 backdrop-blur-md px-3 sm:px-6 lg:px-8"
       >
-        <div class="flex items-center gap-3">
+        <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <!-- Mobile Hamburger Toggle -->
           <button
             type="button"
@@ -201,7 +201,7 @@ onMounted(() => {
           <AdminTopBreadcrumb :nav-links="navLinks" />
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex shrink-0 items-center gap-2 sm:gap-3">
           <NuxtLink
             to="/"
             class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-brand-hair text-xs font-medium text-brand-muted hover:text-brand-ink hover:bg-brand-canvas-soft no-underline transition-colors"
@@ -212,14 +212,16 @@ onMounted(() => {
 
           <!-- Admin Profile Badge -->
           <div
-            class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-canvas-soft border border-brand-hair"
+            class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-brand-canvas-soft border border-brand-hair"
           >
             <div
-              class="w-6 h-6 rounded-full bg-brand-accent text-white flex items-center justify-center text-[10px] font-bold"
+              class="w-6 h-6 shrink-0 rounded-full bg-brand-accent text-white flex items-center justify-center text-[10px] font-bold"
             >
               {{ profile?.full_name?.charAt(0) || user?.email?.charAt(0) || 'A' }}
             </div>
-            <span class="text-xs font-semibold text-brand-ink max-w-[120px] truncate">
+            <span
+              class="text-xs font-semibold text-brand-ink max-w-[76px] sm:max-w-[120px] truncate"
+            >
               {{ profile?.full_name || user?.email || 'Admin' }}
             </span>
             <span

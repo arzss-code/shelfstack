@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { RealtimeChannel } from '@supabase/supabase-js'
+import type { UiTabItem } from '~/components/ui/UiTabs.vue'
 import type { AdminOrderRow } from '~/features/orders/components/AdminOrderTable.vue'
 import type { Database } from '~/types/database.types'
 import type { OrderStatus } from '~/types/order'
@@ -30,19 +31,27 @@ export function useAdminOrdersList() {
   const loading = ref(true)
   const orders = ref<AdminOrderRow[]>([])
   const totalOrders = ref(0)
+  const refundRequestedCount = ref(0)
   const errorMessage = ref('')
   const exporting = ref(false)
   const exportingFormat = ref<'csv' | 'xlsx' | null>(null)
   let orderChannel: RealtimeChannel | null = null
 
-  const statusTabs = [
+  const statusTabs = computed<UiTabItem[]>(() => [
     { label: 'Semua', value: '' },
     { label: 'Menunggu', value: 'pending' },
     { label: 'Lunas', value: 'paid' },
+    {
+      label: 'Pengajuan Refund',
+      value: 'refund_requested',
+      count: refundRequestedCount.value,
+      countTone: 'danger',
+    },
     { label: 'Dikirim', value: 'shipped' },
     { label: 'Selesai', value: 'completed' },
     { label: 'Dibatalkan', value: 'cancelled' },
-  ]
+    { label: 'Direfund', value: 'refunded' },
+  ])
 
   const hasActiveFilters = computed(() =>
     Boolean(searchQuery.value.trim() || fromDate.value || toDate.value || activeStatus.value),
@@ -69,11 +78,12 @@ export function useAdminOrdersList() {
 
         const res = await $fetch<{
           status: string
-          data: { orders: AdminOrderRow[]; total: number }
+          data: { orders: AdminOrderRow[]; total: number; refundRequestedCount?: number }
         }>('/api/admin/orders', { params, signal })
         if (!isCurrent()) return
         orders.value = res.data.orders
         totalOrders.value = res.data.total
+        refundRequestedCount.value = res.data.refundRequestedCount ?? 0
       },
       (err) => {
         const fetchErr = err as { data?: { message?: string } }

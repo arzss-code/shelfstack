@@ -30,6 +30,27 @@ export interface OrderItem {
   } | null
 }
 
+export interface OrderRefundRequest {
+  id: string
+  order_id: string
+  status: 'pending' | 'succeeded' | 'failed'
+  amount_cents: number
+  reason: string
+  failure_reason?: string | null
+  idempotency_key?: string | null
+  created_at: string
+  updated_at: string
+  processed_at?: string | null
+}
+
+export interface PendingRefundSummary {
+  id: string
+  reason: string
+  amount_cents: number
+  created_at: string
+  is_customer_request: boolean
+}
+
 export interface Order {
   id: string
   user_id: string
@@ -60,4 +81,5 @@ export interface Order {
   updated_at?: string | null
   items?: OrderItem[]
   checkpoints?: import('../../shared/schemas/shipping').ShippingCheckpoint[]
+  refund_request?: OrderRefundRequest | null
 }

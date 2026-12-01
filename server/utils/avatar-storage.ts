@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '~/types/database.types'
 import { logger } from './logger'
+import { enqueueAvatarCleanupRetry } from './order-service'
 
 function getOwnedAvatarPath(
   avatarUrl: string,
@@ -49,15 +50,19 @@ export async function removeOwnedAvatar(
 ): Promise<void> {
   if (!avatarUrl) return
 
+  let ownedPath: string | null = null
   try {
     const bucket = client.storage.from('avatars')
     const { data } = bucket.getPublicUrl('')
-    const path = getOwnedAvatarPath(avatarUrl, userId, data.publicUrl)
-    if (!path || path === keepPath) return
+    ownedPath = getOwnedAvatarPath(avatarUrl, userId, data.publicUrl)
+    if (!ownedPath || ownedPath === keepPath) return
 
-    const { error } = await bucket.remove([path])
+    const { error } = await bucket.remove([ownedPath])
     if (error) throw error
   } catch {
     logger.warn('Avatar cleanup failed', { bucket: 'avatars', operation: 'remove' })
+    if (ownedPath) {
+      await enqueueAvatarCleanupRetry({ userId, path: ownedPath })
+    }
   }
 }

@@ -51,15 +51,29 @@ export default defineEventHandler(async (event) => {
 
   const { data: existingRefund } = await client
     .from('refunds')
-    .select('id, order_id, status, amount_cents, reason, created_at, updated_at')
+    .select(
+      'id, order_id, status, amount_cents, reason, failure_reason, idempotency_key, created_at, updated_at',
+    )
     .eq('order_id', order.id)
-    .in('status', ['pending', 'succeeded'])
+    .in('status', ['pending', 'succeeded', 'failed'])
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
 
-  if (existingRefund) {
+  if (existingRefund?.status === 'pending' || existingRefund?.status === 'succeeded') {
     return successResponse('Pengajuan pembatalan & refund sudah tercatat', existingRefund)
+  }
+
+  if (
+    existingRefund?.status === 'failed' &&
+    existingRefund.idempotency_key?.startsWith('cust-refund-req-')
+  ) {
+    return errorResponse(
+      event,
+      'Pengajuan pembatalan sebelumnya telah ditolak oleh Admin. Pesanan sedang diproses untuk pengiriman.',
+      null,
+      409,
+    )
   }
 
   const { data: createdRefund, error: insertError } = await client
