@@ -4,6 +4,8 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+## [v1.1.0-rc.1] - 2026-12-01
+
 ### Audit Pra-Rilis: Hardening Keamanan, Konsistensi Admin/Refund, SEO, & Otomasi Rilis (2026-12-01)
 
 - **Hardening Keamanan API & CSP (`nuxt.config.ts`, `deploy/nginx/nginx.conf`, `server/api/orders/[id]/check-payment-status.post.ts`, `server/api/account/avatar.post.ts`, `server/api/internal/seed-catalog.post.ts`, `server/utils/payment-reconciliation.ts`, `server/utils/midtrans.ts`, `server/utils/order-search.ts`, `shared/schemas/profile.ts`)**: Mengganti `'unsafe-inline'` pada CSP `script-src` dengan per-request `'nonce-{{nonce}}'`, menambahkan `ipHeader: 'x-real-ip'` pada route rate limiter, memvalidasi ID & nominal `gross_amount` Midtrans sebelum rekonsiliasi webhook/status, menyaring filter PostgREST `.or()` via `sanitizePostgrestSearchTerm()`, menambahkan validasi magic bytes gambar di upload avatar dan pembatasan skema HTTPS `avatar_url`, mewajibkan otorisasi admin/internal secret pada `seed-catalog.post.ts`, serta menyelaraskan header `X-XSS-Protection "0"` dan blokir `/api/v1/storage/` di Nginx.
