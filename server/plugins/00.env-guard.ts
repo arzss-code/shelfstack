@@ -20,10 +20,9 @@ export default defineNitroPlugin(() => {
     if (!config.midtransServerKey) missingOptional.push('MIDTRANS_SERVER_KEY')
     if (!config.internalServiceKey) missingOptional.push('INTERNAL_SERVICE_KEY')
     if (missingOptional.length > 0) {
-      logger.warn(
-        { missingOptional },
-        'Server running in production mode with optional runtime secrets unset',
-      )
+      logger.warn('Server running in production mode with optional runtime secrets unset', {
+        missingOptional,
+      })
     }
   }
 })
