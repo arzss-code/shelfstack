@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { OrderStatus } from '~/types/order'
+import type { OrderStatus, PendingRefundSummary } from '~/types/order'
 import UiPagination from '~/components/ui/UiPagination.vue'
 import { formatRupiah } from '~/utils/format'
 
@@ -9,6 +9,7 @@ export interface AdminOrderRow {
   status: OrderStatus
   total_cents: number
   created_at: string
+  pending_refund?: PendingRefundSummary | null
   address?: {
     name?: string
     phone?: string
@@ -74,6 +75,8 @@ const getStatusBadge = (status: OrderStatus): StatusBadge => {
       return { variant: 'success', label: 'Selesai' }
     case 'cancelled':
       return { variant: 'danger', label: 'Dibatalkan' }
+    case 'refunded':
+      return { variant: 'danger', label: 'Direfund' }
     case 'pending':
     default:
       return { variant: 'warning', label: 'Menunggu' }
@@ -207,7 +210,7 @@ const formatDate = (dateStr: string) => {
             :key="order.id"
             class="transition-colors hover:bg-brand-canvas-soft/60"
           >
-            <td class="px-3.5 py-2.5 font-mono font-medium text-brand-ink">
+            <td class="px-3.5 py-2.5 font-semibold tabular-nums text-brand-ink">
               #{{ order.id.slice(0, 8) }}
             </td>
             <td class="px-3.5 py-2.5 text-brand-ink">
@@ -225,7 +228,14 @@ const formatDate = (dateStr: string) => {
               {{ order.order_items?.length || 0 }} item
             </td>
             <td class="px-3.5 py-2.5">
-              <UiBadge v-bind="getStatusBadge(order.status)" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                <UiBadge v-bind="getStatusBadge(order.status)" />
+                <UiBadge
+                  v-if="order.status === 'paid' && order.pending_refund"
+                  variant="warning"
+                  label="Ajukan Batal"
+                />
+              </div>
             </td>
             <td
               class="tabular whitespace-nowrap px-3.5 py-2.5 text-right font-semibold text-brand-ink"

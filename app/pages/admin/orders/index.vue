@@ -76,20 +76,20 @@ const {
       data-testid="admin-orders-filter-bar"
     >
       <form
-        class="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between"
+        class="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between min-w-0"
         @submit.prevent="onSearch"
       >
         <UiTabs
           :model-value="activeStatus"
           :items="statusTabs"
           aria-label="Filter status pesanan"
-          class="self-start max-w-full"
+          class="self-start max-w-full min-w-0"
           @update:model-value="onStatusChange"
         />
 
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 min-w-0">
           <label for="admin-orders-search" class="sr-only">Cari ID atau nama pelanggan</label>
-          <div class="w-full min-w-[180px] sm:flex-1 xl:w-52 xl:flex-none">
+          <div class="w-full min-w-[180px] sm:flex-1 2xl:w-52 2xl:flex-none">
             <UiInput
               id="admin-orders-search"
               v-model="searchQuery"

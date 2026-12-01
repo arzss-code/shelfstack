@@ -32,7 +32,9 @@ export default defineEventHandler(async (event) => {
 
   const { data: refundRow, error: refundErr } = await client
     .from('refunds')
-    .select('id, order_id, status, amount_cents, reason, created_at, updated_at')
+    .select(
+      'id, order_id, status, amount_cents, reason, failure_reason, idempotency_key, created_at, updated_at',
+    )
     .eq('order_id', order.id)
     .order('created_at', { ascending: false })
     .limit(1)

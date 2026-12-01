@@ -4,11 +4,16 @@ import {
   closeOrderExpiryQueues,
   registerExpirySweepScheduler,
 } from './queues/order-expiry.queue.js'
+import { closeAvatarCleanupQueues } from './queues/avatar-cleanup.queue.js'
 import {
   startOrderExpiryBullWorker,
   stopOrderExpiryBullWorker,
   type WorkerLogger,
 } from './workers/order-expiry.worker.js'
+import {
+  startAvatarCleanupBullWorker,
+  stopAvatarCleanupBullWorker,
+} from './workers/avatar-cleanup.worker.js'
 
 async function start() {
   try {
@@ -21,6 +26,7 @@ async function start() {
     }
 
     startOrderExpiryBullWorker(workerLogger)
+    startAvatarCleanupBullWorker(workerLogger)
     await registerExpirySweepScheduler().catch((err: unknown) => {
       app.log.warn({ err }, 'Failed to register BullMQ repeatable sweep scheduler on startup')
     })
@@ -32,7 +38,9 @@ async function start() {
       app.log.info({ signal }, 'Shutting down Order Service and BullMQ workers gracefully')
 
       try {
+        await stopAvatarCleanupBullWorker()
         await stopOrderExpiryBullWorker()
+        await closeAvatarCleanupQueues()
         await closeOrderExpiryQueues()
         await app.close()
         process.exit(0)

@@ -7,6 +7,12 @@ import {
   type ShippingCheckpoint,
 } from '~~/shared/schemas/shipping'
 import { useUiToast } from '~/composables/useUiToast'
+import {
+  formatAdminOrderDate,
+  getAdminOrderStatusBadge,
+  getAdminOrderTransitionBtnVariant,
+  getAdminOrderTransitionLabel,
+} from '~/utils/admin-order-presentation'
 
 export function useAdminOrderDetail(orderId: string) {
   const toast = useUiToast()
@@ -19,6 +25,10 @@ export function useAdminOrderDetail(orderId: string) {
   const isConfirmModalOpen = ref(false)
   const targetStatus = ref<OrderStatus | null>(null)
   const updateReason = ref('')
+
+  const isRejectRefundModalOpen = ref(false)
+  const rejectRefundReason = ref('')
+  const rejectingRefund = ref(false)
 
   const selectedCourierCode = ref<CourierCode>('jne')
   const trackingNumberInput = ref('')
@@ -82,6 +92,10 @@ export function useAdminOrderDetail(orderId: string) {
     }
   }
 
+  const hasPendingRefundRequest = computed(
+    () => order.value?.status === 'paid' && order.value?.refund_request?.status === 'pending',
+  )
+
   const availableTransitions = computed<OrderStatus[]>(() => {
     if (!order.value) return []
     return getAvailableAdminTransitions(order.value.status)
@@ -89,7 +103,10 @@ export function useAdminOrderDetail(orderId: string) {
 
   const openTransitionModal = (status: OrderStatus) => {
     targetStatus.value = status
-    updateReason.value = ''
+    updateReason.value =
+      status === 'refunded' && order.value?.refund_request?.status === 'pending'
+        ? order.value.refund_request.reason
+        : ''
     if (status === 'shipped') {
       selectedCourierCode.value = (order.value?.courier_code as CourierCode) || 'jne'
       trackingNumberInput.value = order.value?.tracking_number || ''
@@ -98,6 +115,39 @@ export function useAdminOrderDetail(orderId: string) {
       }
     }
     isConfirmModalOpen.value = true
+  }
+
+  const openRejectRefundModal = () => {
+    rejectRefundReason.value = ''
+    isRejectRefundModalOpen.value = true
+  }
+
+  const confirmRejectRefund = async () => {
+    const trimmed = rejectRefundReason.value.trim()
+    if (trimmed.length < 10 || rejectingRefund.value) return
+    rejectingRefund.value = true
+    try {
+      await $fetch(`/api/orders/${orderId}/reject-refund`, {
+        method: 'POST',
+        body: { reason: trimmed },
+      })
+      toast.show({
+        title: 'Pengajuan Ditolak',
+        message: 'Pengajuan refund ditolak; pesanan siap dikirim.',
+        tone: 'success',
+      })
+      isRejectRefundModalOpen.value = false
+      await fetchOrderDetail()
+    } catch (err: unknown) {
+      const fetchErr = err as { data?: { message?: string } }
+      toast.show({
+        title: 'Gagal Menolak',
+        message: fetchErr.data?.message || 'Gagal menolak pengajuan refund.',
+        tone: 'error',
+      })
+    } finally {
+      rejectingRefund.value = false
+    }
   }
 
   const confirmStatusChange = async () => {
@@ -146,56 +196,6 @@ export function useAdminOrderDetail(orderId: string) {
     }
   }
 
-  const getStatusBadge = (status: OrderStatus) => {
-    switch (status) {
-      case 'paid':
-        return { variant: 'info' as const, label: 'Lunas' }
-      case 'shipped':
-        return { variant: 'info' as const, label: 'Dikirim' }
-      case 'completed':
-        return { variant: 'success' as const, label: 'Selesai' }
-      case 'cancelled':
-        return { variant: 'danger' as const, label: 'Dibatalkan' }
-      case 'refunded':
-        return { variant: 'danger' as const, label: 'Dikembalikan (Refund)' }
-      case 'pending':
-      default:
-        return { variant: 'warning' as const, label: 'Menunggu' }
-    }
-  }
-
-  const getTransitionLabel = (status: OrderStatus) => {
-    switch (status) {
-      case 'paid':
-        return 'Tandai Lunas'
-      case 'shipped':
-        return 'Kirim Pesanan'
-      case 'completed':
-        return 'Selesaikan Pesanan'
-      case 'cancelled':
-        return 'Batalkan Pesanan'
-      case 'refunded':
-        return 'Refund Pesanan'
-      default:
-        return status
-    }
-  }
-
-  const getTransitionBtnVariant = (status: OrderStatus) => {
-    switch (status) {
-      case 'paid':
-      case 'completed':
-        return 'primary' as const
-      case 'shipped':
-        return 'accent' as const
-      case 'cancelled':
-      case 'refunded':
-        return 'secondary' as const
-      default:
-        return 'secondary' as const
-    }
-  }
-
   const confirmVariant = computed(() => {
     if (targetStatus.value === 'cancelled' || targetStatus.value === 'refunded') {
       return 'danger' as const
@@ -205,19 +205,6 @@ export function useAdminOrderDetail(orderId: string) {
     }
     return 'primary' as const
   })
-
-  const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return '-'
-    try {
-      const d = new Date(dateStr)
-      return new Intl.DateTimeFormat('id-ID', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(d)
-    } catch {
-      return dateStr
-    }
-  }
 
   const simulatingTracking = ref(false)
   const handleSimulateTracking = async () => {
@@ -256,6 +243,10 @@ export function useAdminOrderDetail(orderId: string) {
     isConfirmModalOpen,
     targetStatus,
     updateReason,
+    isRejectRefundModalOpen,
+    rejectRefundReason,
+    rejectingRefund,
+    hasPendingRefundRequest,
     selectedCourierCode,
     trackingNumberInput,
     adminCheckpoints,
@@ -266,10 +257,12 @@ export function useAdminOrderDetail(orderId: string) {
     handleAutoGenerateTracking,
     fetchOrderDetail,
     openTransitionModal,
+    openRejectRefundModal,
+    confirmRejectRefund,
     confirmStatusChange,
-    getStatusBadge,
-    getTransitionLabel,
-    getTransitionBtnVariant,
-    formatDate,
+    getStatusBadge: getAdminOrderStatusBadge,
+    getTransitionLabel: getAdminOrderTransitionLabel,
+    getTransitionBtnVariant: getAdminOrderTransitionBtnVariant,
+    formatDate: formatAdminOrderDate,
   }
 }

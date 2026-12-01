@@ -9,6 +9,7 @@ import {
 import { setupErrorHandler } from './plugins/error-handler.js'
 import { healthRoutes } from './routes/health.routes.js'
 import { orderRoutes } from './routes/order.routes.js'
+import { storageRoutes } from './routes/storage.routes.js'
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -63,6 +64,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   // 5. Routes
   await app.register(healthRoutes)
   await app.register(orderRoutes)
+  await app.register(storageRoutes)
 
   return app
 }

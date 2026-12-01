@@ -56,5 +56,18 @@ export default defineEventHandler(async (event) => {
     return errorResponse(event, 'Akses pesanan ditolak', null, 403)
   }
 
-  return successResponse('Detail pesanan berhasil dimuat', order)
+  const { data: latestRefund } = await client
+    .from('refunds')
+    .select(
+      'id, order_id, status, amount_cents, reason, failure_reason, idempotency_key, created_at, updated_at, processed_at',
+    )
+    .eq('order_id', id)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  return successResponse('Detail pesanan berhasil dimuat', {
+    ...order,
+    refund_request: latestRefund ?? null,
+  })
 })

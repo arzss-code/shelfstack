@@ -11,7 +11,7 @@
 - **Quality Gate Terkini (2026-11-30):** `pnpm lint` EXIT 0 · `nuxi typecheck` EXIT 0 · `vitest run` 158 file / 1.502 test lolos 100% · `pnpm build` EXIT 0 (`Nuxt 4.6.4`) · Playwright suite CI lengkap + `a11y.spec.ts` (Light & Dark 0 violation & 0 SSR hydration mismatch) lolos di GitHub Actions PR `#131`.
 - **Keputusan Arsitektur:**
   - Model Bisnis: **Single-Vendor E-Commerce** (ShelfStack sebagai penjual kurasi resmi)
-  - Payment Gateway: **Midtrans Sandbox** (metode Snap Popup/Redirect; BUKAN mock, tidak ada lapisan mock di kode)
+  - Payment Gateway: **Midtrans Sandbox** (metode Snap Popup/Redirect; BUKAN mock, tidak ada lapisan mock di kode; sengaja dipertahankan Sandbox karena proyek ini berfokus pada portofolio rekayasa perangkat lunak tanpa akun merchant produksi Live KYB)
   - UI Language: **Bahasa Indonesia** konsisten di seluruh etalase publik
   - Realtime Engine: **Supabase Realtime** (Postgres Changes untuk order tracking) + polling sync 3.5–4s untuk order `pending`
   - Deployment Target: **Docker + Nginx** (multi-stage build, `deploy/docker-compose.prod.yml`; Vercel tidak lagi jadi target)

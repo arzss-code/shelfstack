@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { formatRupiah } from '~/utils/format'
+import { computed, ref } from 'vue'
 import OrderTrackingTimeline from '~/components/orders/OrderTrackingTimeline.vue'
 import AdminOrderStatusModal from '~/features/orders/components/AdminOrderStatusModal.vue'
+import AdminOrderItemsCard from '~/features/orders/components/AdminOrderItemsCard.vue'
 import AdminOrderCustomerCard from '~/features/orders/components/AdminOrderCustomerCard.vue'
 import AdminShippingLabelModal from '~/features/orders/components/AdminShippingLabelModal.vue'
 import OrderInvoiceModal from '~/features/orders/components/OrderInvoiceModal.vue'
 import AdminEmailPreviewModal from '~/components/admin/AdminEmailPreviewModal.vue'
 import AdminAddCheckpointModal from '~/components/admin/orders/AdminAddCheckpointModal.vue'
+import AdminRefundReviewBanner from '~/features/orders/components/AdminRefundReviewBanner.vue'
+import AdminRejectRefundModal from '~/features/orders/components/AdminRejectRefundModal.vue'
 
 definePageMeta({
   layout: 'admin',
@@ -31,6 +34,10 @@ const {
   isConfirmModalOpen,
   targetStatus,
   updateReason,
+  isRejectRefundModalOpen,
+  rejectRefundReason,
+  rejectingRefund,
+  hasPendingRefundRequest,
   selectedCourierCode,
   trackingNumberInput,
   adminCheckpoints,
@@ -40,6 +47,8 @@ const {
   handleAutoGenerateTracking,
   fetchOrderDetail,
   openTransitionModal,
+  openRejectRefundModal,
+  confirmRejectRefund,
   confirmStatusChange,
   getStatusBadge,
   getTransitionLabel,
@@ -47,13 +56,20 @@ const {
   formatDate,
 } = useAdminOrderDetail(orderId.value)
 
+const visibleHeaderTransitions = computed(() => {
+  if (hasPendingRefundRequest.value) {
+    return availableTransitions.value.filter((t) => t !== 'refunded')
+  }
+  return availableTransitions.value
+})
+
 useSeoMeta({
   title: computed(() => `Detail Pesanan #${orderId.value.slice(0, 8)} - Admin ShelfStack`),
 })
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-6">
     <!-- Loading State -->
     <div v-if="loading" class="space-y-4 py-6">
       <div class="h-10 w-64 animate-pulse rounded bg-brand-hairsoft" />
@@ -74,15 +90,15 @@ useSeoMeta({
     </UiAlert>
 
     <!-- Content State -->
-    <div v-else-if="order" class="space-y-5">
-      <!-- Header Banner with Status & Actions -->
-      <div
-        class="flex flex-col gap-4 rounded-card border border-brand-hair bg-brand-canvas-soft p-5 shadow-whisper sm:flex-row sm:items-center sm:justify-between"
+    <div v-else-if="order" class="space-y-6">
+      <!-- Header Banner: Order Identity + Grouped Document Tools & State Actions -->
+      <header
+        class="flex flex-col gap-4 rounded-card border border-brand-hair bg-brand-canvas-soft p-5 shadow-whisper xl:flex-row xl:items-center xl:justify-between"
       >
-        <div class="space-y-1.5 min-w-0">
-          <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="min-w-0 space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
             <h1
-              class="m-0 font-display text-xl font-bold tracking-tight text-brand-ink sm:text-2xl"
+              class="m-0 font-display text-xl font-bold tracking-tight text-brand-ink sm:text-2xl tabular-nums"
             >
               Pesanan #{{ order.id.slice(0, 8).toUpperCase() }}
             </h1>
@@ -91,150 +107,138 @@ useSeoMeta({
               :variant="getStatusBadge(order.status).variant"
               class="shrink-0"
             />
+            <UiBadge
+              v-if="hasPendingRefundRequest"
+              variant="warning"
+              label="Menunggu Review Pembatalan"
+              class="shrink-0"
+            />
           </div>
-          <p class="text-xs text-brand-muted m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span class="text-brand-faint">ID: {{ order.id }}</span>
+          <p class="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-brand-muted">
+            <span class="break-all text-brand-faint">ID: {{ order.id }}</span>
             <span class="hidden sm:inline text-brand-hair">·</span>
             <span>Dibuat pada {{ formatDate(order.created_at) }}</span>
           </p>
         </div>
 
-        <!-- State Machine & Document Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-          <UiButton
-            v-if="['paid', 'shipped', 'completed'].includes(order.status)"
-            variant="outline"
-            size="sm"
-            class="font-semibold"
-            @click="isShippingLabelOpen = true"
+        <div class="flex min-w-0 max-w-full flex-wrap items-center gap-3 xl:justify-end">
+          <!-- Secondary Document Utilities Grouped Together -->
+          <div
+            role="group"
+            aria-label="Dokumen pesanan"
+            class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-brand-hair bg-brand-canvas p-1"
           >
-            <i class="pi pi-tag mr-1 text-xs" />
-            Cetak Label Resi
-          </UiButton>
-          <UiButton
-            v-if="['paid', 'shipped', 'completed'].includes(order.status)"
-            variant="outline"
-            size="sm"
-            class="font-semibold"
-            @click="isInvoiceModalOpen = true"
-          >
-            <i class="pi pi-print mr-1 text-xs" />
-            Cetak Invoice
-          </UiButton>
-          <UiButton
-            variant="outline"
-            size="sm"
-            class="font-semibold"
-            @click="isEmailPreviewOpen = true"
-          >
-            <i class="pi pi-envelope mr-1 text-xs" />
-            Pratinjau Email
-          </UiButton>
-
-          <template v-if="availableTransitions.length > 0">
             <UiButton
-              v-for="target in availableTransitions"
+              v-if="['paid', 'shipped', 'completed'].includes(order.status)"
+              variant="secondary"
+              size="xs"
+              icon="pi-tag"
+              @click="isShippingLabelOpen = true"
+            >
+              Label Resi
+            </UiButton>
+            <UiButton
+              v-if="['paid', 'shipped', 'completed'].includes(order.status)"
+              variant="secondary"
+              size="xs"
+              icon="pi-print"
+              @click="isInvoiceModalOpen = true"
+            >
+              Invoice
+            </UiButton>
+            <UiButton
+              variant="secondary"
+              size="xs"
+              icon="pi-envelope"
+              @click="isEmailPreviewOpen = true"
+            >
+              Pratinjau Email
+            </UiButton>
+          </div>
+
+          <!-- Primary Fulfillment & Transition Controls -->
+          <div v-if="visibleHeaderTransitions.length > 0" class="flex flex-wrap items-center gap-2">
+            <UiButton
+              v-for="target in visibleHeaderTransitions"
               :key="target"
               :variant="getTransitionBtnVariant(target)"
               size="sm"
               class="font-semibold"
+              :disabled="target === 'shipped' && hasPendingRefundRequest"
+              :title="
+                target === 'shipped' && hasPendingRefundRequest
+                  ? 'Tinjau pengajuan pembatalan pelanggan sebelum mengirim pesanan.'
+                  : undefined
+              "
               @click="openTransitionModal(target)"
             >
               {{ getTransitionLabel(target) }}
             </UiButton>
-          </template>
-          <span v-else class="text-xs font-medium text-brand-muted italic">
+          </div>
+          <span v-else class="text-xs font-medium italic text-brand-muted">
             Status Final (Tidak dapat diubah)
           </span>
         </div>
-      </div>
+      </header>
 
-      <!-- Layout 2 Columns -->
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
-        <!-- Order Items List (2 cols) -->
-        <div
-          class="lg:col-span-2 rounded-card border border-brand-hair bg-brand-canvas-soft p-5 shadow-whisper space-y-4"
-        >
-          <h2 class="font-display text-base font-bold text-brand-ink m-0">Daftar Produk</h2>
+      <!-- Priority Customer Refund Review Banner / Audit Trail -->
+      <AdminRefundReviewBanner
+        v-if="order.refund_request"
+        :order="order"
+        :refund-request="order.refund_request"
+        :updating="updating || rejectingRefund"
+        :format-date="formatDate"
+        @approve-refund="openTransitionModal('refunded')"
+        @open-reject-modal="openRejectRefundModal"
+      />
 
-          <div class="divide-y divide-brand-hairsoft border-t border-b border-brand-hairsoft">
-            <div
-              v-for="item in order.items"
-              :key="item.id"
-              class="flex items-center justify-between py-4 gap-4"
-            >
-              <div class="flex items-center gap-3 min-w-0">
-                <img
-                  v-if="item.product?.image_url"
-                  :src="item.product.image_url"
-                  :alt="item.product?.name || 'Produk'"
-                  class="w-12 h-12 rounded-lg object-cover border border-brand-hair shrink-0"
-                />
-                <div
-                  v-else
-                  class="w-12 h-12 rounded-lg bg-brand-canvas border border-brand-hair flex items-center justify-center text-brand-muted shrink-0"
+      <!-- Aligned 2-Column Layout matching customer order view (8/4 grid) -->
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <!-- Main Column: Product Breakdown & Logistics Timeline -->
+        <div class="space-y-6 lg:col-span-8 min-w-0">
+          <AdminOrderItemsCard :items="order.items" :total-cents="order.total_cents" />
+
+          <!-- Tracking & Logistics Timeline Card (if shipped or completed) -->
+          <section v-if="order.tracking_number" class="space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="m-0 font-display text-base font-bold text-brand-ink">
+                Linimasa Pengiriman &amp; Ekspedisi
+              </h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <UiButton
+                  v-if="order.status === 'shipped'"
+                  variant="outline"
+                  size="sm"
+                  icon="pi-play"
+                  :loading="simulatingTracking"
+                  @click="handleSimulateTracking"
                 >
-                  <i class="pi pi-box text-sm" />
-                </div>
-                <div class="min-w-0">
-                  <p class="font-semibold text-xs text-brand-ink truncate m-0 sm:text-sm">
-                    {{ item.product?.name || `Produk #${item.product_id}` }}
-                  </p>
-                  <p class="text-xs text-brand-muted m-0 mt-0.5">
-                    {{ item.qty }} x {{ formatRupiah(item.price_cents / 100) }}
-                  </p>
-                </div>
+                  Simulasi Kurir
+                </UiButton>
+                <UiButton
+                  variant="secondary"
+                  size="sm"
+                  icon="pi-plus"
+                  @click="isAddCheckpointOpen = true"
+                >
+                  Tambah Checkpoint
+                </UiButton>
               </div>
-              <p
-                class="m-0 whitespace-nowrap text-xs font-semibold tabular text-brand-ink sm:text-sm"
-              >
-                {{ formatRupiah((item.price_cents * item.qty) / 100) }}
-              </p>
             </div>
-          </div>
-
-          <div class="flex items-center justify-between pt-2">
-            <span class="text-xs font-medium text-brand-muted">Total Pembayaran</span>
-            <span class="text-lg font-bold tabular text-brand-ink">
-              {{ formatRupiah(order.total_cents / 100) }}
-            </span>
-          </div>
+            <OrderTrackingTimeline
+              :tracking-number="order.tracking_number"
+              :courier-name="order.courier_name || 'JNE Express'"
+              :status="order.status"
+              :destination-city="order.address?.city"
+              :checkpoints="adminCheckpoints"
+            />
+          </section>
         </div>
 
-        <!-- Customer & Delivery Info (1 col) -->
-        <AdminOrderCustomerCard :order="order" :format-date="formatDate" />
-      </div>
-
-      <!-- Tracking & Logistics Timeline Card (if shipped or completed) -->
-      <div v-if="order.tracking_number" class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-base font-bold text-brand-ink m-0">
-            Linimasa Pengiriman &amp; Ekspedisi
-          </h2>
-          <div class="flex items-center gap-2">
-            <UiButton
-              v-if="order.status === 'shipped'"
-              variant="outline"
-              size="sm"
-              :loading="simulatingTracking"
-              @click="handleSimulateTracking"
-            >
-              <i class="pi pi-play text-xs mr-1" />
-              Simulasi Kurir
-            </UiButton>
-            <UiButton variant="secondary" size="sm" @click="isAddCheckpointOpen = true">
-              <i class="pi pi-plus text-xs mr-1.5" />
-              Tambah Checkpoint
-            </UiButton>
-          </div>
+        <!-- Sidebar Column: Delivery & Financial Breakdown -->
+        <div class="lg:col-span-4 min-w-0">
+          <AdminOrderCustomerCard :order="order" :format-date="formatDate" />
         </div>
-        <OrderTrackingTimeline
-          :tracking-number="order.tracking_number"
-          :courier-name="order.courier_name || 'JNE Express'"
-          :status="order.status"
-          :destination-city="order.address?.city"
-          :checkpoints="adminCheckpoints"
-        />
       </div>
     </div>
 
@@ -250,6 +254,14 @@ useSeoMeta({
       :confirm-variant="confirmVariant"
       @auto-generate-tracking="handleAutoGenerateTracking"
       @confirm="confirmStatusChange"
+    />
+
+    <!-- Reject Customer Refund Request Modal -->
+    <AdminRejectRefundModal
+      v-model:visible="isRejectRefundModalOpen"
+      v-model:reason="rejectRefundReason"
+      :submitting="rejectingRefund"
+      @confirm="confirmRejectRefund"
     />
 
     <!-- Shipping Waybill & Invoice Modals -->

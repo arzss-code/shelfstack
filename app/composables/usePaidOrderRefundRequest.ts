@@ -8,6 +8,8 @@ export interface PaidRefundRequestState {
   status: 'pending' | 'succeeded' | 'failed'
   amount_cents: number
   reason: string
+  failure_reason?: string | null
+  idempotency_key?: string | null
   created_at: string
   updated_at: string
 }
