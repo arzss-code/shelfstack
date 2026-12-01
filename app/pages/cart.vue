@@ -143,7 +143,7 @@ const goToCheckout = () => {
           </div>
         </UiAlert>
 
-        <UiCard surface="shop" :padded="false">
+        <UiCard surface="shop" :padded="false" overflow-hidden>
           <ul class="m-0 list-none p-0 divide-y divide-brand-hairsoft">
             <CartItemRow
               v-for="item in cartStore.items"
