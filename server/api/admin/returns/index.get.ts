@@ -1,9 +1,15 @@
+import { H3Error } from 'h3'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { parseExportDateRange } from '~/utils/csv'
 import { requireAdmin } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
-import { rehydratePrivateStorageUrl } from '../../../utils/private-storage'
-import type { ReturnRequestItem } from '../../../../shared/schemas/return-request'
+import { rehydrateReturnProofUrls } from '../../../utils/return-request'
+import {
+  returnRequestStatusSchema,
+  returnSolutionTypeSchema,
+  type ReturnRequestItem,
+} from '../../../../shared/schemas/return-request'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -11,18 +17,50 @@ export default defineEventHandler(async (event) => {
     const client = serverSupabaseServiceRole<Database>(event)
 
     const query = getQuery(event)
-    const statusFilter = (query.status as string) || 'all'
-    const searchQuery = (query.search as string)?.trim().toLowerCase() || ''
+    const statusFilterRaw = typeof query.status === 'string' ? query.status.trim() : 'all'
+    const solutionFilterRaw =
+      typeof query.solution_type === 'string' ? query.solution_type.trim() : 'all'
+    const searchQuery = typeof query.search === 'string' ? query.search.trim().toLowerCase() : ''
 
-    // 1. Ambil seluruh data return_requests aktif
+    if (statusFilterRaw && statusFilterRaw !== 'all') {
+      const parsedStatus = returnRequestStatusSchema.safeParse(statusFilterRaw)
+      if (!parsedStatus.success) {
+        return errorResponse(event, 'Parameter filter status retur tidak valid.', null, 400)
+      }
+    }
+    if (solutionFilterRaw && solutionFilterRaw !== 'all') {
+      const parsedSolution = returnSolutionTypeSchema.safeParse(solutionFilterRaw)
+      if (!parsedSolution.success) {
+        return errorResponse(event, 'Parameter filter solusi retur tidak valid.', null, 400)
+      }
+    }
+
+    const dateResult = parseExportDateRange(query.date_from, query.date_to)
+    if (!dateResult.ok) {
+      return errorResponse(event, dateResult.error, null, 400)
+    }
+
+    // 1. Ambil data return_requests aktif sesuai filter server
     let dbQuery = client
       .from('return_requests')
       .select('*')
       .is('deleted_at', null)
       .order('created_at', { ascending: false })
 
-    if (statusFilter && statusFilter !== 'all') {
-      dbQuery = dbQuery.eq('status', statusFilter)
+    if (statusFilterRaw && statusFilterRaw !== 'all') {
+      dbQuery = dbQuery.eq('status', statusFilterRaw)
+    }
+
+    if (solutionFilterRaw === 'refund' || solutionFilterRaw === 'replacement') {
+      dbQuery = dbQuery.eq('solution_type', solutionFilterRaw)
+    }
+
+    if (dateResult.range.fromIso) {
+      dbQuery = dbQuery.gte('created_at', dateResult.range.fromIso)
+    }
+
+    if (dateResult.range.toExclusiveIso) {
+      dbQuery = dbQuery.lt('created_at', dateResult.range.toExclusiveIso)
     }
 
     const { data: rawReturns, error } = await dbQuery
@@ -68,14 +106,10 @@ export default defineEventHandler(async (event) => {
     let formattedList: ReturnRequestItem[] = await Promise.all(
       returnsList.map(async (r) => {
         const ord = orderMap.get(r.order_id)
-        const signedUrls = await Promise.all(
-          (r.proof_image_urls || []).map((url) =>
-            rehydratePrivateStorageUrl(client, 'return-proofs', url),
-          ),
-        )
+        const signedUrls = await rehydrateReturnProofUrls(client, r.proof_image_urls)
         return {
           ...r,
-          proof_image_urls: signedUrls.filter((u): u is string => Boolean(u)),
+          proof_image_urls: signedUrls,
           order_number: ord?.order_number || `ORD-${r.order_id.slice(0, 8).toUpperCase()}`,
           total_price_cents: ord?.total_cents ?? r.refund_amount_cents ?? 0,
           customer_name: profileMap.get(r.user_id) || 'Pelanggan ShelfStack',
@@ -83,7 +117,7 @@ export default defineEventHandler(async (event) => {
       }),
     )
 
-    // 4. Client-side search filter jika search query terisi
+    // 4. Filter pencarian teks di server sesudah pengayaan nama pemohon & nomor pesanan
     if (searchQuery) {
       formattedList = formattedList.filter(
         (item) =>
@@ -115,6 +149,12 @@ export default defineEventHandler(async (event) => {
       returns: formattedList,
     })
   } catch (err: unknown) {
+    if (
+      err instanceof H3Error ||
+      (typeof err === 'object' && err !== null && 'statusCode' in err)
+    ) {
+      throw err
+    }
     const message = err instanceof Error ? err.message : 'Terjadi kesalahan internal'
     return errorResponse(event, message, null, 500)
   }

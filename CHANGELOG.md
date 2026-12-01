@@ -4,6 +4,12 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+### Perbaikan Alur Komplain/Retur Pelanggan & Penyempurnaan `/admin/returns` (2026-11-30)
+
+- **Alur Retur Pelanggan (`OrderReturnModal.vue`, `useOrderReturnModal.ts`, `OrderReturnStatusCard.vue`, `OrderReturnTrackingPanel.vue`, `OrderDetailPaymentCard.vue`, `app/pages/orders/[id].vue`, `useReturnRequest.ts`)**: Memancarkan `@success` saat pengajuan retur berhasil agar kartu status langsung tampil tanpa muat ulang manual, mereset formulir modal saat dibuka ulang, menambahkan aksi pembatalan tiket `requested` melalui endpoint baru `POST /api/orders/[id]/return-requests/cancel`, mengaktifkan pengajuan klaim ulang setelah status `rejected`/`cancelled`, serta menampilkan info saat jendela garansi 7 hari berakhir.
+- **API, Validasi UUID, & Migrasi Skema (`shared/utils/return-request.ts`, `shared/utils/uuid.ts`, `shared/schemas/*`, `supabase/migrations/20261207000001_add_orders_completed_at.sql`, `app/types/database.types.ts`, `server/utils/return-request.ts`, `tracking.put.ts`, `admin/returns/index.get.ts`, `admin/returns/[id]/review.put.ts`)**: Memindahkan konstanta retur ke `shared/utils/return-request.ts`, menambahkan `pgUuidSchema` untuk kompatibilitas UUID seed PostgreSQL dan UUID RFC 4122 di seluruh endpoint voucher/pesanan/retur/ulasan/bantuan, menambahkan kolom `orders.completed_at` beserta backfill agar konfirmasi penerimaan dan penyelesaian pesanan berjalan mulus, menjaga foto bukti tetap terhidrasi aman melalui `rehydrateReturnProofUrls()`, memperbaiki query multi-baris pada `tracking.put.ts`, mewajibkan alasan penolakan minimal 10 karakter serta kurir/resi pengganti saat menyelesaikan klaim tukar unit, dan menambahkan filter `solution_type` serta `date_from`/`date_to` di server.
+- **Panel Admin Komplain & Retur (`/admin/returns`, `AdminReturnMetrics.vue`, `AdminReturnDetailModal.vue`, `useAdminReturnReview.ts`)**: Menjadikan kartu metrik KPI interaktif untuk menyaring status, menambahkan filter `Opsi Solusi` (`UiSelect`) dan rentang tanggal (`UiDateRangePicker`), mereset state modal peninjauan antar tiket, mengganti input kurir pengganti ke `<UiSelect>` kanonik (`supportedCouriers`), menambahkan fallback kartu gambar rusak (`@error`), serta menggunakan `font-display tabular-nums` pada nomor resi.
+
 ## [v1.1.0-beta.37] - 2026-11-30
 
 ### Video Showcase Showroom Veo pada Halaman Autentikasi (2026-11-30)

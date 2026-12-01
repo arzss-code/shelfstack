@@ -16,6 +16,7 @@ import { useReturnRequest } from '~/composables/useReturnRequest'
 import { usePaidOrderRefundRequest } from '~/composables/usePaidOrderRefundRequest'
 import { useOrderDetail } from '~/composables/useOrderDetail'
 import { useUiConfirm } from '~/composables/useUiConfirm'
+import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -100,6 +101,11 @@ const onConfirmPaidRefund = async (reason: string) => {
   await submitRefundRequest(orderId, reason)
 }
 
+const handleReturnSubmitted = (ticket: ReturnRequestItem) => {
+  returnTicket.value = ticket
+  void fetchReturnData(orderId)
+}
+
 onMounted(() => {
   if (orderId) {
     fetchReturnData(orderId)
@@ -170,7 +176,9 @@ useSeoMeta({
         v-if="returnTicket"
         :ticket="returnTicket"
         :order-id="order.id"
+        :can-reapply="Boolean(returnEligibility?.isEligible)"
         @refetch="fetchReturnData(order.id)"
+        @reapply="isReturnModalOpen = true"
       />
 
       <OrderDetailProgressStepper
@@ -249,7 +257,7 @@ useSeoMeta({
       :order-id="order.id"
       :order-number="`ORD-${order.id.slice(0, 8).toUpperCase()}`"
       :remaining-days="returnEligibility?.remainingDays || 7"
-      @success="fetchReturnData(order.id)"
+      @success="handleReturnSubmitted"
     />
     <ReviewFormModal
       v-if="selectedReviewProduct"

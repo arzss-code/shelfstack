@@ -2,8 +2,10 @@ import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/serve
 import type { Database } from '~/types/database.types'
 import { requireUser } from '../../../../utils/auth'
 import { errorResponse, successResponse } from '../../../../utils/response'
-import { checkReturnWindowEligibility } from '../../../../utils/return-request'
-import { rehydratePrivateStorageUrl } from '../../../../utils/private-storage'
+import {
+  checkReturnWindowEligibility,
+  rehydrateReturnProofUrls,
+} from '../../../../utils/return-request'
 
 export default defineEventHandler(async (event) => {
   const orderId = getRouterParam(event, 'id')
@@ -18,7 +20,7 @@ export default defineEventHandler(async (event) => {
   // 1. Ambil data pesanan
   const { data: order, error: orderError } = await client
     .from('orders')
-    .select('id, user_id, status, created_at, updated_at')
+    .select('id, user_id, status, completed_at, created_at, updated_at')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -53,7 +55,7 @@ export default defineEventHandler(async (event) => {
   // 4. Hitung eligibilitas jendela retur dan tanda tangani ulang URL bukti privat
   const eligibility = checkReturnWindowEligibility({
     status: order.status,
-    completed_at: order.updated_at,
+    completed_at: order.completed_at || order.updated_at,
   })
 
   let hydratedReturn = returnRequest
@@ -64,14 +66,10 @@ export default defineEventHandler(async (event) => {
     } catch {
       // Fallback for unit test environment
     }
-    const signedUrls = await Promise.all(
-      returnRequest.proof_image_urls.map((url) =>
-        rehydratePrivateStorageUrl(storageClient, 'return-proofs', url),
-      ),
-    )
+    const signedUrls = await rehydrateReturnProofUrls(storageClient, returnRequest.proof_image_urls)
     hydratedReturn = {
       ...returnRequest,
-      proof_image_urls: signedUrls.filter((u): u is string => Boolean(u)),
+      proof_image_urls: signedUrls,
     }
   }
 

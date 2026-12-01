@@ -1,11 +1,12 @@
 import { z } from 'zod'
+import { pgUuidSchema } from '../utils/uuid'
 
 export const voucherStatusSchema = z.enum(['available', 'claimed', 'used', 'expired'])
 export type VoucherStatus = z.infer<typeof voucherStatusSchema>
 
 export const claimVoucherSchema = z
   .object({
-    coupon_id: z.string().uuid('ID kupon harus berformat UUID yang valid.').optional(),
+    coupon_id: pgUuidSchema('ID kupon harus berformat UUID yang valid.').optional(),
     code: z
       .string()
       .trim()

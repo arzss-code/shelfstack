@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pgUuidSchema } from '../utils/uuid'
 
 export const coinTransactionTypeSchema = z.enum([
   'earned',
@@ -41,7 +42,7 @@ export const userCoinsSummarySchema = z.object({
 export type UserCoinsSummary = z.infer<typeof userCoinsSummarySchema>
 
 export const exchangeVoucherInputSchema = z.object({
-  coupon_id: z.string().uuid('ID kupon harus berformat UUID yang valid.'),
+  coupon_id: pgUuidSchema('ID kupon harus berformat UUID yang valid.'),
 })
 
 export type ExchangeVoucherInput = z.infer<typeof exchangeVoucherInputSchema>

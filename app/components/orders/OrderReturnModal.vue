@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import UiModal from '~/components/ui/UiModal.vue'
 import UiButton from '~/components/ui/UiButton.vue'
 import UiSelect from '~/components/ui/UiSelect.vue'
@@ -40,18 +41,27 @@ const {
   triggerFileSelect,
   handleFileSelected,
   removeProofImage,
+  resetForm,
   handleSubmit,
 } = useOrderReturnModal(() => props.orderId, {
+  onSuccess: (ticket) => emit('success', ticket),
   onClose: () => emit('update:modelValue', false),
 })
+
+watch(
+  () => props.modelValue,
+  (isOpen) => {
+    if (!isOpen) resetForm()
+  },
+)
 </script>
 
 <template>
   <UiModal
-    :model-value="modelValue"
+    :visible="modelValue"
     title="Ajukan Komplain & Retur Produk"
     size="lg"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:visible="emit('update:modelValue', $event)"
   >
     <div class="space-y-5 py-1 text-xs">
       <!-- Info Banner Garansi 7 Hari -->
@@ -196,7 +206,7 @@ const {
           <button
             v-if="proofImageUrls.length < 3"
             type="button"
-            class="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-field border border-dashed border-brand-hair bg-brand-canvas text-brand-muted hover:border-brand-ink hover:text-brand-ink transition-all cursor-pointer min-h-[44px]"
+            class="flex h-20 w-20 shrink-0 flex-col items-center justify-center gap-1 rounded-field border border-dashed border-brand-hair bg-brand-canvas text-brand-muted hover:border-brand-ink hover:text-brand-ink transition-colors cursor-pointer min-h-[44px]"
             :disabled="isUploadingProof"
             @click="triggerFileSelect"
           >

@@ -1,66 +1,69 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import UiCard from '~/components/ui/UiCard.vue'
 import UiBadge from '~/components/ui/UiBadge.vue'
 import UiButton from '~/components/ui/UiButton.vue'
-import UiInput from '~/components/ui/UiInput.vue'
-import UiSelect from '~/components/ui/UiSelect.vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
 import OrderReturnStepper from '~/components/orders/OrderReturnStepper.vue'
+import OrderReturnTrackingPanel from '~/components/orders/OrderReturnTrackingPanel.vue'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 import {
   RETURN_REASON_LABELS,
   RETURN_SOLUTION_LABELS,
   RETURN_STATUS_MAP,
-  SHELFSTACK_WAREHOUSE_DESTINATION,
-} from '~~/server/utils/return-request'
+} from '~~/shared/utils/return-request'
 import { useReturnRequest } from '~/composables/useReturnRequest'
+import { useUiConfirm } from '~/composables/useUiConfirm'
 
 interface Props {
   ticket: ReturnRequestItem
   orderId: string
+  canReapply?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  canReapply: false,
+})
+
 const emit = defineEmits<{
   refetch: []
+  reapply: []
 }>()
 
-const { isSubmitting, submitReturnTracking } = useReturnRequest()
+const { isSubmitting, cancelReturnRequest } = useReturnRequest()
+const confirm = useUiConfirm()
+const failedProofIndices = ref<number[]>([])
 
-const returnCourier = ref('jne')
-const returnTrackingNumber = ref('')
-const trackingFormError = ref<string | null>(null)
-
-const courierOptions = [
-  { label: 'JNE Express', value: 'jne' },
-  { label: 'SiCepat Ekspres', value: 'sicepat' },
-  { label: 'J&T Express', value: 'jnt' },
-  { label: 'Anteraja', value: 'anteraja' },
-  { label: 'Pos Indonesia', value: 'pos' },
-  { label: 'Kurir Lainnya', value: 'other' },
-]
+watch(
+  () => props.ticket.id,
+  () => {
+    failedProofIndices.value = []
+  },
+)
 
 const statusMeta = computed(() => RETURN_STATUS_MAP[props.ticket.status])
 
-const handleSaveTracking = async () => {
-  trackingFormError.value = null
-  const courier = returnCourier.value.trim()
-  const tracking = returnTrackingNumber.value.trim()
-
-  if (!tracking || tracking.length < 5) {
-    trackingFormError.value = 'Nomor resi minimal 5 karakter.'
-    return
+const markProofFailed = (idx: number) => {
+  if (!failedProofIndices.value.includes(idx)) {
+    failedProofIndices.value.push(idx)
   }
+}
 
-  const success = await submitReturnTracking(props.orderId, {
-    return_courier: courier,
-    return_tracking_number: tracking,
+const handleCancelRequest = () => {
+  confirm.require({
+    header: 'Batalkan Pengajuan Retur',
+    message:
+      'Apakah Anda yakin ingin membatalkan tiket pengajuan retur ini? Anda tetap dapat mengajukan ulang selama masa garansi 7 hari masih berlaku.',
+    tone: 'danger',
+    acceptLabel: 'Ya, Batalkan Tiket',
+    rejectLabel: 'Kembali',
+    accept: async () => {
+      const cancelled = await cancelReturnRequest(props.orderId)
+      if (cancelled) {
+        emit('refetch')
+      }
+    },
   })
-
-  if (success) {
-    emit('refetch')
-  }
 }
 </script>
 
@@ -74,10 +77,10 @@ const handleSaveTracking = async () => {
         <span
           class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-canvas-soft text-brand-ink text-sm"
         >
-          <i class="pi pi-replay" />
+          <i class="pi pi-replay" aria-hidden="true" />
         </span>
         <div>
-          <h3 class="m-0 text-sm font-bold text-brand-ink">Status Klaim Garansi & Retur</h3>
+          <h3 class="m-0 text-sm font-bold text-brand-ink">Status Klaim Garansi &amp; Retur</h3>
           <p class="m-0 text-[11px] text-brand-muted">
             Tiket #{{ ticket.id.slice(0, 8).toUpperCase() }} •
             {{ RETURN_SOLUTION_LABELS[ticket.solution_type] }}
@@ -102,7 +105,64 @@ const handleSaveTracking = async () => {
           {{ RETURN_REASON_LABELS[ticket.reason_type] }}
         </p>
         <p class="m-0 mt-1 text-brand-muted">"{{ ticket.customer_notes }}"</p>
+
+        <div
+          v-if="ticket.proof_image_urls && ticket.proof_image_urls.length > 0"
+          class="mt-2.5 flex flex-wrap gap-2"
+        >
+          <template v-for="(url, idx) in ticket.proof_image_urls" :key="`${ticket.id}-${idx}`">
+            <a
+              v-if="!failedProofIndices.includes(idx)"
+              :href="url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block h-14 w-14 overflow-hidden rounded-field border border-brand-hair bg-brand-canvas hover:border-brand-ink transition-colors"
+            >
+              <img
+                :src="url"
+                alt="Foto bukti retur"
+                class="h-full w-full object-cover"
+                @error="markProofFailed(idx)"
+              />
+            </a>
+            <div
+              v-else
+              class="flex h-14 w-14 flex-col items-center justify-center rounded-field border border-dashed border-brand-hair bg-brand-canvas text-[10px] text-brand-muted"
+            >
+              <i class="pi pi-image text-xs" aria-hidden="true" />
+            </div>
+          </template>
+        </div>
       </div>
+
+      <!-- Aksi Pembatalan oleh Pelanggan saat Status: Requested -->
+      <div
+        v-if="ticket.status === 'requested'"
+        class="flex flex-wrap items-center justify-between gap-2 rounded-card border border-brand-hairsoft bg-brand-canvas-soft/60 px-3 py-2.5"
+      >
+        <p class="m-0 text-[11px] text-brand-muted">
+          Tim kami sedang meninjau pengajuan Anda. Ingin mengubah alasan atau bukti?
+        </p>
+        <UiButton
+          size="xs"
+          variant="danger"
+          class="shrink-0"
+          :loading="isSubmitting"
+          @click="handleCancelRequest"
+        >
+          Batalkan Pengajuan
+        </UiButton>
+      </div>
+
+      <!-- Jika Status: Cancelled -->
+      <UiAlert v-if="ticket.status === 'cancelled'" tone="info" title="Pengajuan Dibatalkan">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <p class="m-0">Tiket retur ini telah Anda batalkan.</p>
+          <UiButton v-if="canReapply" size="xs" variant="outline" @click="emit('reapply')">
+            Ajukan Klaim Ulang
+          </UiButton>
+        </div>
+      </UiAlert>
 
       <!-- Jika Status: Rejected -->
       <UiAlert
@@ -110,12 +170,17 @@ const handleSaveTracking = async () => {
         tone="danger"
         title="Klaim Tidak Dapat Disetujui"
       >
-        <p class="m-0 text-xs">
-          {{
-            ticket.admin_notes ||
-            'Pengajuan garansi retur tidak memenuhi syarat inspeksi administratif.'
-          }}
-        </p>
+        <div class="space-y-2 text-xs">
+          <p class="m-0">
+            {{
+              ticket.admin_notes ||
+              'Pengajuan garansi retur tidak memenuhi syarat inspeksi administratif.'
+            }}
+          </p>
+          <UiButton v-if="canReapply" size="xs" variant="outline" @click="emit('reapply')">
+            Ajukan Klaim Ulang
+          </UiButton>
+        </div>
       </UiAlert>
 
       <!-- Jika Status: Item Received -->
@@ -144,101 +209,13 @@ const handleSaveTracking = async () => {
         </div>
       </UiAlert>
 
-      <!-- Jika Status: Approved -> Tampilkan Petunjuk Gudang & Form Resi Balik -->
-      <div v-if="ticket.status === 'approved'" class="space-y-4 pt-1">
-        <!-- Alamat Gudang -->
-        <div
-          class="rounded-card border border-brand-accent/20 bg-brand-accent-tint p-3.5 leading-relaxed"
-        >
-          <div class="flex items-center gap-2 font-bold text-brand-accent mb-1">
-            <i class="pi pi-map-marker text-xs" />
-            <span>Alamat Pengiriman Balik ke Gudang</span>
-          </div>
-          <p class="m-0 font-semibold text-brand-ink">
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.facility_name }}
-          </p>
-          <p class="m-0 text-brand-muted text-[11px]">
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.recipient_name }} ({{
-              SHELFSTACK_WAREHOUSE_DESTINATION.contact_phone
-            }})
-          </p>
-          <p class="m-0 text-brand-muted text-[11px]">
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.street_address }},
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.city }},
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.province }}
-            {{ SHELFSTACK_WAREHOUSE_DESTINATION.postal_code }}
-          </p>
-        </div>
-
-        <!-- Jika Resi Sudah Ada -->
-        <div
-          v-if="ticket.return_tracking_number"
-          class="rounded-card border border-brand-hair bg-brand-canvas-soft p-3"
-        >
-          <p class="m-0 text-[11px] font-medium text-brand-muted">Resi Pengiriman Balik Anda:</p>
-          <p class="m-0 mt-0.5 font-bold text-brand-ink font-display tabular-nums">
-            {{ ticket.return_courier?.toUpperCase() }} - {{ ticket.return_tracking_number }}
-          </p>
-          <p class="m-0 mt-1 text-[11px] text-brand-muted">
-            Paket sedang dalam perjalanan. Sistem akan otomatis memperbarui status saat paket sampai
-            di gudang.
-          </p>
-        </div>
-
-        <!-- Jika Resi Belum Diinput: Form Input Resi -->
-        <div v-else class="space-y-3 rounded-card border border-brand-hair p-3.5">
-          <div class="flex items-center justify-between">
-            <h4 class="m-0 text-xs font-bold text-brand-ink">Konfirmasi Nomor Resi Pengiriman</h4>
-            <span class="text-[10px] text-brand-muted">Wajib diisi setelah paket dikirim</span>
-          </div>
-
-          <UiAlert v-if="trackingFormError" tone="danger">
-            {{ trackingFormError }}
-          </UiAlert>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label
-                for="return-courier-select"
-                class="block text-[11px] font-medium text-brand-muted mb-1"
-              >
-                Pilih Ekspedisi Kurir
-              </label>
-              <UiSelect
-                id="return-courier-select"
-                v-model="returnCourier"
-                :options="courierOptions"
-              />
-            </div>
-
-            <div>
-              <label
-                for="return-tracking-input"
-                class="block text-[11px] font-medium text-brand-muted mb-1"
-              >
-                Nomor Resi Paket
-              </label>
-              <UiInput
-                id="return-tracking-input"
-                v-model="returnTrackingNumber"
-                placeholder="Contoh: JNE0123456789"
-              />
-            </div>
-          </div>
-
-          <div class="flex justify-end pt-1">
-            <UiButton
-              size="sm"
-              variant="primary"
-              :loading="isSubmitting"
-              :disabled="!returnTrackingNumber || returnTrackingNumber.length < 5"
-              @click="handleSaveTracking"
-            >
-              Simpan Nomor Resi
-            </UiButton>
-          </div>
-        </div>
-      </div>
+      <!-- Jika Status: Approved -> Alamat Gudang & Input Resi Kirim Balik -->
+      <OrderReturnTrackingPanel
+        v-if="ticket.status === 'approved'"
+        :ticket="ticket"
+        :order-id="orderId"
+        @submitted="emit('refetch')"
+      />
     </div>
   </UiCard>
 </template>

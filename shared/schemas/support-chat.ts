@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pgUuidSchema } from '../utils/uuid'
 
 export const supportSenderTypeSchema = z.enum(['customer', 'admin', 'system'], {
   message: 'Tipe pengirim pesan tidak valid',
@@ -23,7 +24,7 @@ export const sendSupportMessageSchema = z.object({
     .max(1000, 'Pesan maksimal 1000 karakter'),
   attachment_url: z.string().url('URL lampiran tidak valid').optional().nullable(),
   attachment_type: supportAttachmentTypeSchema.optional().nullable(),
-  attached_order_id: z.string().uuid('ID pesanan tidak valid').optional().nullable(),
+  attached_order_id: pgUuidSchema('ID pesanan tidak valid').optional().nullable(),
   attached_product_id: z
     .union([z.number().int().positive(), z.string().regex(/^\d+$/).transform(Number)])
     .optional()

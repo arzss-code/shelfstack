@@ -1,14 +1,14 @@
 import { defineEventHandler, getRouterParam, readBody, setResponseStatus } from 'h3'
-import { z } from 'zod'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { customerRefundRequestSchema } from '../../../../shared/schemas/refund-request'
+import { pgUuidSchema } from '../../../../shared/utils/uuid'
 import { requireUser } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
 import { createNotification } from '../../../utils/notifications'
 import { logger } from '../../../utils/logger'
 
-const uuidSchema = z.string().uuid('ID pesanan tidak valid')
+const uuidSchema = pgUuidSchema('ID pesanan tidak valid')
 
 export default defineEventHandler(async (event) => {
   const { user } = await requireUser(event)

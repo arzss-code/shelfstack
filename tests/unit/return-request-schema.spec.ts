@@ -1,17 +1,23 @@
 import { describe, it, expect } from 'vitest'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '~/types/database.types'
 import {
   createReturnRequestSchema,
   updateReturnTrackingSchema,
   adminReviewReturnRequestSchema,
   returnReasonTypeSchema,
   returnSolutionTypeSchema,
-  returnRequestStatusSchema,
 } from '../../shared/schemas/return-request'
 import {
-  checkReturnWindowEligibility,
+  ADMIN_REPLACEMENT_COURIER_OPTIONS,
+  RETURN_COURIER_OPTIONS,
   RETURN_REASON_LABELS,
-  RETURN_SOLUTION_LABELS,
   RETURN_STATUS_MAP,
+  isTerminalOrInactiveReturnStatus,
+} from '../../shared/utils/return-request'
+import {
+  checkReturnWindowEligibility,
+  rehydrateReturnProofUrls,
 } from '../../server/utils/return-request'
 
 describe('Return Request Schema Validation & Eligibility', () => {
@@ -138,9 +144,23 @@ describe('Return Request Schema Validation & Eligibility', () => {
       })
       expect(result.success).toBe(false)
     })
+
+    it('mewajibkan alasan penolakan minimal 10 karakter saat status rejected', () => {
+      const missingNotes = adminReviewReturnRequestSchema.safeParse({
+        status: 'rejected',
+        admin_notes: 'Ditolak',
+      })
+      expect(missingNotes.success).toBe(false)
+
+      const validReject = adminReviewReturnRequestSchema.safeParse({
+        status: 'rejected',
+        admin_notes: 'Segel garansi sudah rusak dan unit pernah dibongkar mandiri.',
+      })
+      expect(validReject.success).toBe(true)
+    })
   })
 
-  describe('checkReturnWindowEligibility Helper', () => {
+  describe('checkReturnWindowEligibility & Proof URL Rehydration', () => {
     it('menolak pesanan yang belum berstatus completed', () => {
       const result = checkReturnWindowEligibility({
         status: 'shipped',
@@ -169,6 +189,37 @@ describe('Return Request Schema Validation & Eligibility', () => {
       expect(result.isEligible).toBe(false)
       expect(result.reason).toContain('Jendela jaminan retur 7 hari')
     })
+
+    it('menjaga URL seed HTTPS non-storage dan menandatangani ulang URL return-proofs', async () => {
+      const fakeClient = {
+        storage: {
+          from: () => ({
+            getPublicUrl: (path: string) => ({
+              data: {
+                publicUrl: `https://demo.supabase.co/storage/v1/object/public/return-proofs/${path}`,
+              },
+            }),
+            createSignedUrl: async (path: string) => ({
+              data: {
+                signedUrl: `https://demo.supabase.co/storage/v1/object/sign/return-proofs/${path}?token=fresh`,
+              },
+              error: null,
+            }),
+          }),
+        },
+      } as unknown as SupabaseClient<Database>
+
+      const resolved = await rehydrateReturnProofUrls(fakeClient, [
+        'https://demo.supabase.co/storage/v1/object/sign/return-proofs/user1/proof.jpg?token=expired',
+        'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400',
+        'https://demo.supabase.co/storage/v1/object/sign/return-proofs/user1/../secret.jpg',
+      ])
+
+      expect(resolved).toEqual([
+        'https://demo.supabase.co/storage/v1/object/sign/return-proofs/user1/proof.jpg?token=fresh',
+        'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400',
+      ])
+    })
   })
 
   describe('Labels and Metadata Dictionaries', () => {
@@ -176,6 +227,11 @@ describe('Return Request Schema Validation & Eligibility', () => {
       expect(RETURN_REASON_LABELS.defective).toBe('Cacat Pabrik / Kendala Fungsi')
       expect(RETURN_REASON_LABELS.damaged_in_transit).toBe('Barang Rusak Saat Pengiriman')
       expect(RETURN_REASON_LABELS.wrong_item).toBe('Produk Tidak Sesuai / Salah Kirim')
+      expect(ADMIN_REPLACEMENT_COURIER_OPTIONS.length).toBeGreaterThanOrEqual(5)
+      expect(RETURN_COURIER_OPTIONS.some((c) => c.value === 'other')).toBe(true)
+      expect(isTerminalOrInactiveReturnStatus('rejected')).toBe(true)
+      expect(isTerminalOrInactiveReturnStatus('cancelled')).toBe(true)
+      expect(isTerminalOrInactiveReturnStatus('approved')).toBe(false)
     })
 
     it('memiliki metadata langkah alur untuk seluruh status retur', () => {

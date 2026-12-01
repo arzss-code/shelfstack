@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pgUuidSchema } from '../utils/uuid'
 
 export const reviewInputSchema = z.object({
   rating: z
@@ -11,8 +12,8 @@ export const reviewInputSchema = z.object({
     .trim()
     .min(10, 'Ulasan minimal 10 karakter.')
     .max(1000, 'Ulasan maksimal 1000 karakter.'),
-  order_id: z.string().uuid('ID pesanan tidak valid.'),
-  order_item_id: z.string().uuid('ID item pesanan tidak valid.').optional().nullable(),
+  order_id: pgUuidSchema('ID pesanan tidak valid.'),
+  order_item_id: pgUuidSchema('ID item pesanan tidak valid.').optional().nullable(),
 })
 
 export type ReviewInput = z.infer<typeof reviewInputSchema>

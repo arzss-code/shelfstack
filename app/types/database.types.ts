@@ -517,6 +517,7 @@ export type Database = {
           subtotal_cents: number
           cancellation_reason: string | null
           cancelled_at: string | null
+          completed_at: string | null
           courier_code: string | null
           courier_name: string | null
           created_at: string | null
@@ -547,6 +548,7 @@ export type Database = {
           subtotal_cents?: number
           cancellation_reason?: string | null
           cancelled_at?: string | null
+          completed_at?: string | null
           courier_code?: string | null
           courier_name?: string | null
           created_at?: string | null
@@ -577,6 +579,7 @@ export type Database = {
           subtotal_cents?: number
           cancellation_reason?: string | null
           cancelled_at?: string | null
+          completed_at?: string | null
           courier_code?: string | null
           courier_name?: string | null
           created_at?: string | null

@@ -7,7 +7,7 @@ import UiPagination from '~/components/ui/UiPagination.vue'
 import UiSortHeader from '~/components/ui/UiSortHeader.vue'
 import { useClientPagination } from '~/composables/useClientPagination'
 import { useClientTableSort } from '~/composables/useClientTableSort'
-import { RETURN_REASON_LABELS, RETURN_STATUS_MAP } from '~~/server/utils/return-request'
+import { RETURN_REASON_LABELS, RETURN_STATUS_MAP } from '~~/shared/utils/return-request'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 
 const props = withDefaults(
