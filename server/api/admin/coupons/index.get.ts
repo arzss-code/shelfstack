@@ -2,6 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { formatRupiah } from '~/utils/format'
 import { requireAdmin } from '../../../utils/auth'
+import { sanitizePostgrestSearchTerm } from '../../../utils/order-search'
 import { successResponse, errorResponse } from '../../../utils/response'
 import { parsePaginationParams, paginateFilteredArray } from '../../../utils/pagination'
 
@@ -24,7 +25,10 @@ export default defineEventHandler(async (event) => {
       .order('created_at', { ascending: false })
 
     if (search) {
-      dbQuery = dbQuery.or(`code.ilike.%${search}%,name.ilike.%${search}%`)
+      const safeSearch = sanitizePostgrestSearchTerm(search)
+      if (safeSearch) {
+        dbQuery = dbQuery.or(`code.ilike.%${safeSearch}%,name.ilike.%${safeSearch}%`)
+      }
     }
 
     if (discountType === 'percentage' || discountType === 'fixed') {

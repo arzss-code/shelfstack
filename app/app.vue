@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useThemeMode } from '~/composables/useThemeMode'
+import { useGlobalSeoDefaults } from '~/composables/useSiteSeo'
 
 const { initTheme } = useThemeMode()
+useGlobalSeoDefaults()
 
 onMounted(() => {
   initTheme()

@@ -12,8 +12,10 @@ import ProductFlashSaleBanner from '~/components/promotions/ProductFlashSaleBann
 import ProductShippingEstimator from '~/components/product/ProductShippingEstimator.vue'
 import UiEmptyState from '~/components/ui/UiEmptyState.vue'
 import UiSkeleton from '~/components/ui/UiSkeleton.vue'
+import { setResponseStatus } from 'h3'
 import { useRecentlyViewed } from '~/composables/useRecentlyViewed'
 import { useFlashSale } from '~/composables/useFlashSale'
+import { useProductDetailSeo } from '~/composables/useSiteSeo'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,62 +34,7 @@ const activeFlashDeal = computed(() => {
   return getDealForProduct(product.value.id)
 })
 
-useSeoMeta({
-  title: () =>
-    product.value ? `${product.value.name} - ShelfStack` : 'Detail Produk - ShelfStack',
-  description: () =>
-    product.value?.description || 'Beli produk berkualitas tinggi terkurasi resmi di ShelfStack.',
-  ogTitle: () => (product.value ? `${product.value.name} - ShelfStack` : 'Detail Produk'),
-  ogDescription: () =>
-    product.value?.description || 'Beli produk berkualitas tinggi terkurasi resmi di ShelfStack.',
-  ogImage: () => product.value?.image_url || undefined,
-})
-
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: computed(() => {
-        if (!product.value) return ''
-        const schema = {
-          '@context': 'https://schema.org/',
-          '@type': 'Product',
-          name: product.value.name,
-          image: product.value.image_url ? [product.value.image_url] : [],
-          description: product.value.description || 'Produk terkurasi resmi ShelfStack.',
-          sku: `SKU-${product.value.id}`,
-          brand: {
-            '@type': 'Brand',
-            name: 'ShelfStack',
-          },
-          offers: {
-            '@type': 'Offer',
-            url: `https://shelfstack.atsiilaarya.me/product/${product.value.slug || product.value.id}`,
-            priceCurrency: 'IDR',
-            price: product.value.price,
-            availability:
-              product.value.stock > 0
-                ? 'https://schema.org/InStock'
-                : 'https://schema.org/OutOfStock',
-            itemCondition: 'https://schema.org/NewCondition',
-          },
-          ...(product.value.rating
-            ? {
-                aggregateRating: {
-                  '@type': 'AggregateRating',
-                  ratingValue: product.value.rating,
-                  reviewCount: product.value.review_count || 1,
-                  bestRating: 5,
-                  worstRating: 1,
-                },
-              }
-            : {}),
-        }
-        return JSON.stringify(schema)
-      }),
-    },
-  ],
-})
+useProductDetailSeo(product, activeFlashDeal, loading)
 
 const param = computed(
   () => (route.params.id || (route.params as Record<string, string>).slug) as string,
@@ -109,6 +56,15 @@ const { data: asyncProduct } = await useAsyncData(
 if (asyncProduct.value) {
   product.value = asyncProduct.value
   loading.value = false
+  if (import.meta.server && /^\d+$/.test(param.value) && asyncProduct.value.slug) {
+    await navigateTo(`/product/${asyncProduct.value.slug}`, { redirectCode: 301 })
+  }
+} else if (import.meta.server) {
+  loading.value = false
+  const reqEvent = useRequestEvent()
+  if (reqEvent) {
+    setResponseStatus(reqEvent, 404)
+  }
 }
 
 watch(

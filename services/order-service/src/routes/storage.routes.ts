@@ -1,10 +1,10 @@
-import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
-import { config } from '../config.js'
 import {
   scheduleAvatarCleanupJob,
   validateOwnedAvatarPath,
 } from '../queues/avatar-cleanup.queue.js'
+import { checkInternalAuth } from '../utils/internal-auth.js'
 
 const avatarCleanupBodySchema = z.object({
   user_id: z
@@ -16,23 +16,6 @@ const avatarCleanupBodySchema = z.object({
 })
 
 export const storageRoutes: FastifyPluginAsync = async (app) => {
-  const checkInternalAuth = (request: FastifyRequest, reply: FastifyReply): boolean => {
-    const secret = config.INTERNAL_SERVICE_KEY || process.env.INTERNAL_SERVICE_KEY
-    if (secret) {
-      const headerSecret = request.headers['x-internal-secret']
-      if (typeof headerSecret !== 'string' || headerSecret !== secret) {
-        void reply.status(403).send({
-          status: 'error',
-          message: 'Akses ditolak. Header x-internal-secret tidak valid.',
-          data: null,
-          errors: null,
-        })
-        return false
-      }
-    }
-    return true
-  }
-
   app.post(
     '/api/v1/storage/avatar-cleanup',
     {

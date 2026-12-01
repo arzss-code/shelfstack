@@ -210,6 +210,7 @@ export function useAdminProducts() {
           file,
           stock,
           categoryId,
+          editingProduct.value.image_url ?? null,
         )
         toast.show({ title: 'Berhasil', message: 'Produk berhasil diperbarui.', tone: 'success' })
       } else {

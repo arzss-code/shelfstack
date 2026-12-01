@@ -6,7 +6,6 @@ import { useWishlistStore } from '~/features/wishlist/stores/wishlist'
 import { useNotificationStore } from '~/features/notifications/stores/notifications'
 import { useUiConfirm } from '~/composables/useUiConfirm'
 import { useUserVouchers } from '~/composables/useUserVouchers'
-import { useLoyaltyPoints } from '~/composables/useLoyaltyPoints'
 
 const route = useRoute()
 const { user, profile, signOut } = useAuth()
@@ -14,7 +13,6 @@ const wishlistStore = useWishlistStore()
 const cartStore = useCartStore()
 const notificationStore = useNotificationStore()
 const { activeCount: activeVoucherCount } = useUserVouchers()
-const { balanceCoins } = useLoyaltyPoints()
 const confirm = useUiConfirm()
 
 const displayName = computed(

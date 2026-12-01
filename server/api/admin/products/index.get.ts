@@ -2,6 +2,7 @@ import { H3Error } from 'h3'
 import { z } from 'zod'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { sanitizePostgrestSearchTerm } from '../../../utils/order-search'
 import { requireAdmin } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
 import { parsePaginationParams, buildPaginationMeta } from '../../../utils/pagination'
@@ -43,7 +44,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (search) {
-      const safeKeyword = search.replace(/[%_]/g, '')
+      const safeKeyword = sanitizePostgrestSearchTerm(search)
       if (safeKeyword) {
         dbQuery = dbQuery.or(`name.ilike.%${safeKeyword}%,sku.ilike.%${safeKeyword}%`)
       }

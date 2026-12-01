@@ -2,6 +2,7 @@ import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { requireUser } from '../../utils/auth'
 import { removeOwnedAvatar } from '../../utils/avatar-storage'
+import { detectImageMagicBytes } from '../../utils/file-signature'
 import { errorResponse, successResponse } from '../../utils/response'
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -31,9 +32,9 @@ export default defineEventHandler(async (event) => {
     )
   }
 
-  // Validasi MIME type
-  const mimeType = filePart.type?.toLowerCase() || 'image/jpeg'
-  if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+  // Validasi MIME type & magic bytes fisik
+  const declaredMime = filePart.type?.toLowerCase() || ''
+  if (declaredMime && !ALLOWED_MIME_TYPES.includes(declaredMime)) {
     return errorResponse(
       event,
       'Format file tidak didukung. Harap unggah foto dengan format JPG, PNG, atau WEBP.',
@@ -41,6 +42,18 @@ export default defineEventHandler(async (event) => {
       400,
     )
   }
+
+  const detectedMime = detectImageMagicBytes(filePart.data)
+  if (!detectedMime || !ALLOWED_MIME_TYPES.includes(detectedMime)) {
+    return errorResponse(
+      event,
+      'Konten berkas tidak valid. Pastikan file benar-benar gambar JPG, PNG, atau WEBP asli.',
+      null,
+      400,
+    )
+  }
+
+  const mimeType = detectedMime
 
   // Ekstensi berkas
   let ext = 'jpg'

@@ -73,10 +73,18 @@ export default defineEventHandler(async (event) => {
     }
 
     const returnsList = rawReturns || []
+    let targetRows = returnsList
+    let preSlicedPagination: ReturnType<typeof paginateFilteredArray>['pagination'] | null = null
 
-    // 2. Ambil metadata orders dan profiles terkait
-    const orderIds = [...new Set(returnsList.map((r) => r.order_id))]
-    const userIds = [...new Set(returnsList.map((r) => r.user_id))]
+    if (!searchQuery) {
+      const sliced = paginateFilteredArray(returnsList, page, limit)
+      targetRows = sliced.items
+      preSlicedPagination = sliced.pagination
+    }
+
+    // 2. Ambil metadata orders dan profiles hanya untuk baris kandidat yang relevan
+    const orderIds = [...new Set(targetRows.map((r) => r.order_id))]
+    const userIds = [...new Set(targetRows.map((r) => r.user_id))]
 
     const orderMap = new Map<string, { order_number?: string; total_cents?: number }>()
     if (orderIds.length > 0) {
@@ -105,24 +113,20 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // 3. Format hasil return requests + tanda tangani ulang URL bukti retur privat
-    let formattedList: ReturnRequestItem[] = await Promise.all(
-      returnsList.map(async (r) => {
-        const ord = orderMap.get(r.order_id)
-        const signedUrls = await rehydrateReturnProofUrls(client, r.proof_image_urls)
-        return {
-          ...r,
-          proof_image_urls: signedUrls,
-          order_number: ord?.order_number || `ORD-${r.order_id.slice(0, 8).toUpperCase()}`,
-          total_price_cents: ord?.total_cents ?? r.refund_amount_cents ?? 0,
-          customer_name: profileMap.get(r.user_id) || 'Pelanggan ShelfStack',
-        } as ReturnRequestItem
-      }),
-    )
+    // 3. Enrich teks dahulu tanpa menandatangani URL bukti retur untuk seluruh dataset
+    let candidateItems: ReturnRequestItem[] = targetRows.map((r) => {
+      const ord = orderMap.get(r.order_id)
+      return {
+        ...r,
+        order_number: ord?.order_number || `ORD-${r.order_id.slice(0, 8).toUpperCase()}`,
+        total_price_cents: ord?.total_cents ?? r.refund_amount_cents ?? 0,
+        customer_name: profileMap.get(r.user_id) || 'Pelanggan ShelfStack',
+      } as ReturnRequestItem
+    })
 
     // 4. Filter pencarian teks di server sesudah pengayaan nama pemohon & nomor pesanan
     if (searchQuery) {
-      formattedList = formattedList.filter(
+      candidateItems = candidateItems.filter(
         (item) =>
           item.order_number?.toLowerCase().includes(searchQuery) ||
           item.customer_name?.toLowerCase().includes(searchQuery) ||
@@ -147,7 +151,17 @@ export default defineEventHandler(async (event) => {
       rejected: allMetricsData?.filter((m) => m.status === 'rejected').length || 0,
     }
 
-    const { items: pagedReturns, pagination } = paginateFilteredArray(formattedList, page, limit)
+    const { items: pageSlice, pagination } = preSlicedPagination
+      ? { items: candidateItems, pagination: preSlicedPagination }
+      : paginateFilteredArray(candidateItems, page, limit)
+
+    // 6. Tanda tangani URL bukti retur privat hanya untuk halaman aktif (O(limit * 3))
+    const pagedReturns: ReturnRequestItem[] = await Promise.all(
+      pageSlice.map(async (item) => ({
+        ...item,
+        proof_image_urls: await rehydrateReturnProofUrls(client, item.proof_image_urls),
+      })),
+    )
 
     return successResponse('Daftar retur berhasil dimuat', {
       metrics,

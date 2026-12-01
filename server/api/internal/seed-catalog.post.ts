@@ -1,6 +1,8 @@
-import { defineEventHandler } from 'h3'
+import { timingSafeEqual } from 'node:crypto'
+import { defineEventHandler, getHeader } from 'h3'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { requireAdmin } from '../../utils/auth'
 import { successResponse, errorResponse } from '../../utils/response'
 import {
   CURATED_PRODUCTS,
@@ -9,10 +11,29 @@ import {
   CURATED_REVIEWS,
 } from '../../utils/seed-catalog-data'
 
+function hasValidInternalSecret(
+  eventSecret: string | undefined,
+  configuredSecret: string,
+): boolean {
+  if (!eventSecret || !configuredSecret) return false
+  const a = Buffer.from(eventSecret)
+  const b = Buffer.from(configuredSecret)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
 export default defineEventHandler(async (event) => {
   // Hanya izinkan dieksekusi di dev server atau lingkungan internal
   if (process.env.NODE_ENV === 'production' && !import.meta.dev) {
     return errorResponse(event, 'Forbidden in production', null, 403)
+  }
+
+  const config = useRuntimeConfig(event)
+  const configuredSecret =
+    typeof config.internalServiceKey === 'string' ? config.internalServiceKey.trim() : ''
+  const suppliedSecret = getHeader(event, 'x-internal-secret')?.trim()
+
+  if (!hasValidInternalSecret(suppliedSecret, configuredSecret)) {
+    await requireAdmin(event)
   }
 
   const client = serverSupabaseServiceRole<Database>(event)

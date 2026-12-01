@@ -6,7 +6,13 @@ import type {
 
 export function sanitizeInstantSearchKeyword(raw: string): string {
   if (!raw) return ''
-  return raw.trim().slice(0, 60).replace(/[%_]/g, '\\$&')
+  return raw
+    .trim()
+    .slice(0, 60)
+    .replace(/[,().*\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[%_]/g, '\\$&')
 }
 
 export function isValidInstantSearchQuery(q: string | null | undefined): boolean {

@@ -6,6 +6,7 @@ import {
   type ReturnRequestStatus,
 } from '../../../../../shared/schemas/return-request'
 import { requireAdmin } from '../../../../utils/auth'
+import { pgUuidSchema } from '../../../../../shared/utils/uuid'
 import { errorResponse, successResponse } from '../../../../utils/response'
 import { createNotification } from '../../../../utils/notifications'
 import { rehydrateReturnProofUrls } from '../../../../utils/return-request'
@@ -20,10 +21,13 @@ export default defineEventHandler(async (event) => {
     await requireAdmin(event)
     const client = serverSupabaseServiceRole<Database>(event)
 
-    const returnId = getRouterParam(event, 'id')
-    if (!returnId) {
+    const returnIdCheck = pgUuidSchema('ID tiket retur tidak valid').safeParse(
+      getRouterParam(event, 'id') || '',
+    )
+    if (!returnIdCheck.success) {
       return errorResponse(event, 'ID tiket retur tidak valid', null, 400)
     }
+    const returnId = returnIdCheck.data
 
     const body = await readBody(event)
     const parseResult = adminReviewReturnRequestSchema.safeParse(body)
@@ -93,7 +97,7 @@ export default defineEventHandler(async (event) => {
         return errorResponse(event, 'Akses ditolak', null, 403)
       }
       if (msg.includes('INVALID_RETURN_')) {
-        return errorResponse(event, msg, rpcError, 409)
+        return errorResponse(event, msg, null, 409)
       }
       return errorResponse(event, 'Gagal memperbarui status tiket retur', msg, 500)
     }

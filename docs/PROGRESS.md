@@ -6,8 +6,8 @@
 
 ## 📌 Status Terkini
 
-- **Pekerjaan aktif:** Branch `chore/release-beta-37` di atas `develop` (`v1.1.0-beta.37` setelah PR `#130` redesign storefront & PR `#131` video showcase Veo pada `AuthCard.vue` ter-merge ke `develop`).
-- **Versi rilis aktif:** `v1.1.0-beta.37` (sinkron pada `version.json`, `package.json`, dan `CHANGELOG.md`).
+- **Pekerjaan aktif:** Branch `fix/audit-security-seo` di atas `develop` untuk menuntaskan seluruh temuan audit pra-rilis (keamanan CSP/API/microservice, integritas refund & pagination admin, SEO canonical/404/JSON-LD, pembersihan dead dependencies, dan template otomasi GitHub Release `.github/release.yml` + `.github/workflows/release.yml`).
+- **Versi rilis aktif:** `v1.1.0-beta.37` (sinkron pada `version.json`, `package.json`, dan `CHANGELOG.md`; menunggu konfirmasi rilis tag baru dari pemilik repositori).
 - **Quality Gate Terkini (2026-11-30):** `pnpm lint` EXIT 0 · `nuxi typecheck` EXIT 0 · `vitest run` 158 file / 1.502 test lolos 100% · `pnpm build` EXIT 0 (`Nuxt 4.6.4`) · Playwright suite CI lengkap + `a11y.spec.ts` (Light & Dark 0 violation & 0 SSR hydration mismatch) lolos di GitHub Actions PR `#131`.
 - **Keputusan Arsitektur:**
   - Model Bisnis: **Single-Vendor E-Commerce** (ShelfStack sebagai penjual kurasi resmi)

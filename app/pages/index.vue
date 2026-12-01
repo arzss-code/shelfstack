@@ -1,36 +1,77 @@
 <script setup lang="ts">
 import { useProductStore } from '~/features/products/stores/product'
 import { sanitizeUserErrorMessage } from '~/utils/error-message'
+import { buildCanonicalUrl } from '~/composables/useSiteSeo'
+
+const config = useRuntimeConfig()
+const siteUrl = computed(
+  () => (config.public?.siteUrl as string) || 'https://shelfstack.atsiilaarya.me',
+)
 
 useSeoMeta({
   title: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
   description:
     'ShelfStack: Toko online kebutuhan kerja, rumah tangga, audio studio, dan furnitur minimalis modern. Belanja aman, original, dan bergaransi.',
+  ogTitle: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
+  ogDescription:
+    'ShelfStack: Toko online kebutuhan kerja, rumah tangga, audio studio, dan furnitur minimalis modern. Belanja aman, original, dan bergaransi.',
+  ogUrl: () => buildCanonicalUrl(siteUrl.value, '/'),
+})
+
+useHead({
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: computed(() =>
+        JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'ShelfStack',
+          url: buildCanonicalUrl(siteUrl.value, '/'),
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: `${buildCanonicalUrl(siteUrl.value, '/katalog')}?q={search_term_string}`,
+            },
+            'query-input': 'required name=search_term_string',
+          },
+        }),
+      ),
+    },
+  ],
 })
 
 const productStore = useProductStore()
 const toast = useUiToast()
 
-const featured = computed(() => {
-  const list = productStore.products
-  return list.length >= 8 ? list.slice(4, 8) : list.slice(0, 4)
+const { error: loadError } = await useAsyncData('home-featured-products', async () => {
+  if (productStore.products.length > 0) return productStore.products
+  if (typeof productStore.fetchAllProducts === 'function') {
+    await productStore.fetchAllProducts()
+  } else {
+    await productStore.fetchProducts()
+  }
+  return productStore.products
 })
 
-onMounted(async () => {
-  try {
-    if (typeof productStore.fetchAllProducts === 'function') {
-      await productStore.fetchAllProducts()
-    } else {
-      await productStore.fetchProducts()
-    }
-  } catch (error: unknown) {
+onMounted(() => {
+  if (loadError.value) {
     toast.add({
       severity: 'error',
       summary: 'Gagal Memuat Produk',
-      detail: sanitizeUserErrorMessage(error, 'Daftar produk belum dapat dimuat saat ini.'),
+      detail: sanitizeUserErrorMessage(
+        loadError.value,
+        'Daftar produk belum dapat dimuat saat ini.',
+      ),
       life: 5000,
     })
   }
+})
+
+const featured = computed(() => {
+  const list = productStore.products
+  return list.length >= 8 ? list.slice(4, 8) : list.slice(0, 4)
 })
 </script>
 

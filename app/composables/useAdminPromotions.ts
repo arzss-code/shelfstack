@@ -1,6 +1,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import type { FlashDealAdminRow } from '~/components/admin/promotions/AdminFlashDealModal.vue'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
+import { useServerPagination } from '~/composables/useServerPagination'
 import type { AdminFlashDealStatusFilter } from '~~/shared/schemas/flash-deals'
 
 export interface ProductChoice {
@@ -32,10 +33,15 @@ export function useAdminPromotions() {
 
   const searchQuery = ref('')
   const statusFilter = ref<AdminFlashDealStatusFilter>('all')
-  const currentPage = ref(1)
-  const pageSize = ref(10)
-  const totalCount = ref(0)
-  const totalPages = ref(1)
+  const {
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
+    fetchFromFirstPage,
+    setPageSize,
+    applyPagination,
+  } = useServerPagination(() => fetchDeals(), 10)
   const counts = ref<FlashDealStatusCounts>({
     total: 0,
     active: 0,
@@ -56,14 +62,6 @@ export function useAdminPromotions() {
     Boolean(searchQuery.value.trim() || statusFilter.value !== 'all'),
   )
 
-  const fetchFromFirstPage = () => {
-    if (currentPage.value !== 1) {
-      currentPage.value = 1
-      return
-    }
-    void fetchDeals()
-  }
-
   const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
     searchQuery,
     fetchFromFirstPage,
@@ -72,7 +70,7 @@ export function useAdminPromotions() {
   async function fetchProductsChoices() {
     try {
       const productsRes = await $fetch<{ data: ProductChoice[] }>('/api/products', {
-        params: { limit: 100 },
+        params: { page: 1, limit: 100 },
       })
       products.value = productsRes.data || []
     } catch {
@@ -103,10 +101,7 @@ export function useAdminPromotions() {
         if (!isCurrent()) return
         deals.value = dealsRes.data?.deals || []
         if (dealsRes.data?.counts) counts.value = dealsRes.data.counts
-        if (dealsRes.data?.pagination) {
-          totalCount.value = dealsRes.data.pagination.total
-          totalPages.value = dealsRes.data.pagination.totalPages
-        }
+        applyPagination(dealsRes.data?.pagination)
       },
       (err) => {
         const e = err as { data?: { message?: string }; message?: string }
@@ -128,19 +123,8 @@ export function useAdminPromotions() {
     }
   }
 
-  function setPageSize(nextSize: number) {
-    const safe = Math.min(100, Math.max(1, nextSize))
-    if (safe === pageSize.value) return
-    pageSize.value = safe
-    fetchFromFirstPage()
-  }
-
   watch(statusFilter, () => {
     fetchFromFirstPage()
-  })
-
-  watch(currentPage, () => {
-    void fetchDeals()
   })
 
   function openCreate() {

@@ -228,12 +228,13 @@ describe('Audit Remediation: Storage Privacy, Rate-Limit Proxy, & Transactional 
 
   describe('3. Atomic Return Review RPC Handler & Corrective Migration Invariants', () => {
     it('invokes admin_review_return_request RPC and maps RETURN_NOT_FOUND to 404', async () => {
-      edges.routerParam.mockReturnValue('ret-uuid-1')
+      const returnUuid = '11111111-1111-4111-8111-111111111199'
+      edges.routerParam.mockReturnValue(returnUuid)
       edges.readBody.mockResolvedValue({ status: 'completed', restock_inventory: true })
 
       const rpc = vi.fn().mockResolvedValueOnce({
         data: {
-          id: 'ret-uuid-1',
+          id: returnUuid,
           order_id: orderId,
           user_id: customerId,
           status: 'completed',
@@ -248,7 +249,7 @@ describe('Audit Remediation: Storage Privacy, Rate-Limit Proxy, & Transactional 
       expect(res.status).toBe('success')
       expect(res.data.status).toBe('completed')
       expect(rpc).toHaveBeenCalledWith('admin_review_return_request', {
-        p_return_id: 'ret-uuid-1',
+        p_return_id: returnUuid,
         p_status: 'completed',
         p_admin_notes: null,
         p_replacement_courier: null,

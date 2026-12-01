@@ -3,6 +3,8 @@
  * Mengisolasi logika pencarian ID kandidat dan evaluasi status rekonsiliasi refund Midtrans.
  */
 
+import { extractBaseOrderId } from './midtrans'
+
 export interface CandidateLookupParams {
   orderId: string
   bodyOrderId?: string | null
@@ -10,14 +12,25 @@ export interface CandidateLookupParams {
   gatewayTransactionId?: string | null
 }
 
+const SAFE_LOOKUP_ID_REGEX = /^[0-9a-f-]+(-R[A-Za-z0-9_-]+)?$/i
+
 /**
  * Menyusun daftar ID kandidat unik untuk pencarian status di gateway pembayaran.
+ * Hanya mengizinkan bodyOrderId dari client jika base order UUID cocok dengan order.id.
  */
 export function resolveCandidateLookupIds(params: CandidateLookupParams): string[] {
   const candidateOrderIds: string[] = [params.orderId]
 
-  if (params.bodyOrderId && !candidateOrderIds.includes(params.bodyOrderId)) {
-    candidateOrderIds.unshift(params.bodyOrderId)
+  if (typeof params.bodyOrderId === 'string') {
+    const trimmed = params.bodyOrderId.trim()
+    if (
+      trimmed &&
+      SAFE_LOOKUP_ID_REGEX.test(trimmed) &&
+      extractBaseOrderId(trimmed) === params.orderId &&
+      !candidateOrderIds.includes(trimmed)
+    ) {
+      candidateOrderIds.unshift(trimmed)
+    }
   }
   if (params.orderMidtransId && !candidateOrderIds.includes(params.orderMidtransId)) {
     candidateOrderIds.push(params.orderMidtransId)
@@ -167,4 +180,35 @@ export function evaluateRefundReconciliation(
       ? 'Refund telah diterima oleh gateway dan sedang menunggu konfirmasi bank (bank_confirmed_at)'
       : 'Status refund masih dalam proses verifikasi oleh Payment Gateway',
   }
+}
+
+export function validateGatewayPaymentPayload(
+  midtransData: Record<string, unknown>,
+  expectedOrderId: string,
+  expectedTotalCents: number,
+): { ok: true } | { ok: false; reason: 'order_mismatch' | 'amount_mismatch'; message: string } {
+  const gatewayOrderIdRaw =
+    typeof midtransData.order_id === 'string' ? midtransData.order_id.trim() : ''
+  if (!gatewayOrderIdRaw || extractBaseOrderId(gatewayOrderIdRaw) !== expectedOrderId) {
+    return {
+      ok: false,
+      reason: 'order_mismatch',
+      message: 'Identitas transaksi payment gateway tidak cocok dengan pesanan ini.',
+    }
+  }
+
+  const parsedGross = Number(midtransData.gross_amount)
+  if (
+    midtransData.gross_amount !== undefined &&
+    (!Number.isFinite(parsedGross) ||
+      Math.round(parsedGross * 100) !== Math.round(expectedTotalCents))
+  ) {
+    return {
+      ok: false,
+      reason: 'amount_mismatch',
+      message: 'Nominal pembayaran gateway tidak sesuai dengan total tagihan pesanan.',
+    }
+  }
+
+  return { ok: true }
 }

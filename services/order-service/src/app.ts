@@ -54,8 +54,13 @@ export async function buildApp(): Promise<FastifyInstance> {
   })
 
   // 3. Plugins
+  const allowedOrigins = (process.env.ORDER_SERVICE_CORS_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+
   await app.register(cors, {
-    origin: true,
+    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
   })
 
   // 4. Global Error Handler

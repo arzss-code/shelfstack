@@ -24,9 +24,16 @@ export function verifyMidtransSignature({
   }
 
   const payload = `${orderId}${statusCode}${grossAmount}${serverKey}`
-  const computedHash = crypto.createHash('sha512').update(payload).digest('hex')
+  const computedHash = crypto.createHash('sha512').update(payload).digest('hex').toLowerCase()
+  const receivedHash = signatureKey.trim().toLowerCase()
 
-  return computedHash.toLowerCase() === signatureKey.toLowerCase()
+  const computedBuf = Buffer.from(computedHash, 'utf8')
+  const receivedBuf = Buffer.from(receivedHash, 'utf8')
+  if (computedBuf.length !== receivedBuf.length) {
+    return false
+  }
+
+  return crypto.timingSafeEqual(computedBuf, receivedBuf)
 }
 
 /**

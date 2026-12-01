@@ -7,7 +7,9 @@ import UiEmptyState from '~/components/ui/UiEmptyState.vue'
 import ProductList from '~/features/products/components/ProductList.vue'
 import ProductCompactList from '~/features/products/components/ProductCompactList.vue'
 import CategoryToolbar from '~/components/category/CategoryToolbar.vue'
+import { setResponseStatus } from 'h3'
 import { CATEGORY_SORT_OPTIONS, useCategoryPage } from '~/composables/useCategoryPage'
+import { useCanonicalPathOverride } from '~/composables/useSiteSeo'
 
 const {
   slug,
@@ -59,7 +61,17 @@ useSeoMeta({
   ogTitle: () => pageTitle.value,
   ogDescription: () => pageDescription.value,
   ogImage: () => currentCategory.value?.image_url || '/logo.svg',
+  robots: () => (!currentCategory.value ? 'noindex, nofollow' : 'index, follow'),
 })
+
+useCanonicalPathOverride(() => (currentCategory.value ? `/c/${currentCategory.value.slug}` : null))
+
+if (import.meta.server && !currentCategory.value) {
+  const reqEvent = useRequestEvent()
+  if (reqEvent) {
+    setResponseStatus(reqEvent, 404)
+  }
+}
 
 function onExploreCatalog() {
   return navigateTo('/katalog')

@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyPluginAsync } from 'fastify'
 import { z } from 'zod'
 import { config } from '../config.js'
 import {
@@ -8,6 +8,7 @@ import {
   scheduleOrderExpiryJob,
 } from '../queues/order-expiry.queue.js'
 import { processPaymentWebhook } from '../services/supabase.service.js'
+import { checkInternalAuth } from '../utils/internal-auth.js'
 import {
   extractBaseOrderId,
   mapMidtransStatus,
@@ -100,6 +101,16 @@ export const orderRoutes: FastifyPluginAsync = async (app) => {
       }
 
       // 2. Map Midtrans status to canonical order target status
+      const rawStatus = payload.transaction_status.toLowerCase()
+      if (rawStatus === 'refund' || rawStatus === 'partial_refund') {
+        return reply.status(200).send({
+          status: 'success',
+          message:
+            'Notifikasi refund diteruskan ke handler Nitro utama; order-service tidak memutasi status pembayaran menjadi pending.',
+          data: { ignored: true, transaction_status: payload.transaction_status },
+        })
+      }
+
       const targetStatus = mapMidtransStatus(payload.transaction_status, payload.fraud_status)
 
       // 3. Execute atomic state transition RPC in PostgreSQL
@@ -128,23 +139,6 @@ export const orderRoutes: FastifyPluginAsync = async (app) => {
       }
     },
   )
-
-  const checkInternalAuth = (request: FastifyRequest, reply: FastifyReply): boolean => {
-    const secret = config.INTERNAL_SERVICE_KEY || process.env.INTERNAL_SERVICE_KEY
-    if (secret) {
-      const headerSecret = request.headers['x-internal-secret']
-      if (typeof headerSecret !== 'string' || headerSecret !== secret) {
-        void reply.status(403).send({
-          status: 'error',
-          message: 'Akses ditolak. Header x-internal-secret tidak valid.',
-          data: null,
-          errors: null,
-        })
-        return false
-      }
-    }
-    return true
-  }
 
   // 4. Internal endpoint: schedule per-order delayed BullMQ expiry job on checkout
   app.post(

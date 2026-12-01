@@ -2,16 +2,19 @@ import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/serve
 import type { Database } from '~/types/database.types'
 import { requireAdmin } from '../../../../utils/auth'
 import { errorResponse, successResponse } from '../../../../utils/response'
+import { pgUuidSchema } from '../../../../../shared/utils/uuid'
 import { formatRupiah } from '../../../../../app/utils/format'
 import type { Customer360Detail, Customer360RecentOrder } from '~~/shared/types/admin-crm'
 
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
 
-  const userId = getRouterParam(event, 'id')
-  if (!userId) {
-    return errorResponse(event, 'ID pengguna wajib disertakan', null, 400)
+  const rawUserId = getRouterParam(event, 'id')
+  const parsedUserId = pgUuidSchema('ID pelanggan tidak valid').safeParse(rawUserId)
+  if (!parsedUserId.success) {
+    return errorResponse(event, 'ID pelanggan tidak valid', null, 400)
   }
+  const userId = parsedUserId.data
 
   const client = await serverSupabaseClient<Database>(event)
 

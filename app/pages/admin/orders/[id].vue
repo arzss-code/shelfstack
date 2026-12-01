@@ -14,6 +14,7 @@ import AdminRejectRefundModal from '~/features/orders/components/AdminRejectRefu
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
+  key: (route) => route.fullPath,
 })
 
 const route = useRoute()

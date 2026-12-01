@@ -18,7 +18,10 @@ import { useOrderDetail } from '~/composables/useOrderDetail'
 import { useUiConfirm } from '~/composables/useUiConfirm'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 
-definePageMeta({ middleware: 'auth' })
+definePageMeta({
+  middleware: 'auth',
+  key: (route) => route.fullPath,
+})
 
 const route = useRoute()
 const orderId = route.params.id as string

@@ -122,7 +122,7 @@ export default defineNuxtConfig({
         ],
         'script-src': [
           "'self'",
-          "'unsafe-inline'",
+          "'nonce-{{nonce}}'",
           'https://app.sandbox.midtrans.com',
           'https://app.midtrans.com',
           'https://*.midtrans.com',
@@ -167,90 +167,41 @@ export default defineNuxtConfig({
         rateLimiter: false,
       },
     },
-    // Authentication endpoints: brute-force mitigation (E-08)
-    '/api/auth/**': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 5,
-          interval: 60000,
-        },
-      },
-    },
-    // Checkout & Order creation: prevent spamming orders (E-08)
-    '/api/orders': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 10,
-          interval: 60000,
-        },
-      },
-    },
-    // Instant search: throttle rapid autocomplete requests (E-08)
-    '/api/products/search-instant': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 30,
-          interval: 60000,
-        },
-      },
-    },
-    // Sensitive mutation endpoints: protected against abuse/fraud attempts
+    // Auth, checkout creation, & autocomplete use server/middleware/03.rate-limit.ts (per-method + Redis).
+    // Sensitive mutation & upload endpoints enforce per-IP rate limiting via ipHeader x-real-ip:
     '/api/orders/**/payment-token': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 30,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 30, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     '/api/orders/**/cancel': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 20,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 20, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     '/api/orders/**/refund': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 10,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 10, interval: 60000, ipHeader: 'x-real-ip' } },
+    },
+    '/api/orders/*/check-payment-status': {
+      security: { rateLimiter: { tokensPerInterval: 30, interval: 60000, ipHeader: 'x-real-ip' } },
+    },
+    '/api/orders/*/request-refund': {
+      security: { rateLimiter: { tokensPerInterval: 10, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     '/api/coupons/validate': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 20,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 20, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     '/api/returns/upload': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 10,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 10, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     '/api/support/upload': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 15,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 15, interval: 60000, ipHeader: 'x-real-ip' } },
+    },
+    '/api/account/avatar': {
+      security: { rateLimiter: { tokensPerInterval: 10, interval: 60000, ipHeader: 'x-real-ip' } },
+    },
+    '/api/contact': {
+      security: { rateLimiter: { tokensPerInterval: 10, interval: 60000, ipHeader: 'x-real-ip' } },
     },
     // Public tracking lookup: prevent IDOR enumeration and scraping
     '/api/tracking/**': {
-      security: {
-        rateLimiter: {
-          tokensPerInterval: 20,
-          interval: 60000,
-        },
-      },
+      security: { rateLimiter: { tokensPerInterval: 20, interval: 60000, ipHeader: 'x-real-ip' } },
     },
   },
 

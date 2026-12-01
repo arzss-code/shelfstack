@@ -2,6 +2,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '~/types/database.types'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
+import { useServerPagination } from '~/composables/useServerPagination'
 import { NO_FILTER } from '~/features/activities/utils/activity-filter'
 
 export interface ActivityLog {
@@ -32,10 +33,15 @@ export function useActivities() {
   const fromDate = ref('')
   const toDate = ref('')
 
-  const currentPage = ref(1)
-  const pageSize = ref(10)
-  const totalCount = ref(0)
-  const totalPages = ref(1)
+  const {
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
+    fetchFromFirstPage,
+    setPageSize,
+    applyPagination,
+  } = useServerPagination(() => fetchActivities(), 10)
 
   let channel: RealtimeChannel | null = null
 
@@ -48,14 +54,6 @@ export function useActivities() {
       toDate.value,
     ),
   )
-
-  const fetchFromFirstPage = () => {
-    if (currentPage.value !== 1) {
-      currentPage.value = 1
-      return
-    }
-    void fetchActivities()
-  }
 
   const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
     searchQuery,
@@ -88,10 +86,7 @@ export function useActivities() {
         if (!isCurrent()) return
         activities.value = res.data?.activities || []
         if (res.data?.entityTypes) availableEntities.value = res.data.entityTypes
-        if (res.data?.pagination) {
-          totalCount.value = res.data.pagination.total
-          totalPages.value = res.data.pagination.totalPages
-        }
+        applyPagination(res.data?.pagination)
       },
       (err) => {
         const e = err as { data?: { message?: string }; message?: string }
@@ -124,19 +119,8 @@ export function useActivities() {
     }
   }
 
-  const setPageSize = (nextSize: number) => {
-    const safe = Math.min(100, Math.max(1, nextSize))
-    if (safe === pageSize.value) return
-    pageSize.value = safe
-    fetchFromFirstPage()
-  }
-
   watch([selectedEntity, selectedAction], () => {
     fetchFromFirstPage()
-  })
-
-  watch(currentPage, () => {
-    void fetchActivities()
   })
 
   const subscribeToRealtime = () => {

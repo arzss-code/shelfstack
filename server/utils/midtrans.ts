@@ -118,7 +118,7 @@ export async function fetchMidtransTransactionStatus(
 
   try {
     const data = await $fetch<Record<string, unknown>>(
-      `${baseUrl}/${orderIdOrTransactionId}/status`,
+      `${baseUrl}/${encodeURIComponent(orderIdOrTransactionId)}/status`,
       {
         method: 'GET',
         headers: {

@@ -1,7 +1,10 @@
 import { defineEventHandler, getRouterParam, readBody, setResponseStatus } from 'h3'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
-import { customerRefundRequestSchema } from '../../../../shared/schemas/refund-request'
+import {
+  customerRefundRequestSchema,
+  isAdminRejectedRefund,
+} from '../../../../shared/schemas/refund-request'
 import { pgUuidSchema } from '../../../../shared/utils/uuid'
 import { requireUser } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
@@ -64,10 +67,7 @@ export default defineEventHandler(async (event) => {
     return successResponse('Pengajuan pembatalan & refund sudah tercatat', existingRefund)
   }
 
-  if (
-    existingRefund?.status === 'failed' &&
-    existingRefund.idempotency_key?.startsWith('cust-refund-req-')
-  ) {
+  if (isAdminRejectedRefund(existingRefund)) {
     return errorResponse(
       event,
       'Pengajuan pembatalan sebelumnya telah ditolak oleh Admin. Pesanan sedang diproses untuk pengiriman.',
@@ -92,6 +92,29 @@ export default defineEventHandler(async (event) => {
     .single()
 
   if (insertError) {
+    if (insertError.code === '23505') {
+      const { data: racedRefund } = await client
+        .from('refunds')
+        .select(
+          'id, order_id, status, amount_cents, reason, failure_reason, idempotency_key, created_at, updated_at',
+        )
+        .eq('order_id', order.id)
+        .eq('idempotency_key', `cust-refund-req-${order.id}`)
+        .maybeSingle()
+
+      if (racedRefund) {
+        if (isAdminRejectedRefund(racedRefund)) {
+          return errorResponse(
+            event,
+            'Pengajuan pembatalan sebelumnya telah ditolak oleh Admin. Pesanan sedang diproses untuk pengiriman.',
+            null,
+            409,
+          )
+        }
+        return successResponse('Pengajuan pembatalan & refund sudah tercatat', racedRefund)
+      }
+    }
+
     logger.error(
       '[CustomerRefundRequest] Gagal menyimpan pengajuan refund',
       { orderId: order.id },

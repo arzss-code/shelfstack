@@ -12,5 +12,10 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /checkout
 Disallow: /orders/
+Disallow: /account/
+Disallow: /wishlist
+Disallow: /cart
+Disallow: /notifications
+Disallow: /auth/
 
 Sitemap: https://shelfstack.atsiilaarya.me/sitemap.xml

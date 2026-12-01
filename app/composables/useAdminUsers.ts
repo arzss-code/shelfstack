@@ -6,6 +6,7 @@ import type {
   AdminCustomersResponse,
 } from '~~/shared/types/admin-crm'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
+import { useServerPagination } from '~/composables/useServerPagination'
 
 export function useAdminUsers() {
   const customers = ref<AdminCustomerSummary[]>([])
@@ -23,10 +24,15 @@ export function useAdminUsers() {
   const searchQuery = ref('')
   const selectedSegment = ref<AdminCustomerSegment>('all')
   const selectedSort = ref<'ltv_desc' | 'orders_desc' | 'latest' | 'name_asc'>('ltv_desc')
-  const currentPage = ref(1)
-  const totalPages = ref(1)
-  const totalCustomersCount = ref(0)
-  const itemsPerPage = ref(15)
+  const {
+    currentPage,
+    pageSize: itemsPerPage,
+    totalCount: totalCustomersCount,
+    totalPages,
+    fetchFromFirstPage,
+    setPageSize,
+    applyPagination,
+  } = useServerPagination(() => fetchCustomers(), 15)
 
   const segmentOptions = [
     { value: 'all', label: 'Semua Segmen' },
@@ -46,14 +52,6 @@ export function useAdminUsers() {
   const hasActiveFilters = computed(() =>
     Boolean(searchQuery.value.trim() || selectedSegment.value !== 'all'),
   )
-
-  const fetchFromFirstPage = () => {
-    if (currentPage.value !== 1) {
-      currentPage.value = 1
-      return
-    }
-    void fetchCustomers()
-  }
 
   const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
     searchQuery,
@@ -85,8 +83,7 @@ export function useAdminUsers() {
         if (!isCurrent()) return
         customers.value = res.customers || []
         metrics.value = res.metrics
-        totalPages.value = res.pagination.totalPages
-        totalCustomersCount.value = res.pagination.total
+        applyPagination(res.pagination)
       },
       (err) => {
         const e = err as { data?: { message?: string }; message?: string }
@@ -107,21 +104,6 @@ export function useAdminUsers() {
   watch([selectedSegment, selectedSort], () => {
     fetchFromFirstPage()
   })
-
-  watch(currentPage, () => {
-    void fetchCustomers()
-  })
-
-  const setPageSize = (nextSize: number) => {
-    const safe = Math.min(100, Math.max(1, nextSize))
-    if (safe === itemsPerPage.value) return
-    itemsPerPage.value = safe
-    if (currentPage.value === 1) {
-      fetchCustomers()
-    } else {
-      currentPage.value = 1
-    }
-  }
 
   onMounted(() => {
     fetchCustomers()

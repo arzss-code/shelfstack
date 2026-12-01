@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { Order, OrderRefundRequest } from '~/types/order'
 import { formatRupiah } from '~/utils/format'
+import {
+  formatRefundFailureReason,
+  isAdminRejectedRefund,
+  isGatewayRefundFailure,
+} from '~~/shared/schemas/refund-request'
 
 defineProps<{
   order: Order
@@ -72,7 +77,7 @@ const emit = defineEmits<{
 
   <!-- 2. Previously Rejected Request Audit Trail -->
   <section
-    v-else-if="refundRequest.status === 'failed'"
+    v-else-if="isAdminRejectedRefund(refundRequest)"
     data-testid="admin-refund-rejected-note"
     aria-label="Riwayat penolakan pengajuan refund"
     class="flex flex-col gap-1.5 rounded-card border border-brand-hair bg-brand-canvas-soft px-5 py-3.5 text-xs text-brand-muted sm:flex-row sm:items-center sm:justify-between"
@@ -81,7 +86,34 @@ const emit = defineEmits<{
       <p class="m-0 font-semibold text-brand-ink">Pengajuan Pembatalan Sebelumnya Ditolak Admin</p>
       <p class="m-0 truncate">
         Alasan:
-        {{ refundRequest.failure_reason || 'Pesanan tetap dilanjutkan ke proses pengiriman.' }}
+        {{
+          formatRefundFailureReason(refundRequest.failure_reason) ||
+          'Pesanan tetap dilanjutkan ke proses pengiriman.'
+        }}
+      </p>
+    </div>
+    <span class="shrink-0 tabular-nums text-[11px] text-brand-faint">
+      {{ formatDate(refundRequest.processed_at || refundRequest.updated_at) }}
+    </span>
+  </section>
+
+  <!-- 2b. Gateway failure retry notice -->
+  <section
+    v-else-if="
+      refundRequest.status === 'failed' && isGatewayRefundFailure(refundRequest.failure_reason)
+    "
+    data-testid="admin-refund-gateway-error-note"
+    aria-label="Kegagalan gateway pada percobaan refund sebelumnya"
+    class="flex flex-col gap-1.5 rounded-card border border-brand-warning-edge bg-brand-warning-tint px-5 py-3.5 text-xs text-brand-warning-text sm:flex-row sm:items-center sm:justify-between"
+  >
+    <div class="min-w-0 space-y-0.5">
+      <p class="m-0 font-semibold text-brand-ink">Percobaan Refund Gateway Sebelumnya Gagal</p>
+      <p class="m-0 truncate">
+        Kendala gateway:
+        {{
+          formatRefundFailureReason(refundRequest.failure_reason) ||
+          'Payment gateway tidak merespons. Admin dapat mencoba proses refund ulang.'
+        }}
       </p>
     </div>
     <span class="shrink-0 tabular-nums text-[11px] text-brand-faint">

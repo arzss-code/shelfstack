@@ -1,6 +1,8 @@
 import crypto from 'node:crypto'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { encodeGatewayRefundError } from '../../../../shared/schemas/refund-request'
+import { pgUuidSchema } from '../../../../shared/utils/uuid'
 import { executeMidtransRefund, type MidtransRefundResult } from '../../../utils/midtrans'
 import { logger } from '../../../utils/logger'
 import { metrics } from '../../../utils/metrics'
@@ -10,10 +12,11 @@ export default defineEventHandler(async (event) => {
   // 1. Authorization: Administrator Only
   await requireAdmin(event)
 
-  const orderId = getRouterParam(event, 'id')
-  if (!orderId) {
+  const idParsed = pgUuidSchema('ID pesanan tidak valid').safeParse(getRouterParam(event, 'id'))
+  if (!idParsed.success) {
     return errorResponse(event, 'ID pesanan tidak valid', null, 400)
   }
+  const orderId = idParsed.data
 
   const body = await readBody(event).catch(() => ({}))
   let reason = (body?.reason as string) || 'Permintaan refund oleh Administrator'
@@ -61,19 +64,19 @@ export default defineEventHandler(async (event) => {
     const errorMsg = attemptError.message || 'Gagal memulai proses refund'
 
     if (errorMsg.includes('ORDER_NOT_FOUND')) {
-      return errorResponse(event, 'Pesanan tidak ditemukan', attemptError, 404)
+      return errorResponse(event, 'Pesanan tidak ditemukan', null, 404)
     }
 
     if (errorMsg.includes('INVALID_ORDER_STATE_FOR_REFUND')) {
-      return errorResponse(event, errorMsg, attemptError, 409)
+      return errorResponse(event, errorMsg, null, 409)
     }
 
     if (errorMsg.includes('REFUND_ALREADY_IN_PROGRESS')) {
-      return errorResponse(event, errorMsg, attemptError, 409)
+      return errorResponse(event, errorMsg, null, 409)
     }
 
     if (errorMsg.includes('FORBIDDEN_NOT_ADMIN')) {
-      return errorResponse(event, 'Akses ditolak. Hanya admin.', attemptError, 403)
+      return errorResponse(event, 'Akses ditolak. Hanya admin.', null, 403)
     }
 
     return errorResponse(event, errorMsg, attemptError, 500)
@@ -145,7 +148,9 @@ export default defineEventHandler(async (event) => {
       p_refund_id: attempt.refund_id,
       p_success: false,
       p_gateway_refund_id: null,
-      p_failure_reason: gatewayResult.error || 'Refund ditolak oleh payment gateway',
+      p_failure_reason: encodeGatewayRefundError(
+        gatewayResult.error || 'Refund ditolak oleh payment gateway',
+      ),
     })
 
     const failureCode =
