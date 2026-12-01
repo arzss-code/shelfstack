@@ -8,9 +8,9 @@ import {
 import { requireAdmin } from '../../../../utils/auth'
 import { errorResponse, successResponse } from '../../../../utils/response'
 import { createNotification } from '../../../../utils/notifications'
-import { RETURN_STATUS_MAP } from '../../../../utils/return-request'
+import { rehydrateReturnProofUrls } from '../../../../utils/return-request'
+import { RETURN_STATUS_MAP } from '../../../../../shared/utils/return-request'
 import { insertActivityLogWithDevice } from '../../../../utils/activity-log'
-import { rehydratePrivateStorageUrl } from '../../../../utils/private-storage'
 import { logger } from '../../../../utils/logger'
 
 type ReturnRequestRow = Database['public']['Tables']['return_requests']['Row']
@@ -36,6 +36,42 @@ export default defineEventHandler(async (event) => {
       )
     }
     const payload = parseResult.data
+
+    // Pastikan tiket tukar unit menyertakan kurir dan resi unit baru sebelum diselesaikan
+    if (payload.status === 'completed') {
+      const returnTable = client.from('return_requests') as unknown as {
+        select?: (...args: unknown[]) => unknown
+      }
+      if (typeof returnTable?.select === 'function') {
+        const { data: existingTicket } = await client
+          .from('return_requests')
+          .select('solution_type, replacement_courier, replacement_tracking_number')
+          .eq('id', returnId)
+          .is('deleted_at', null)
+          .maybeSingle()
+
+        if (existingTicket?.solution_type === 'replacement') {
+          const finalCourier = (
+            payload.replacement_courier ||
+            existingTicket.replacement_courier ||
+            ''
+          ).trim()
+          const finalTracking = (
+            payload.replacement_tracking_number ||
+            existingTicket.replacement_tracking_number ||
+            ''
+          ).trim()
+          if (finalCourier.length < 2 || finalTracking.length < 5) {
+            return errorResponse(
+              event,
+              'Kurir pengganti dan nomor resi unit baru (minimal 5 karakter) wajib diisi untuk menyelesaikan penukaran unit.',
+              null,
+              400,
+            )
+          }
+        }
+      }
+    }
 
     // Eksekusi review + restock stok & varian atomik via PostgreSQL RPC
     const { data: rpcData, error: rpcError } = await client.rpc('admin_review_return_request', {
@@ -67,15 +103,7 @@ export default defineEventHandler(async (event) => {
       return errorResponse(event, 'Respons RPC review retur tidak valid', null, 500)
     }
 
-    const signedUrls = updatedTicket.proof_image_urls?.length
-      ? (
-          await Promise.all(
-            updatedTicket.proof_image_urls.map((url) =>
-              rehydratePrivateStorageUrl(client, 'return-proofs', url),
-            ),
-          )
-        ).filter((u): u is string => Boolean(u))
-      : []
+    const signedUrls = await rehydrateReturnProofUrls(client, updatedTicket.proof_image_urls)
 
     const statusMeta = RETURN_STATUS_MAP[payload.status as ReturnRequestStatus]
     let notifMessage = statusMeta.description

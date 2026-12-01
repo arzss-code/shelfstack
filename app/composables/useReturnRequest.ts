@@ -76,7 +76,7 @@ export const useReturnRequest = () => {
   const submitReturnRequest = async (
     orderId: string,
     payload: CreateReturnRequestInput,
-  ): Promise<boolean> => {
+  ): Promise<ReturnRequestItem | null> => {
     isSubmitting.value = true
     error.value = null
 
@@ -96,7 +96,7 @@ export const useReturnRequest = () => {
         message: 'Tiket retur dan klaim garansi Anda berhasil diajukan.',
         tone: 'success',
       })
-      return true
+      return response.data || null
     } catch (err: unknown) {
       const msg = sanitizeUserErrorMessage(err, 'Gagal mengajukan retur.')
       error.value = msg
@@ -105,7 +105,41 @@ export const useReturnRequest = () => {
         message: msg,
         tone: 'error',
       })
-      return false
+      return null
+    } finally {
+      isSubmitting.value = false
+    }
+  }
+
+  const cancelReturnRequest = async (orderId: string): Promise<ReturnRequestItem | null> => {
+    isSubmitting.value = true
+    error.value = null
+
+    try {
+      const response = await $fetch<{
+        status: string
+        message: string
+        data: ReturnRequestItem
+      }>(`/api/orders/${orderId}/return-requests/cancel`, {
+        method: 'POST',
+      })
+
+      ticket.value = response.data
+      toast.show({
+        title: 'Pengajuan Dibatalkan',
+        message: 'Tiket pengajuan retur Anda berhasil dibatalkan.',
+        tone: 'info',
+      })
+      return response.data || null
+    } catch (err: unknown) {
+      const msg = sanitizeUserErrorMessage(err, 'Gagal membatalkan pengajuan retur.')
+      error.value = msg
+      toast.show({
+        title: 'Pembatalan Gagal',
+        message: msg,
+        tone: 'error',
+      })
+      return null
     } finally {
       isSubmitting.value = false
     }
@@ -159,6 +193,7 @@ export const useReturnRequest = () => {
     fetchReturnData,
     uploadProofImage,
     submitReturnRequest,
+    cancelReturnRequest,
     submitReturnTracking,
   }
 }

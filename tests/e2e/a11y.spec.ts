@@ -79,6 +79,9 @@ test.describe('Automated WCAG 2.1 AA Accessibility Audit [SHF-E2E-A11Y]', () => 
   test('Halaman back-office admin (Light & Dark + zero overflow) bebas pelanggaran critical/serious', async ({
     page,
   }) => {
+    // 8 admin routes x 2 axe-core passes (Light & Dark) plus login exceeds the 30s default.
+    test.setTimeout(120_000)
+
     const loginPage = new LoginPage(page)
     await loginPage.goto()
     await waitForHydration(page)
@@ -87,6 +90,7 @@ test.describe('Automated WCAG 2.1 AA Accessibility Audit [SHF-E2E-A11Y]', () => 
     const adminRoutes = [
       '/admin',
       '/admin/orders',
+      '/admin/returns',
       '/admin/products',
       '/admin/reviews',
       '/admin/support',

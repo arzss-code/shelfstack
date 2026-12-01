@@ -6,8 +6,10 @@ import UiBadge from '~/components/ui/UiBadge.vue'
 import UiButton from '~/components/ui/UiButton.vue'
 import OrderPaymentCountdownCard from './OrderPaymentCountdownCard.vue'
 import type { PaidRefundRequestState } from '~/composables/usePaidOrderRefundRequest'
+import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
+import { isTerminalOrInactiveReturnStatus } from '~~/shared/utils/return-request'
 
-defineProps<{
+const props = defineProps<{
   order: Order
   isPaying: boolean
   isCancelling: boolean
@@ -19,9 +21,14 @@ defineProps<{
   }
   formatShippingServiceName: (service?: string | null) => string
   returnEligibility?: { isEligible: boolean; remainingDays?: number; reason?: string } | null
-  returnTicket?: unknown
+  returnTicket?: ReturnRequestItem | null
   paidRefundRequest?: PaidRefundRequestState | null
 }>()
+
+const canCreateOrReapplyReturn = computed(() => {
+  if (props.order.status !== 'completed' || !props.returnEligibility?.isEligible) return false
+  return !props.returnTicket || isTerminalOrInactiveReturnStatus(props.returnTicket.status)
+})
 
 const emit = defineEmits<{
   pay: []
@@ -241,9 +248,9 @@ const onPaymentExpired = () => {
       </UiButton>
     </div>
 
-    <!-- Ajukan Komplain & Retur Produk (Hanya completed dalam 7 hari & belum ada tiket aktif) -->
+    <!-- Ajukan Komplain & Retur Produk (Completed dalam 7 hari & belum ada tiket aktif) -->
     <UiButton
-      v-if="order.status === 'completed' && returnEligibility?.isEligible && !returnTicket"
+      v-if="canCreateOrReapplyReturn"
       variant="outline"
       size="sm"
       class="w-full justify-center text-xs border-brand-hair hover:border-brand-ink"
@@ -252,6 +259,17 @@ const onPaymentExpired = () => {
     >
       Ajukan Komplain &amp; Retur
     </UiButton>
+    <p
+      v-else-if="
+        order.status === 'completed' &&
+        returnEligibility &&
+        !returnEligibility.isEligible &&
+        !returnTicket
+      "
+      class="text-[11px] text-brand-muted text-center m-0"
+    >
+      Masa jaminan retur 7 hari telah berakhir.
+    </p>
 
     <!-- Invoice is only available for confirmed/paid/shipped/completed orders -->
     <UiButton

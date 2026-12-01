@@ -1,11 +1,16 @@
 import { ref, computed } from 'vue'
 import { useReturnRequest } from '~/composables/useReturnRequest'
-import type { ReturnReasonType, ReturnSolutionType } from '~~/shared/schemas/return-request'
-import { RETURN_REASON_LABELS } from '~~/server/utils/return-request'
+import type {
+  ReturnReasonType,
+  ReturnRequestItem,
+  ReturnSolutionType,
+} from '~~/shared/schemas/return-request'
+import { RETURN_REASON_LABELS } from '~~/shared/utils/return-request'
 
 export function useOrderReturnModal(
   getOrderId: () => string,
   callbacks: {
+    onSuccess?: (ticket: ReturnRequestItem) => void
     onClose: () => void
   },
 ) {
@@ -19,6 +24,15 @@ export function useOrderReturnModal(
   const unboxingVideoUrl = ref('')
   const formError = ref<string | null>(null)
   const fileInputRef = ref<HTMLInputElement | null>(null)
+
+  const resetForm = () => {
+    reasonType.value = 'defective'
+    solutionType.value = 'refund'
+    customerNotes.value = ''
+    proofImageUrls.value = []
+    unboxingVideoUrl.value = ''
+    formError.value = null
+  }
 
   const reasonOptions = computed(() => {
     return (Object.keys(RETURN_REASON_LABELS) as ReturnReasonType[]).map((key) => ({
@@ -71,7 +85,7 @@ export function useOrderReturnModal(
       return
     }
 
-    const success = await submitReturnRequest(getOrderId(), {
+    const createdTicket = await submitReturnRequest(getOrderId(), {
       reason_type: reasonType.value,
       solution_type: solutionType.value,
       customer_notes: customerNotes.value.trim(),
@@ -79,7 +93,9 @@ export function useOrderReturnModal(
       unboxing_video_url: unboxingVideoUrl.value.trim() || undefined,
     })
 
-    if (success) {
+    if (createdTicket) {
+      callbacks.onSuccess?.(createdTicket)
+      resetForm()
       callbacks.onClose()
     }
   }
@@ -99,6 +115,7 @@ export function useOrderReturnModal(
     triggerFileSelect,
     handleFileSelected,
     removeProofImage,
+    resetForm,
     handleSubmit,
   }
 }

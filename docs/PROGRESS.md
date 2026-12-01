@@ -53,9 +53,10 @@
 
 ### 🔭 Catatan Next Phase: Tinjauan Komplain & Retur serta Penyempurnaan Halaman Admin
 
-1. **Tinjau Komplain & Retur (`/admin/returns`, `AdminReturnTable.vue`, `AdminReturnDetailModal.vue`)**:
-   - Jadikan kartu metrik di `AdminReturnMetrics.vue` interaktif (klik untuk menyaring tab status terkait), serta tambahkan filter rentang tanggal (`UiDateRangePicker`) dan jenis solusi (`Refund` vs `Tukar Unit`) pada toolbar filter.
-   - Pada `AdminReturnDetailModal.vue`, ganti input bebas `Kurir Pengganti` menjadi `<UiSelect>` kurir standar yang konsisten dengan pesanan, tambahkan pengaman fallback ketika signed URL gambar bukti kedaluwarsa/gagal dimuat, serta pertegas validasi/panduan alasan penolakan klaim.
+1. **Tinjau Komplain & Retur (`/admin/returns`, `AdminReturnTable.vue`, `AdminReturnDetailModal.vue`)**: ✅ **SELESAI (2026-11-30)**
+   - [x] Kartu metrik di `AdminReturnMetrics.vue` kini interaktif (klik untuk menyaring tab status terkait), serta toolbar `/admin/returns` dilengkapi filter rentang tanggal (`UiDateRangePicker`) dan jenis solusi (`Refund` vs `Tukar Unit`) dengan dukungan server `GET /api/admin/returns`.
+   - [x] Pada `AdminReturnDetailModal.vue`, input bebas `Kurir Pengganti` diganti ke `<UiSelect>` kurir standar kanonik, ditambahkan fallback kartu ketika URL gambar bukti gagal dimuat (`@error`), reset state antar tiket, serta validasi alasan penolakan (min. 10 karakter) dan resi unit pengganti wajib sebelum selesai.
+   - [x] Alur pelanggan pada `/orders/[id]` diperbaiki menyeluruh: `@success` modal langsung menyegarkan kartu status, dukungan pembatalan tiket `requested` (`POST /api/orders/[id]/return-requests/cancel`) + pengajuan ulang setelah `rejected`/`cancelled`, perbaikan query multi-baris di `tracking.put.ts`, serta rehidrasi aman URL bukti seed melalui `rehydrateReturnProofUrls`.
 2. **Tinjauan Lanjutan Halaman Admin Sekunder (`/admin/users`, `/admin/promotions`, `/admin/coupons`, `/admin/support`)**:
    - Tambah filter segmen pelanggan (`/admin/users`) dan filter status aktif/kedaluwarsa (`/admin/promotions`, `/admin/coupons`), serta audit ergonomics pane kanan `/admin/support` pada layar laptop berdimensi pendek.
    - Migrasikan pagination tabel yang masih client-side (`users`, `activities`, `returns`, `products` mode tabel, `reviews`) ke server-side offset/cursor pagination untuk kesiapan dataset ribuan baris pasca-`v1.1.0`.

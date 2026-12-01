@@ -6,79 +6,99 @@ export interface ReturnMetricsSummary {
   completed: number
 }
 
-defineProps<{
-  metrics: ReturnMetricsSummary
+type ReturnMetricStatus = keyof ReturnMetricsSummary
+
+const props = withDefaults(
+  defineProps<{
+    metrics: ReturnMetricsSummary
+    activeStatus?: string
+  }>(),
+  {
+    activeStatus: 'all',
+  },
+)
+
+const emit = defineEmits<{
+  selectStatus: [status: string]
 }>()
+
+const cards: Array<{
+  status: ReturnMetricStatus
+  label: string
+  subtitle: string
+  icon: string
+  valueClass: string
+  iconClass: string
+}> = [
+  {
+    status: 'requested',
+    label: 'Menunggu Review',
+    subtitle: 'Tiket menunggu otorisasi',
+    icon: 'pi-clock',
+    valueClass: 'text-brand-warning-text',
+    iconClass: 'border-brand-warning-edge bg-brand-warning-tint text-brand-warning-text',
+  },
+  {
+    status: 'approved',
+    label: 'Menunggu Kiriman',
+    subtitle: 'Disetujui, paket dalam perjalanan',
+    icon: 'pi-truck',
+    valueClass: 'text-brand-accent-text',
+    iconClass: 'border-brand-accent-edge bg-brand-accent-tint text-brand-accent-text',
+  },
+  {
+    status: 'item_received',
+    label: 'Tiba di Gudang',
+    subtitle: 'Menunggu inspeksi kondisi unit',
+    icon: 'pi-box',
+    valueClass: 'text-brand-ink',
+    iconClass: 'border-brand-hair bg-brand-canvas-soft text-brand-ink',
+  },
+  {
+    status: 'completed',
+    label: 'Selesai',
+    subtitle: 'Klaim telah dituntaskan',
+    icon: 'pi-check-circle',
+    valueClass: 'text-brand-success-text',
+    iconClass: 'border-brand-success-edge bg-brand-success-tint text-brand-success-text',
+  },
+]
+
+const handleSelect = (status: ReturnMetricStatus) => {
+  emit('selectStatus', props.activeStatus === status ? 'all' : status)
+}
 </script>
 
 <template>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper space-y-2">
+    <button
+      v-for="card in cards"
+      :key="card.status"
+      type="button"
+      :aria-pressed="activeStatus === card.status"
+      class="rounded-card border bg-brand-canvas p-4 text-left shadow-whisper space-y-2 transition-colors cursor-pointer min-h-[44px]"
+      :class="
+        activeStatus === card.status
+          ? 'border-brand-ink ring-1 ring-inset ring-brand-ink'
+          : 'border-brand-hair hover:border-brand-muted'
+      "
+      @click="handleSelect(card.status)"
+    >
       <div class="flex items-center justify-between gap-2">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
-          Menunggu Review
+          {{ card.label }}
         </span>
         <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-warning-edge bg-brand-warning-tint text-brand-warning-text"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+          :class="card.iconClass"
         >
-          <i class="pi pi-clock text-xs" aria-hidden="true" />
+          <i class="pi text-xs" :class="card.icon" aria-hidden="true" />
         </span>
       </div>
-      <div class="font-display text-xl sm:text-2xl font-bold tabular text-brand-warning-text">
-        {{ metrics.requested }}
+      <div class="font-display text-xl sm:text-2xl font-bold tabular" :class="card.valueClass">
+        {{ metrics[card.status] }}
       </div>
-      <p class="m-0 text-[11px] text-brand-muted">Tiket menunggu otorisasi</p>
-    </div>
-
-    <div class="rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
-          Menunggu Kiriman
-        </span>
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-accent-edge bg-brand-accent-tint text-brand-accent-text"
-        >
-          <i class="pi pi-truck text-xs" aria-hidden="true" />
-        </span>
-      </div>
-      <div class="font-display text-xl sm:text-2xl font-bold tabular text-brand-accent-text">
-        {{ metrics.approved }}
-      </div>
-      <p class="m-0 text-[11px] text-brand-muted">Disetujui, paket dalam perjalanan</p>
-    </div>
-
-    <div class="rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
-          Tiba di Gudang
-        </span>
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-hair bg-brand-canvas-soft text-brand-ink"
-        >
-          <i class="pi pi-box text-xs" aria-hidden="true" />
-        </span>
-      </div>
-      <div class="font-display text-xl sm:text-2xl font-bold tabular text-brand-ink">
-        {{ metrics.item_received }}
-      </div>
-      <p class="m-0 text-[11px] text-brand-muted">Menunggu inspeksi kondisi unit</p>
-    </div>
-
-    <div class="rounded-card border border-brand-hair bg-brand-canvas p-4 shadow-whisper space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-muted">
-          Selesai
-        </span>
-        <span
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-brand-success-edge bg-brand-success-tint text-brand-success-text"
-        >
-          <i class="pi pi-check-circle text-xs" aria-hidden="true" />
-        </span>
-      </div>
-      <div class="font-display text-xl sm:text-2xl font-bold tabular text-brand-success-text">
-        {{ metrics.completed }}
-      </div>
-      <p class="m-0 text-[11px] text-brand-muted">Klaim telah dituntaskan</p>
-    </div>
+      <p class="m-0 text-[11px] text-brand-muted">{{ card.subtitle }}</p>
+    </button>
   </div>
 </template>

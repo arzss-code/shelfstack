@@ -1,11 +1,11 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { z } from 'zod'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { pgUuidSchema } from '../../../../shared/utils/uuid'
 import { requireUser } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
 
-const uuidSchema = z.string().uuid('ID pesanan tidak valid')
+const uuidSchema = pgUuidSchema('ID pesanan tidak valid')
 
 export default defineEventHandler(async (event) => {
   const { user, profile } = await requireUser(event)

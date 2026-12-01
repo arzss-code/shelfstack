@@ -8,7 +8,7 @@ import {
 
 describe('User Voucher Schema Validation [SHF-VOUCHER-WALLET]', () => {
   describe('claimVoucherSchema', () => {
-    it('menerima coupon_id valid berformat UUID', () => {
+    it('menerima coupon_id valid berformat UUID maupun UUID seed deterministik', () => {
       const res = claimVoucherSchema.safeParse({
         coupon_id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
       })
@@ -16,6 +16,11 @@ describe('User Voucher Schema Validation [SHF-VOUCHER-WALLET]', () => {
       if (res.success) {
         expect(res.data.coupon_id).toBe('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11')
       }
+
+      const seededRes = claimVoucherSchema.safeParse({
+        coupon_id: 'c0000000-0000-0000-0000-000000000001',
+      })
+      expect(seededRes.success).toBe(true)
     })
 
     it('menerima dan meng-uppercase kode kupon promo', () => {

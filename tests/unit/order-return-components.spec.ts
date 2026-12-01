@@ -1,13 +1,44 @@
-import { describe, it, expect, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mount, flushPromises } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import OrderReturnStatusCard from '../../app/components/orders/OrderReturnStatusCard.vue'
+import OrderReturnModal from '../../app/components/orders/OrderReturnModal.vue'
+import AdminReturnMetrics from '../../app/components/admin/returns/AdminReturnMetrics.vue'
+import AdminReturnDetailModal from '../../app/components/admin/returns/AdminReturnDetailModal.vue'
 import type { ReturnRequestItem } from '../../shared/schemas/return-request'
+
+const { mockToastShow, mockFetch } = vi.hoisted(() => {
+  const fMock = vi.fn() as unknown as ReturnType<typeof vi.fn> & {
+    create: () => unknown
+    raw: ReturnType<typeof vi.fn>
+  }
+  fMock.create = () => fMock
+  fMock.raw = vi.fn()
+  return {
+    mockToastShow: vi.fn(),
+    mockFetch: fMock,
+  }
+})
+
+vi.mock('ofetch', () => ({
+  $fetch: mockFetch,
+  ofetch: mockFetch,
+  createFetch: () => mockFetch,
+}))
+
+vi.stubGlobal('$fetch', mockFetch)
 
 vi.mock('~/composables/useUiToast', () => ({
   useUiToast: () => ({
-    show: vi.fn(),
+    show: mockToastShow,
     remove: vi.fn(),
     toasts: { value: [] },
+  }),
+}))
+
+vi.mock('~/composables/useUiConfirm', () => ({
+  useUiConfirm: () => ({
+    require: (opts: { accept?: () => void }) => opts.accept?.(),
   }),
 }))
 
@@ -123,6 +154,10 @@ describe('OrderReturnStatusCard Component', () => {
     expect(wrapper.text()).toContain('Kerusakan diakibatkan kelalaian pengguna')
   })
 
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   it('menampilkan konfirmasi resolusi tuntas saat status completed', () => {
     const completedTicket: ReturnRequestItem = {
       ...baseTicket,
@@ -143,5 +178,188 @@ describe('OrderReturnStatusCard Component', () => {
     expect(wrapper.text()).toContain('Resolusi Tuntas')
     expect(wrapper.text()).toContain('SICEPAT')
     expect(wrapper.text()).toContain('001122334455')
+  })
+
+  it('menampilkan tombol Batalkan Pengajuan pada status requested dan Ajukan Klaim Ulang saat rejected', async () => {
+    mockFetch.mockResolvedValueOnce({
+      status: 'success',
+      data: { ...baseTicket, status: 'cancelled' },
+    })
+
+    const requestedWrapper = mount(OrderReturnStatusCard, {
+      props: { ticket: baseTicket, orderId: 'ord-12345' },
+    })
+    const cancelBtn = requestedWrapper.findAll('button').find((b) => b.text().includes('Batalkan'))
+    expect(cancelBtn).toBeDefined()
+    await cancelBtn!.trigger('click')
+    await flushPromises()
+    expect(mockFetch).toHaveBeenCalledWith('/api/orders/ord-12345/return-requests/cancel', {
+      method: 'POST',
+    })
+    expect(requestedWrapper.emitted('refetch')).toBeTruthy()
+
+    const rejectedWrapper = mount(OrderReturnStatusCard, {
+      props: {
+        ticket: { ...baseTicket, status: 'rejected' },
+        orderId: 'ord-12345',
+        canReapply: true,
+      },
+    })
+    const reapplyBtn = rejectedWrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Ajukan Klaim Ulang'))
+    expect(reapplyBtn).toBeDefined()
+    await reapplyBtn!.trigger('click')
+    expect(rejectedWrapper.emitted('reapply')).toBeTruthy()
+  })
+
+  it('OrderReturnModal memancarkan event success setelah submit berhasil', async () => {
+    const createdTicket: ReturnRequestItem = {
+      ...baseTicket,
+      id: 'new-ticket-id',
+      customer_notes: 'Produk cacat pabrik pada engsel meja kerja saat baru dibuka.',
+    }
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/api/returns/upload') {
+        return Promise.resolve({
+          status: 'success',
+          data: {
+            file_url:
+              'https://demo.supabase.co/storage/v1/object/sign/return-proofs/u1/p.jpg?token=1',
+          },
+        })
+      }
+      return Promise.resolve({ status: 'success', data: createdTicket })
+    })
+
+    const wrapper = mount(OrderReturnModal, {
+      props: {
+        modelValue: true,
+        orderId: 'ord-12345',
+        orderNumber: 'ORD-12345',
+      },
+      global: {
+        stubs: {
+          UiModal: {
+            props: ['visible'],
+            template: '<div v-if="visible"><slot /><slot name="footer" /></div>',
+          },
+        },
+      },
+    })
+
+    await wrapper
+      .find('textarea')
+      .setValue('Produk cacat pabrik pada engsel meja kerja saat baru dibuka.')
+    const fileInput = wrapper.find('input[type="file"]')
+    Object.defineProperty(fileInput.element, 'files', {
+      value: [new File(['img'], 'proof.jpg', { type: 'image/jpeg' })],
+      configurable: true,
+    })
+    await fileInput.trigger('change')
+    await flushPromises()
+
+    // Reset saat modal ditutup sebelum submit
+    await wrapper.setProps({ modelValue: false })
+    await nextTick()
+    expect(wrapper.find('textarea').exists()).toBe(false)
+
+    await wrapper.setProps({ modelValue: true })
+    await nextTick()
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('')
+
+    await wrapper
+      .find('textarea')
+      .setValue('Produk cacat pabrik pada engsel meja kerja saat baru dibuka.')
+    Object.defineProperty(wrapper.find('input[type="file"]').element, 'files', {
+      value: [new File(['img'], 'proof.jpg', { type: 'image/jpeg' })],
+      configurable: true,
+    })
+    await wrapper.find('input[type="file"]').trigger('change')
+    await flushPromises()
+
+    const submitBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Kirim Pengajuan Retur'))
+    expect(submitBtn).toBeDefined()
+    await submitBtn!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.emitted('success')).toBeTruthy()
+    expect(wrapper.emitted('success')?.[0]).toEqual([createdTicket])
+    expect(wrapper.emitted('update:modelValue')?.slice(-1)[0]).toEqual([false])
+  })
+
+  it('AdminReturnMetrics memancarkan toggle filter status saat kartu diklik', async () => {
+    const wrapper = mount(AdminReturnMetrics, {
+      props: {
+        metrics: { requested: 3, approved: 2, item_received: 1, completed: 4 },
+        activeStatus: 'all',
+      },
+    })
+
+    const requestedCard = wrapper.findAll('button')[0]
+    await requestedCard!.trigger('click')
+    expect(wrapper.emitted('selectStatus')?.[0]).toEqual(['requested'])
+
+    await wrapper.setProps({ activeStatus: 'requested' })
+    await requestedCard!.trigger('click')
+    expect(wrapper.emitted('selectStatus')?.[1]).toEqual(['all'])
+  })
+
+  it('AdminReturnDetailModal mereset state antar tiket, memakai selector kurir kanonik, dan fallback gambar gagal muat', async () => {
+    const replacementTicket: ReturnRequestItem = {
+      ...baseTicket,
+      id: 'ticket-a',
+      status: 'item_received',
+      solution_type: 'replacement',
+    }
+
+    const wrapper = mount(AdminReturnDetailModal, {
+      props: {
+        modelValue: true,
+        ticket: replacementTicket,
+      },
+      global: {
+        stubs: {
+          UiModal: {
+            props: ['visible'],
+            template: '<div v-if="visible"><slot /><slot name="footer" /></div>',
+          },
+        },
+      },
+    })
+
+    expect(wrapper.find('select#replace-courier').exists()).toBe(true)
+
+    await wrapper.find('textarea#admin-decision-notes').setValue('Catatan tiket A')
+    const completeBtn = wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Selesaikan Klaim Retur'))
+    await completeBtn!.trigger('click')
+    await nextTick()
+    expect(wrapper.text()).toContain('Nomor resi unit pengganti wajib diisi minimal 5 karakter')
+
+    // Simulasikan gambar gagal dimuat -> tampil fallback tile
+    const img = wrapper.find('img[alt="Bukti retur"]')
+    expect(img.exists()).toBe(true)
+    await img.trigger('error')
+    await nextTick()
+    expect(wrapper.text()).toContain('Gagal dimuat')
+
+    // Ganti ke tiket B -> catatan & error harus ikut ter-reset bersih
+    await wrapper.setProps({
+      ticket: {
+        ...baseTicket,
+        id: 'ticket-b',
+        status: 'requested',
+        admin_notes: null,
+      },
+    })
+    await nextTick()
+    expect(
+      (wrapper.find('textarea#admin-decision-notes').element as HTMLTextAreaElement).value,
+    ).toBe('')
+    expect(wrapper.text()).not.toContain('Nomor resi unit pengganti wajib diisi')
   })
 })

@@ -3,10 +3,13 @@ import { computed, ref, onMounted, watch } from 'vue'
 import AdminPageHeader from '~/components/admin/AdminPageHeader.vue'
 import AdminReturnMetrics from '~/components/admin/returns/AdminReturnMetrics.vue'
 import AdminReturnTable from '~/components/admin/returns/AdminReturnTable.vue'
+import AdminReturnDetailModal from '~/components/admin/returns/AdminReturnDetailModal.vue'
 import UiButton from '~/components/ui/UiButton.vue'
 import UiInput from '~/components/ui/UiInput.vue'
+import UiSelect from '~/components/ui/UiSelect.vue'
+import UiTabs from '~/components/ui/UiTabs.vue'
+import UiDateRangePicker from '~/components/ui/UiDateRangePicker.vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
-import AdminReturnDetailModal from '~/components/admin/returns/AdminReturnDetailModal.vue'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
 
@@ -29,6 +32,9 @@ const metrics = ref({
 })
 
 const activeStatusFilter = ref<string>('all')
+const solutionFilter = ref<string>('all')
+const fromDate = ref<string>('')
+const toDate = ref<string>('')
 const searchQuery = ref('')
 const selectedTicket = ref<ReturnRequestItem | null>(null)
 const isDetailModalOpen = ref(false)
@@ -42,8 +48,20 @@ const statusFilterTabs = [
   { value: 'rejected', label: 'Ditolak' },
 ]
 
+const solutionFilterOptions = [
+  { value: 'all', label: 'Semua Solusi' },
+  { value: 'refund', label: 'Refund Dana' },
+  { value: 'replacement', label: 'Tukar Unit' },
+]
+
 const hasActiveFilters = computed(() =>
-  Boolean(searchQuery.value.trim() || activeStatusFilter.value !== 'all'),
+  Boolean(
+    searchQuery.value.trim() ||
+    activeStatusFilter.value !== 'all' ||
+    solutionFilter.value !== 'all' ||
+    fromDate.value ||
+    toDate.value,
+  ),
 )
 
 const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(searchQuery, () => {
@@ -57,6 +75,9 @@ const fetchReturns = async () => {
     async ({ signal, isCurrent }) => {
       const params = new URLSearchParams()
       if (activeStatusFilter.value !== 'all') params.append('status', activeStatusFilter.value)
+      if (solutionFilter.value !== 'all') params.append('solution_type', solutionFilter.value)
+      if (fromDate.value) params.append('date_from', fromDate.value)
+      if (toDate.value) params.append('date_to', toDate.value)
       if (searchQuery.value.trim()) params.append('search', searchQuery.value.trim())
 
       const response = await $fetch<{
@@ -86,21 +107,28 @@ const openDetailModal = (ticket: ReturnRequestItem) => {
   isDetailModalOpen.value = true
 }
 
+const handleMetricStatusSelect = (status: string) => {
+  activeStatusFilter.value = status
+}
+
 const resetFilters = () => {
   clearQuery()
-  if (activeStatusFilter.value !== 'all') {
-    activeStatusFilter.value = 'all'
-  } else {
+  const needsManualFetch = activeStatusFilter.value === 'all' && solutionFilter.value === 'all'
+  activeStatusFilter.value = 'all'
+  solutionFilter.value = 'all'
+  fromDate.value = ''
+  toDate.value = ''
+  if (needsManualFetch) {
     void fetchReturns()
   }
 }
 
-watch(activeStatusFilter, () => {
+watch([activeStatusFilter, solutionFilter], () => {
   void fetchReturns()
 })
 
 onMounted(() => {
-  fetchReturns()
+  void fetchReturns()
 })
 </script>
 
@@ -128,31 +156,63 @@ onMounted(() => {
       {{ errorMessage }}
     </UiAlert>
 
-    <!-- Stat Cards KPI -->
-    <AdminReturnMetrics :metrics="metrics" />
+    <!-- Stat Cards KPI Interaktif -->
+    <AdminReturnMetrics
+      :metrics="metrics"
+      :active-status="activeStatusFilter"
+      @select-status="handleMetricStatusSelect"
+    />
 
     <!-- Filter Bar & Search -->
-    <div
-      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-card border border-brand-hair bg-brand-canvas p-3 shadow-whisper"
-    >
-      <UiTabs
-        v-model="activeStatusFilter"
-        :items="statusFilterTabs"
-        aria-label="Filter status retur"
-      />
-
-      <!-- Search Input -->
-      <form class="w-full sm:w-64" @submit.prevent="triggerNow">
-        <label for="admin-returns-search" class="sr-only">Cari order atau pemohon</label>
-        <UiInput
-          id="admin-returns-search"
-          v-model="searchQuery"
-          size="sm"
-          type="search"
-          left-icon="pi-search"
-          placeholder="Cari order / nama pemohon..."
+    <div class="space-y-3 rounded-card border border-brand-hair bg-brand-canvas p-3 shadow-whisper">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <UiTabs
+          v-model="activeStatusFilter"
+          :items="statusFilterTabs"
+          aria-label="Filter status retur"
         />
-      </form>
+
+        <UiButton
+          v-if="hasActiveFilters"
+          size="xs"
+          variant="ghost"
+          icon="pi-filter-slash"
+          @click="resetFilters"
+        >
+          Reset Filter
+        </UiButton>
+      </div>
+
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+        <form class="w-full lg:w-64" @submit.prevent="triggerNow">
+          <label for="admin-returns-search" class="sr-only">Cari order atau pemohon</label>
+          <UiInput
+            id="admin-returns-search"
+            v-model="searchQuery"
+            size="sm"
+            type="search"
+            left-icon="pi-search"
+            placeholder="Cari order / nama / resi..."
+          />
+        </form>
+
+        <div class="w-full sm:w-44">
+          <label for="admin-returns-solution-filter" class="sr-only">Filter opsi solusi</label>
+          <UiSelect
+            id="admin-returns-solution-filter"
+            v-model="solutionFilter"
+            size="sm"
+            :options="solutionFilterOptions"
+          />
+        </div>
+
+        <UiDateRangePicker
+          v-model:from="fromDate"
+          v-model:to="toDate"
+          class="w-full sm:w-auto"
+          @change="fetchReturns"
+        />
+      </div>
     </div>
 
     <!-- Data Table -->

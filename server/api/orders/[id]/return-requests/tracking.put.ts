@@ -1,14 +1,18 @@
-import { serverSupabaseClient } from '#supabase/server'
+import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
-import { updateReturnTrackingSchema } from '../../../../../shared/schemas/return-request'
+import { pgUuidSchema } from '../../../../../shared/utils/uuid'
 import { requireUser } from '../../../../utils/auth'
 import { errorResponse, successResponse } from '../../../../utils/response'
+import { rehydrateReturnProofUrls } from '../../../../utils/return-request'
+import { updateReturnTrackingSchema } from '../../../../../shared/schemas/return-request'
 import { createNotification } from '../../../../utils/notifications'
 import { logger } from '../../../../utils/logger'
 
+const uuidSchema = pgUuidSchema('ID pesanan tidak valid')
+
 export default defineEventHandler(async (event) => {
   const orderId = getRouterParam(event, 'id')
-  if (!orderId) {
+  if (!orderId || !uuidSchema.safeParse(orderId).success) {
     return errorResponse(event, 'ID pesanan tidak valid', null, 400)
   }
 
@@ -29,13 +33,15 @@ export default defineEventHandler(async (event) => {
   }
   const payload = parseResult.data
 
-  // 2. Ambil tiket retur
+  // 2. Ambil tiket retur terbaru agar histori rejected/cancelled lama tidak memicu error multi-baris
   const { data: returnTicket, error: fetchError } = await client
     .from('return_requests')
     .select('*')
     .eq('order_id', orderId)
     .eq('user_id', targetUserId)
     .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .maybeSingle()
 
   if (fetchError) {
@@ -56,7 +62,7 @@ export default defineEventHandler(async (event) => {
     )
   }
 
-  // 4. Update data resi pengembalian
+  // 4. Update data resi pengembalian secara atomik (hanya jika status masih approved)
   const { data: updatedTicket, error: updateError } = await client
     .from('return_requests')
     .update({
@@ -65,8 +71,11 @@ export default defineEventHandler(async (event) => {
       updated_at: new Date().toISOString(),
     })
     .eq('id', returnTicket.id)
+    .eq('user_id', targetUserId)
+    .eq('status', 'approved')
+    .is('deleted_at', null)
     .select()
-    .single()
+    .maybeSingle()
 
   if (updateError) {
     return errorResponse(
@@ -76,6 +85,26 @@ export default defineEventHandler(async (event) => {
       500,
     )
   }
+
+  if (!updatedTicket) {
+    return errorResponse(
+      event,
+      'Status tiket retur berubah sebelum resi disimpan. Muat ulang halaman dan coba lagi.',
+      null,
+      409,
+    )
+  }
+
+  let storageClient = client
+  try {
+    storageClient = serverSupabaseServiceRole<Database>(event)
+  } catch {
+    // Fallback for unit test environment
+  }
+  const signedProofUrls = await rehydrateReturnProofUrls(
+    storageClient,
+    updatedTicket.proof_image_urls,
+  )
 
   // 5. Kirim notifikasi konfirmasi
   await createNotification(client, {
@@ -89,5 +118,8 @@ export default defineEventHandler(async (event) => {
     logger.warn('[RMA] Gagal membuat notifikasi resi balik', {}, err)
   })
 
-  return successResponse('Nomor resi pengembalian berhasil disimpan', updatedTicket)
+  return successResponse('Nomor resi pengembalian berhasil disimpan', {
+    ...updatedTicket,
+    proof_image_urls: signedProofUrls,
+  })
 })

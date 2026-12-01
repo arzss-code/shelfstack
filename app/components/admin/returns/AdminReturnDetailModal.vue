@@ -3,11 +3,17 @@ import UiModal from '~/components/ui/UiModal.vue'
 import UiButton from '~/components/ui/UiButton.vue'
 import UiBadge from '~/components/ui/UiBadge.vue'
 import UiInput from '~/components/ui/UiInput.vue'
+import UiSelect from '~/components/ui/UiSelect.vue'
 import UiTextarea from '~/components/ui/UiTextarea.vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
 import UiCheckbox from '~/components/ui/UiCheckbox.vue'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
-import { RETURN_REASON_LABELS, RETURN_SOLUTION_LABELS } from '~~/server/utils/return-request'
+import {
+  ADMIN_REPLACEMENT_COURIER_OPTIONS,
+  RETURN_REASON_LABELS,
+  RETURN_SOLUTION_LABELS,
+} from '~~/shared/utils/return-request'
+import { formatRupiah } from '~/utils/format'
 import { useAdminReturnReview } from '~/composables/useAdminReturnReview'
 
 interface Props {
@@ -28,7 +34,9 @@ const {
   restockInventory,
   replacementCourier,
   replacementTrackingNumber,
+  failedImageIndices,
   statusMeta,
+  markImageFailed,
   handleActionSubmit,
 } = useAdminReturnReview(() => props.ticket, {
   onReviewed: () => emit('reviewed'),
@@ -38,10 +46,10 @@ const {
 
 <template>
   <UiModal
-    :model-value="modelValue"
+    :visible="modelValue"
     title="Tinjau Pengajuan Retur & Komplain"
     size="lg"
-    @update:model-value="emit('update:modelValue', $event)"
+    @update:visible="emit('update:modelValue', $event)"
   >
     <div v-if="ticket" class="space-y-4 py-1 text-xs">
       <UiAlert v-if="modalError" tone="danger">
@@ -85,7 +93,7 @@ const {
               rel="noopener noreferrer"
               class="text-brand-accent underline inline-flex items-center gap-1"
             >
-              <i class="pi pi-external-link text-[10px]" />
+              <i class="pi pi-external-link text-[10px]" aria-hidden="true" />
               <span>Buka Tautan Video Unboxing</span>
             </a>
           </p>
@@ -98,20 +106,29 @@ const {
           Lampiran Foto Bukti ({{ ticket.proof_image_urls.length }})
         </h4>
         <div class="flex flex-wrap gap-2.5">
-          <a
-            v-for="(url, idx) in ticket.proof_image_urls"
-            :key="idx"
-            :href="url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="block h-24 w-24 overflow-hidden rounded-field border border-brand-hair hover:border-brand-ink transition-all group"
-          >
-            <img
-              :src="url"
-              alt="Bukti retur"
-              class="h-full w-full object-cover group-hover:scale-105 transition-transform"
-            />
-          </a>
+          <template v-for="(url, idx) in ticket.proof_image_urls" :key="`${ticket.id}-${idx}`">
+            <a
+              v-if="!failedImageIndices.includes(idx)"
+              :href="url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block h-24 w-24 overflow-hidden rounded-field border border-brand-hair hover:border-brand-ink transition-colors group"
+            >
+              <img
+                :src="url"
+                alt="Bukti retur"
+                class="h-full w-full object-cover transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
+                @error="markImageFailed(idx)"
+              />
+            </a>
+            <div
+              v-else
+              class="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-field border border-dashed border-brand-hair bg-brand-canvas-soft p-2 text-center text-[10px] text-brand-muted"
+            >
+              <i class="pi pi-image text-sm text-brand-faint" aria-hidden="true" />
+              <span>Gagal dimuat</span>
+            </div>
+          </template>
         </div>
       </div>
 
@@ -121,7 +138,7 @@ const {
         class="rounded-card border border-brand-hair bg-brand-canvas p-3 space-y-1"
       >
         <h4 class="m-0 font-bold text-brand-ink">Resi Pengiriman Balik Pelanggan</h4>
-        <p class="m-0 font-mono font-bold text-brand-ink text-sm">
+        <p class="m-0 font-display tabular-nums font-bold text-brand-ink text-sm">
           {{ ticket.return_courier?.toUpperCase() }} - {{ ticket.return_tracking_number }}
         </p>
       </div>
@@ -132,17 +149,25 @@ const {
 
         <!-- Input Catatan Admin -->
         <div>
-          <label
-            for="admin-decision-notes"
-            class="block font-medium text-brand-muted mb-1 text-[11px]"
-          >
-            Catatan Keputusan / Alasan Penolakan
-          </label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label
+              for="admin-decision-notes"
+              class="block font-medium text-brand-muted text-[11px]"
+            >
+              Catatan Keputusan / Alasan Penolakan
+            </label>
+            <span
+              v-if="ticket.status === 'requested'"
+              class="text-[10px] text-brand-muted tabular-nums"
+            >
+              Min. 10 karakter bila menolak ({{ adminNotes.trim().length }}/10)
+            </span>
+          </div>
           <UiTextarea
             id="admin-decision-notes"
             v-model="adminNotes"
             :rows="2"
-            placeholder="Tuliskan catatan inspeksi gudang atau penjelasan penolakan..."
+            placeholder="Tuliskan catatan inspeksi gudang atau alasan penolakan yang jelas..."
           />
         </div>
 
@@ -152,6 +177,18 @@ const {
           class="space-y-2.5 rounded-card border border-brand-hair bg-brand-canvas-soft p-3"
         >
           <div
+            v-if="ticket.solution_type === 'refund'"
+            class="flex items-center justify-between gap-2 text-xs pb-1 border-b border-brand-hairsoft"
+          >
+            <span class="text-brand-muted">Estimasi Nominal Refund:</span>
+            <span class="font-display font-bold text-brand-ink tabular-nums">
+              {{
+                formatRupiah((ticket.refund_amount_cents ?? ticket.total_price_cents ?? 0) / 100)
+              }}
+            </span>
+          </div>
+
+          <div
             v-if="ticket.solution_type === 'replacement'"
             class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
           >
@@ -159,24 +196,26 @@ const {
               <label
                 for="replace-courier"
                 class="block text-[11px] font-medium text-brand-muted mb-1"
-                >Kurir Pengganti</label
               >
-              <UiInput
+                Kurir Pengganti
+              </label>
+              <UiSelect
                 id="replace-courier"
                 v-model="replacementCourier"
-                placeholder="JNE / SiCepat / J&T"
+                :options="ADMIN_REPLACEMENT_COURIER_OPTIONS"
               />
             </div>
             <div>
               <label
                 for="replace-tracking"
                 class="block text-[11px] font-medium text-brand-muted mb-1"
-                >Resi Unit Baru</label
               >
+                Resi Unit Baru <span class="text-brand-danger">*</span>
+              </label>
               <UiInput
                 id="replace-tracking"
                 v-model="replacementTrackingNumber"
-                placeholder="Resi unit baru..."
+                placeholder="Contoh: JNE99887766"
               />
             </div>
           </div>

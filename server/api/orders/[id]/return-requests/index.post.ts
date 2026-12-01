@@ -8,12 +8,10 @@ import { requireUser } from '../../../../utils/auth'
 import { errorResponse, successResponse } from '../../../../utils/response'
 import {
   checkReturnWindowEligibility,
-  RETURN_SOLUTION_LABELS,
+  rehydrateReturnProofUrls,
 } from '../../../../utils/return-request'
-import {
-  rehydratePrivateStorageUrl,
-  validateOwnedBucketAttachmentUrl,
-} from '../../../../utils/private-storage'
+import { RETURN_SOLUTION_LABELS } from '../../../../../shared/utils/return-request'
+import { validateOwnedBucketAttachmentUrl } from '../../../../utils/private-storage'
 import { createNotification } from '../../../../utils/notifications'
 import { logger } from '../../../../utils/logger'
 import { insertActivityLogWithDevice } from '../../../../utils/activity-log'
@@ -68,7 +66,7 @@ export default defineEventHandler(async (event) => {
   // 2. Ambil data pesanan dan verifikasi hak kepemilikan
   const { data: order, error: orderError } = await client
     .from('orders')
-    .select('id, user_id, status, total_cents, created_at, updated_at')
+    .select('id, user_id, status, total_cents, completed_at, created_at, updated_at')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -87,7 +85,7 @@ export default defineEventHandler(async (event) => {
   // 3. Verifikasi jendela garansi retur (7 hari sejak selesai)
   const eligibility = checkReturnWindowEligibility({
     status: order.status,
-    completed_at: order.updated_at,
+    completed_at: order.completed_at || order.updated_at,
   })
 
   if (!eligibility.isEligible) {
@@ -166,14 +164,13 @@ export default defineEventHandler(async (event) => {
     new_data: { order_id: orderId, return_id: createdRequest.id, reason_type: payload.reason_type },
   })
 
-  const signedProofUrls = await Promise.all(
-    (createdRequest.proof_image_urls || []).map((url) =>
-      rehydratePrivateStorageUrl(storageClient, 'return-proofs', url),
-    ),
+  const signedProofUrls = await rehydrateReturnProofUrls(
+    storageClient,
+    createdRequest.proof_image_urls,
   )
 
   return successResponse('Pengajuan retur berhasil dikirim dan sedang ditinjau tim ShelfStack', {
     ...createdRequest,
-    proof_image_urls: signedProofUrls.filter((u): u is string => Boolean(u)),
+    proof_image_urls: signedProofUrls,
   })
 })

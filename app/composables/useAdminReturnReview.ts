@@ -1,6 +1,6 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { ReturnRequestItem, ReturnRequestStatus } from '~~/shared/schemas/return-request'
-import { RETURN_STATUS_MAP } from '~~/server/utils/return-request'
+import { RETURN_STATUS_MAP } from '~~/shared/utils/return-request'
 import { useUiToast } from '~/composables/useUiToast'
 
 export function useAdminReturnReview(
@@ -18,6 +18,24 @@ export function useAdminReturnReview(
   const restockInventory = ref(true)
   const replacementCourier = ref('jne')
   const replacementTrackingNumber = ref('')
+  const failedImageIndices = ref<number[]>([])
+
+  const syncFromTicket = (ticket: ReturnRequestItem | null) => {
+    modalError.value = null
+    failedImageIndices.value = []
+    adminNotes.value = ticket?.admin_notes || ''
+    restockInventory.value = ticket?.restocked_at ? false : true
+    replacementCourier.value = ticket?.replacement_courier || 'jne'
+    replacementTrackingNumber.value = ticket?.replacement_tracking_number || ''
+  }
+
+  watch(getTicket, (nextTicket) => syncFromTicket(nextTicket), { immediate: true })
+
+  const markImageFailed = (index: number) => {
+    if (!failedImageIndices.value.includes(index)) {
+      failedImageIndices.value.push(index)
+    }
+  }
 
   const statusMeta = computed(() => {
     const ticket = getTicket()
@@ -30,9 +48,21 @@ export function useAdminReturnReview(
     if (!ticket) return
     modalError.value = null
 
-    if (targetStatus === 'rejected' && !adminNotes.value.trim()) {
-      modalError.value = 'Wajib memberikan catatan alasan penolakan untuk pelanggan.'
+    if (targetStatus === 'rejected' && adminNotes.value.trim().length < 10) {
+      modalError.value =
+        'Wajib memberikan alasan penolakan minimal 10 karakter agar jelas bagi pelanggan.'
       return
+    }
+
+    if (targetStatus === 'completed' && ticket.solution_type === 'replacement') {
+      if (!replacementCourier.value.trim()) {
+        modalError.value = 'Pilih ekspedisi kurir pengiriman unit pengganti.'
+        return
+      }
+      if (replacementTrackingNumber.value.trim().length < 5) {
+        modalError.value = 'Nomor resi unit pengganti wajib diisi minimal 5 karakter.'
+        return
+      }
     }
 
     isSubmitting.value = true
@@ -47,7 +77,7 @@ export function useAdminReturnReview(
             ticket.solution_type === 'replacement' ? replacementCourier.value : undefined,
           replacement_tracking_number:
             ticket.solution_type === 'replacement'
-              ? replacementTrackingNumber.value.trim()
+              ? replacementTrackingNumber.value.trim() || undefined
               : undefined,
         },
       })
@@ -76,7 +106,9 @@ export function useAdminReturnReview(
     restockInventory,
     replacementCourier,
     replacementTrackingNumber,
+    failedImageIndices,
     statusMeta,
+    markImageFailed,
     handleActionSubmit,
   }
 }
