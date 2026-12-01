@@ -233,6 +233,7 @@ const handleClear = () => {
           v-if="wishlistStore.isSyncing && wishlistStore.isEmpty"
           surface="shop"
           :padded="false"
+          overflow-hidden
           role="status"
           aria-busy="true"
           class="divide-y divide-brand-hairsoft"
@@ -276,7 +277,7 @@ const handleClear = () => {
         />
 
         <!-- Compact Informative Wishlist List -->
-        <UiCard v-else surface="shop" :padded="false">
+        <UiCard v-else surface="shop" :padded="false" overflow-hidden>
           <ul class="m-0 list-none p-0 divide-y divide-brand-hairsoft">
             <WishlistItemRow
               v-for="(item, index) in filteredItems"
