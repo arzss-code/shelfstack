@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import type { Product } from '~/types/product'
 import { useCategories, CANONICAL_CATEGORIES } from '~/composables/useCategories'
 import { useClientTableSort } from '~/composables/useClientTableSort'
-import { useClientPagination } from '~/composables/useClientPagination'
+import { useTablePaginationBridge } from '~/composables/useTablePaginationBridge'
 import UiPagination from '~/components/ui/UiPagination.vue'
 import AdminProductRowActions from './AdminProductRowActions.vue'
 import { formatRupiah } from '~/utils/format'
@@ -14,10 +14,18 @@ const props = withDefaults(
     loading: boolean
     isSearching?: boolean
     isTrash?: boolean
+    page?: number
+    pageSize?: number
+    totalCount?: number
+    totalPages?: number
   }>(),
   {
     isSearching: false,
     isTrash: false,
+    page: undefined,
+    pageSize: undefined,
+    totalCount: undefined,
+    totalPages: undefined,
   },
 )
 
@@ -28,6 +36,8 @@ const emit = defineEmits<{
   viewStockMovements: [product: Product]
   manageVariants: [product: Product]
   resetFilters: []
+  'update:page': [page: number]
+  'update:pageSize': [size: number]
 }>()
 
 const { categories, fetchCategories } = useCategories()
@@ -121,12 +131,18 @@ const {
 })
 
 const {
-  page,
-  pageSize,
-  totalCount,
-  totalPages,
-  paginatedItems: paginatedProducts,
-} = useClientPagination(sortedProducts, 10)
+  activePage,
+  activePageSize,
+  effectiveTotalCount,
+  effectiveTotalPages,
+  displayedItems: paginatedProducts,
+} = useTablePaginationBridge(
+  sortedProducts,
+  props,
+  (val) => emit('update:page', val),
+  (val) => emit('update:pageSize', val),
+  10,
+)
 </script>
 
 <template>
@@ -288,10 +304,10 @@ const {
     </div>
     <UiPagination
       v-if="!loading && products.length > 0"
-      v-model="page"
-      v-model:page-size="pageSize"
-      :total-pages="totalPages"
-      :total-count="totalCount"
+      v-model="activePage"
+      v-model:page-size="activePageSize"
+      :total-pages="effectiveTotalPages"
+      :total-count="effectiveTotalCount"
       :loading="loading"
       item-name="produk"
       compact

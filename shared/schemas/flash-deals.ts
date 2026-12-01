@@ -94,3 +94,31 @@ export const adminFlashDealUpdateSchema = z
 
 export type AdminFlashDealCreateInput = z.infer<typeof adminFlashDealCreateSchema>
 export type AdminFlashDealUpdateInput = z.infer<typeof adminFlashDealUpdateSchema>
+
+export const adminFlashDealStatusSchema = z
+  .enum(['all', 'active', 'scheduled', 'expired', 'inactive'])
+  .default('all')
+
+export type AdminFlashDealStatusFilter = z.infer<typeof adminFlashDealStatusSchema>
+export type AdminFlashDealLifecycleStatus = 'active' | 'scheduled' | 'expired' | 'inactive'
+
+/**
+ * Classifies an admin flash deal row into one lifecycle bucket shared by UI badges and server filters.
+ */
+export function classifyFlashDealStatus(
+  deal: {
+    is_active: boolean
+    starts_at: string
+    ends_at: string
+    claimed: number
+    quota: number
+  },
+  nowMs = Date.now(),
+): AdminFlashDealLifecycleStatus {
+  if (!deal.is_active) return 'inactive'
+  const start = new Date(deal.starts_at).getTime()
+  const end = new Date(deal.ends_at).getTime()
+  if (nowMs < start) return 'scheduled'
+  if (nowMs > end || deal.claimed >= deal.quota) return 'expired'
+  return 'active'
+}

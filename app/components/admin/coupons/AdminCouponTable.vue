@@ -4,7 +4,7 @@ import UiBadge from '~/components/ui/UiBadge.vue'
 import UiIconButton from '~/components/ui/UiIconButton.vue'
 import UiEmptyState from '~/components/ui/UiEmptyState.vue'
 import UiPagination from '~/components/ui/UiPagination.vue'
-import { useClientPagination } from '~/composables/useClientPagination'
+import { useTablePaginationBridge } from '~/composables/useTablePaginationBridge'
 import { useClientTableSort } from '~/composables/useClientTableSort'
 
 export interface AdminCoupon {
@@ -36,8 +36,18 @@ const props = withDefaults(
     coupons: AdminCoupon[]
     loading: boolean
     hasActiveFilters?: boolean
+    page?: number
+    pageSize?: number
+    totalCount?: number
+    totalPages?: number
   }>(),
-  { hasActiveFilters: false },
+  {
+    hasActiveFilters: false,
+    page: undefined,
+    pageSize: undefined,
+    totalCount: undefined,
+    totalPages: undefined,
+  },
 )
 
 const emit = defineEmits<{
@@ -47,6 +57,8 @@ const emit = defineEmits<{
   viewUsages: [coupon: AdminCoupon]
   create: []
   resetFilters: []
+  'update:page': [page: number]
+  'update:pageSize': [size: number]
 }>()
 
 const couponColumns = [
@@ -76,17 +88,27 @@ const {
 })
 
 const {
-  page,
-  pageSize,
-  totalCount,
-  totalPages,
-  paginatedItems: paginatedCoupons,
-} = useClientPagination(sortedCoupons, 10)
+  isServerPaginated,
+  clientPage,
+  activePage,
+  activePageSize,
+  effectiveTotalCount,
+  effectiveTotalPages,
+  displayedItems: paginatedCoupons,
+} = useTablePaginationBridge(
+  sortedCoupons,
+  props,
+  (val) => emit('update:page', val),
+  (val) => emit('update:pageSize', val),
+  10,
+)
 
 watch(
   () => props.coupons,
   () => {
-    page.value = 1
+    if (!isServerPaginated.value) {
+      clientPage.value = 1
+    }
   },
 )
 </script>
@@ -268,10 +290,10 @@ watch(
     </div>
     <UiPagination
       v-if="coupons.length > 0"
-      v-model="page"
-      v-model:page-size="pageSize"
-      :total-pages="totalPages"
-      :total-count="totalCount"
+      v-model="activePage"
+      v-model:page-size="activePageSize"
+      :total-pages="effectiveTotalPages"
+      :total-count="effectiveTotalCount"
       :loading="loading"
       item-name="voucher"
       compact

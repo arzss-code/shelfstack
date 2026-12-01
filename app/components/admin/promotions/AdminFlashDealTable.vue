@@ -4,31 +4,50 @@ import UiIconButton from '~/components/ui/UiIconButton.vue'
 import UiPagination from '~/components/ui/UiPagination.vue'
 import UiSortHeader from '~/components/ui/UiSortHeader.vue'
 import type { FlashDealAdminRow } from '~/components/admin/promotions/AdminFlashDealModal.vue'
-import { useClientPagination } from '~/composables/useClientPagination'
+import { useTablePaginationBridge } from '~/composables/useTablePaginationBridge'
 import { useClientTableSort } from '~/composables/useClientTableSort'
+import { classifyFlashDealStatus } from '~~/shared/schemas/flash-deals'
 import { formatRupiah } from '~/utils/format'
 
-const props = defineProps<{
-  deals: FlashDealAdminRow[]
-  loading?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    deals: FlashDealAdminRow[]
+    loading?: boolean
+    page?: number
+    pageSize?: number
+    totalCount?: number
+    totalPages?: number
+  }>(),
+  {
+    loading: false,
+    page: undefined,
+    pageSize: undefined,
+    totalCount: undefined,
+    totalPages: undefined,
+  },
+)
 
 const emit = defineEmits<{
   edit: [deal: FlashDealAdminRow]
   archive: [deal: FlashDealAdminRow]
+  'update:page': [page: number]
+  'update:pageSize': [size: number]
 }>()
 
 function getDealStatusBadge(deal: FlashDealAdminRow): {
   label: string
   variant: 'success' | 'info' | 'warning' | 'default'
 } {
-  if (!deal.is_active) return { label: 'Nonaktif', variant: 'default' }
-  const now = Date.now()
-  const start = new Date(deal.starts_at).getTime()
-  const end = new Date(deal.ends_at).getTime()
-  if (now < start) return { label: 'Terjadwal', variant: 'info' }
-  if (now > end || deal.claimed >= deal.quota) return { label: 'Berakhir', variant: 'warning' }
-  return { label: 'Berlangsung', variant: 'success' }
+  switch (classifyFlashDealStatus(deal)) {
+    case 'inactive':
+      return { label: 'Nonaktif', variant: 'default' }
+    case 'scheduled':
+      return { label: 'Terjadwal', variant: 'info' }
+    case 'expired':
+      return { label: 'Berakhir', variant: 'warning' }
+    default:
+      return { label: 'Berlangsung', variant: 'success' }
+  }
 }
 
 function formatDateTime(iso: string): string {
@@ -66,12 +85,18 @@ const {
 })
 
 const {
-  page,
-  pageSize,
-  totalCount,
-  totalPages,
-  paginatedItems: paginatedDeals,
-} = useClientPagination(sortedDeals, 10)
+  activePage,
+  activePageSize,
+  effectiveTotalCount,
+  effectiveTotalPages,
+  displayedItems: displayedDeals,
+} = useTablePaginationBridge(
+  sortedDeals,
+  props,
+  (val) => emit('update:page', val),
+  (val) => emit('update:pageSize', val),
+  10,
+)
 </script>
 
 <template>
@@ -80,7 +105,11 @@ const {
       tabindex="0"
       role="region"
       aria-label="Tabel daftar kampanye flash sale"
-      class="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ink"
+      :aria-busy="loading ? 'true' : undefined"
+      :class="[
+        'overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-ink transition-opacity',
+        loading ? 'opacity-60' : '',
+      ]"
     >
       <table class="w-full text-left text-xs border-collapse">
         <thead>
@@ -113,7 +142,7 @@ const {
         </thead>
         <tbody class="divide-y divide-brand-hairsoft text-brand-ink">
           <tr
-            v-for="deal in paginatedDeals"
+            v-for="deal in displayedDeals"
             :key="deal.id"
             class="hover:bg-brand-canvas-soft/50 transition-colors"
           >
@@ -163,10 +192,10 @@ const {
     </div>
     <UiPagination
       v-if="deals.length > 0"
-      v-model="page"
-      v-model:page-size="pageSize"
-      :total-pages="totalPages"
-      :total-count="totalCount"
+      v-model="activePage"
+      v-model:page-size="activePageSize"
+      :total-pages="effectiveTotalPages"
+      :total-count="effectiveTotalCount"
       :loading="Boolean(loading)"
       item-name="kampanye"
       compact

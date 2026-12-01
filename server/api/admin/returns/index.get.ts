@@ -4,6 +4,7 @@ import type { Database } from '~/types/database.types'
 import { parseExportDateRange } from '~/utils/csv'
 import { requireAdmin } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
+import { parsePaginationParams, paginateFilteredArray } from '../../../utils/pagination'
 import { rehydrateReturnProofUrls } from '../../../utils/return-request'
 import {
   returnRequestStatusSchema,
@@ -39,6 +40,8 @@ export default defineEventHandler(async (event) => {
     if (!dateResult.ok) {
       return errorResponse(event, dateResult.error, null, 400)
     }
+
+    const { page, limit } = parsePaginationParams(query as Record<string, unknown>, { limit: 10 })
 
     // 1. Ambil data return_requests aktif sesuai filter server
     let dbQuery = client
@@ -144,9 +147,12 @@ export default defineEventHandler(async (event) => {
       rejected: allMetricsData?.filter((m) => m.status === 'rejected').length || 0,
     }
 
+    const { items: pagedReturns, pagination } = paginateFilteredArray(formattedList, page, limit)
+
     return successResponse('Daftar retur berhasil dimuat', {
       metrics,
-      returns: formattedList,
+      returns: pagedReturns,
+      pagination,
     })
   } catch (err: unknown) {
     if (

@@ -238,7 +238,7 @@ onMounted(() => {
         class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 focus:outline-none"
         :class="
           isCompactWorkspace
-            ? 'py-4 pb-6 md:py-3 md:pb-3 md:min-h-0 md:overflow-hidden md:flex md:flex-col'
+            ? 'py-3 pb-4 md:py-2.5 md:pb-2.5 md:min-h-0 md:overflow-y-auto md:flex md:flex-col'
             : 'py-5 pb-12'
         "
       >

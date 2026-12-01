@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
 import AdminPageHeader from '~/components/admin/AdminPageHeader.vue'
-import AdminFlashDealModal, {
-  type FlashDealAdminRow,
-} from '~/components/admin/promotions/AdminFlashDealModal.vue'
+import AdminFlashDealModal from '~/components/admin/promotions/AdminFlashDealModal.vue'
 import AdminFlashDealTable from '~/components/admin/promotions/AdminFlashDealTable.vue'
+import UiInput from '~/components/ui/UiInput.vue'
+import UiSelect from '~/components/ui/UiSelect.vue'
 
 definePageMeta({
   layout: 'admin',
@@ -15,89 +14,36 @@ useSeoMeta({
   title: 'Promo & Flash Sale - Admin ShelfStack',
 })
 
-interface ProductChoice {
-  id: number
-  name: string
-  price: number
-  price_cents?: number | null
-  stock: number
-}
-
-const toast = useUiToast()
-const confirm = useUiConfirm()
-
-const deals = ref<FlashDealAdminRow[]>([])
-const products = ref<ProductChoice[]>([])
-const loading = ref(true)
-const errorMsg = ref<string | null>(null)
-const isModalOpen = ref(false)
-const editingDeal = ref<FlashDealAdminRow | null>(null)
-
-async function loadData() {
-  loading.value = true
-  errorMsg.value = null
-  try {
-    const [dealsRes, productsRes] = await Promise.all([
-      $fetch<{ data: FlashDealAdminRow[] }>('/api/admin/promotions/flash-deals'),
-      $fetch<{ data: ProductChoice[] }>('/api/products', { params: { limit: 100 } }),
-    ])
-    deals.value = dealsRes.data || []
-    products.value = productsRes.data || []
-  } catch (err: unknown) {
-    const e = err as { data?: { message?: string }; message?: string }
-    errorMsg.value = e.data?.message || e.message || 'Gagal memuat daftar promo flash sale.'
-  } finally {
-    loading.value = false
-  }
-}
-
-function openCreate() {
-  editingDeal.value = null
-  isModalOpen.value = true
-}
-
-function openEdit(deal: FlashDealAdminRow) {
-  editingDeal.value = deal
-  isModalOpen.value = true
-}
-
-function confirmArchive(deal: FlashDealAdminRow) {
-  confirm.require({
-    header: 'Arsipkan Flash Sale',
-    message: `Hapus kampanye untuk "${deal.products?.name || `Produk #${deal.product_id}`}"?`,
-    tone: 'danger',
-    acceptLabel: 'Hapus',
-    rejectLabel: 'Batal',
-    accept: async () => {
-      try {
-        await $fetch(`/api/admin/promotions/flash-deals/${deal.id}`, { method: 'DELETE' })
-        toast.show({
-          title: 'Diarsipkan',
-          message: 'Kampanye flash sale dihapus.',
-          tone: 'success',
-        })
-        await loadData()
-      } catch (err: unknown) {
-        const e = err as { data?: { message?: string }; message?: string }
-        toast.show({
-          title: 'Gagal',
-          message: e.data?.message || e.message || 'Gagal mengarsipkan kampanye.',
-          tone: 'error',
-        })
-      }
-    },
-  })
-}
-
-onMounted(() => {
-  loadData()
-})
+const {
+  deals,
+  products,
+  counts,
+  loading,
+  errorMsg,
+  searchQuery,
+  statusFilter,
+  statusOptions,
+  currentPage,
+  pageSize,
+  totalCount,
+  totalPages,
+  hasActiveFilters,
+  fetchDeals,
+  resetFilters,
+  setPageSize,
+  triggerSearchNow,
+  isModalOpen,
+  editingDeal,
+  openCreate,
+  openEdit,
+  confirmArchive,
+} = useAdminPromotions()
 </script>
 
 <template>
   <div class="space-y-5">
     <AdminPageHeader
-      title="Promo & Flash Sale"
+      title="Promo &amp; Flash Sale"
       subtitle="Jadwal promo berbatas waktu dan kuota klaim produk."
     >
       <template #actions>
@@ -106,7 +52,7 @@ onMounted(() => {
           size="sm"
           icon="pi-refresh"
           :loading="loading"
-          @click="loadData"
+          @click="fetchDeals"
         >
           Muat Ulang
         </UiButton>
@@ -116,30 +62,81 @@ onMounted(() => {
       </template>
     </AdminPageHeader>
 
+    <!-- Status Summary & Filter Toolbar -->
+    <div
+      class="relative z-20 flex flex-col items-stretch justify-between gap-3 rounded-card border border-brand-hair bg-brand-canvas p-3 shadow-whisper sm:flex-row sm:items-center"
+    >
+      <form class="w-full sm:w-72" @submit.prevent="triggerSearchNow">
+        <label for="admin-promotions-search" class="sr-only">Cari nama produk flash sale</label>
+        <UiInput
+          id="admin-promotions-search"
+          v-model="searchQuery"
+          size="sm"
+          type="search"
+          placeholder="Cari produk atau slug..."
+          left-icon="pi-search"
+        />
+      </form>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+        <div class="hidden lg:flex items-center gap-2 text-xs text-brand-muted mr-1 tabular-nums">
+          <span>{{ counts.active }} aktif</span>
+          <span>/</span>
+          <span>{{ counts.expired }} berakhir</span>
+        </div>
+        <div class="w-full sm:w-48">
+          <UiSelect
+            id="admin-promotions-status"
+            v-model="statusFilter"
+            :options="statusOptions"
+            prefix="Status:"
+            size="sm"
+            block
+            pill
+          />
+        </div>
+        <UiButton v-if="hasActiveFilters" variant="ghost" size="sm" @click="resetFilters">
+          Reset
+        </UiButton>
+      </div>
+    </div>
+
     <UiAlert v-if="errorMsg" tone="danger" class="text-xs">
       <div class="flex items-center justify-between gap-3">
         <span>{{ errorMsg }}</span>
-        <UiButton size="sm" variant="outline" @click="loadData">Coba Lagi</UiButton>
+        <UiButton size="sm" variant="outline" @click="fetchDeals">Coba Lagi</UiButton>
       </div>
     </UiAlert>
 
-    <div v-if="loading" class="space-y-3">
+    <div v-if="loading && deals.length === 0" class="space-y-3" aria-busy="true">
       <div v-for="i in 4" :key="i" class="h-20 rounded-card bg-brand-field animate-pulse" />
     </div>
 
     <UiEmptyState
       v-else-if="deals.length === 0"
       icon="pi-bolt"
-      title="Belum Ada Kampanye Flash Sale"
-      description="Buat kampanye Flash Sale resmi agar blok promo dan hitung mundur aktif di beranda toko."
-      action-label="Buat Flash Sale Pertama"
-      @action="openCreate"
+      :title="
+        hasActiveFilters ? 'Tidak Ada Kampanye Flash Sale Cocok' : 'Belum Ada Kampanye Flash Sale'
+      "
+      :description="
+        hasActiveFilters
+          ? 'Coba ubah filter status atau kata kunci produk.'
+          : 'Buat kampanye Flash Sale resmi agar blok promo dan hitung mundur aktif di beranda toko.'
+      "
+      :action-label="hasActiveFilters ? 'Reset Filter' : 'Buat Flash Sale Pertama'"
+      @action="hasActiveFilters ? resetFilters() : openCreate()"
     />
 
     <AdminFlashDealTable
       v-else
       :deals="deals"
       :loading="loading"
+      :page="currentPage"
+      :page-size="pageSize"
+      :total-count="totalCount"
+      :total-pages="totalPages"
+      @update:page="(p) => (currentPage = p)"
+      @update:page-size="setPageSize"
       @edit="openEdit"
       @archive="confirmArchive"
     />
@@ -149,7 +146,7 @@ onMounted(() => {
       :editing-deal="editingDeal"
       :products="products"
       @close="isModalOpen = false"
-      @saved="loadData"
+      @saved="fetchDeals"
     />
   </div>
 </template>

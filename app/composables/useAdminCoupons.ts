@@ -1,4 +1,4 @@
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import type { CouponMetrics } from '~/components/admin/coupons/AdminCouponMetrics.vue'
 import type { AdminCoupon } from '~/components/admin/coupons/AdminCouponTable.vue'
 import type { CouponFormPayload } from '~/components/admin/coupons/AdminCouponModal.vue'
@@ -23,6 +23,10 @@ export function useAdminCoupons() {
   const searchQuery = ref('')
   const statusFilter = ref<'all' | 'active' | 'inactive' | 'expired'>('all')
   const typeFilter = ref<'all' | 'percentage' | 'fixed'>('all')
+  const currentPage = ref(1)
+  const pageSize = ref(10)
+  const totalCount = ref(0)
+  const totalPages = ref(1)
 
   const isModalOpen = ref(false)
   const isEditing = ref(false)
@@ -50,22 +54,38 @@ export function useAdminCoupons() {
     Boolean(searchQuery.value.trim() || statusFilter.value !== 'all' || typeFilter.value !== 'all'),
   )
 
-  const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(searchQuery, () => {
+  const fetchFromFirstPage = () => {
+    if (currentPage.value !== 1) {
+      currentPage.value = 1
+      return
+    }
     void fetchCoupons()
-  })
+  }
+
+  const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
+    searchQuery,
+    fetchFromFirstPage,
+  )
 
   const fetchCoupons = async () => {
     await runAbortable(
       loading,
       async ({ signal, isCurrent }) => {
-        const params: Record<string, string> = {}
+        const params: Record<string, string | number> = {
+          page: currentPage.value,
+          limit: pageSize.value,
+        }
         if (searchQuery.value.trim()) params.search = searchQuery.value.trim()
         if (statusFilter.value !== 'all') params.status = statusFilter.value
         if (typeFilter.value !== 'all') params.discount_type = typeFilter.value
 
         const res = await $fetch<{
           status: string
-          data: { coupons: AdminCoupon[]; metrics: CouponMetrics }
+          data: {
+            coupons: AdminCoupon[]
+            metrics: CouponMetrics
+            pagination?: { page: number; limit: number; total: number; totalPages: number }
+          }
         }>('/api/admin/coupons', {
           query: params,
           signal,
@@ -75,6 +95,10 @@ export function useAdminCoupons() {
         if (res?.data) {
           coupons.value = res.data.coupons
           metrics.value = res.data.metrics
+          if (res.data.pagination) {
+            totalCount.value = res.data.pagination.total
+            totalPages.value = res.data.pagination.totalPages
+          }
         }
       },
       (err) => {
@@ -90,10 +114,29 @@ export function useAdminCoupons() {
 
   const resetFilters = () => {
     clearQuery()
+    const needsManualFetch =
+      statusFilter.value === 'all' && typeFilter.value === 'all' && currentPage.value === 1
     statusFilter.value = 'all'
     typeFilter.value = 'all'
-    void fetchCoupons()
+    if (needsManualFetch) {
+      void fetchCoupons()
+    } else if (currentPage.value !== 1) {
+      currentPage.value = 1
+    } else {
+      void fetchCoupons()
+    }
   }
+
+  const setPageSize = (nextSize: number) => {
+    const safe = Math.min(100, Math.max(1, nextSize))
+    if (safe === pageSize.value) return
+    pageSize.value = safe
+    fetchFromFirstPage()
+  }
+
+  watch(currentPage, () => {
+    void fetchCoupons()
+  })
 
   onMounted(() => {
     fetchCoupons()
@@ -219,6 +262,10 @@ export function useAdminCoupons() {
     searchQuery,
     statusFilter,
     typeFilter,
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
     isModalOpen,
     isEditing,
     selectedCoupon,
@@ -230,6 +277,8 @@ export function useAdminCoupons() {
     typeOptions,
     hasActiveFilters,
     fetchCoupons,
+    fetchFromFirstPage,
+    setPageSize,
     resetFilters,
     triggerSearchNow: triggerNow,
     openCreateModal,

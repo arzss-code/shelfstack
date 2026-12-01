@@ -36,6 +36,10 @@ const solutionFilter = ref<string>('all')
 const fromDate = ref<string>('')
 const toDate = ref<string>('')
 const searchQuery = ref('')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const totalCount = ref(0)
+const totalPages = ref(1)
 const selectedTicket = ref<ReturnRequestItem | null>(null)
 const isDetailModalOpen = ref(false)
 
@@ -64,9 +68,18 @@ const hasActiveFilters = computed(() =>
   ),
 )
 
-const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(searchQuery, () => {
+const fetchFromFirstPage = () => {
+  if (currentPage.value !== 1) {
+    currentPage.value = 1
+    return
+  }
   void fetchReturns()
-})
+}
+
+const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
+  searchQuery,
+  fetchFromFirstPage,
+)
 
 const fetchReturns = async () => {
   errorMessage.value = null
@@ -74,6 +87,8 @@ const fetchReturns = async () => {
     isLoading,
     async ({ signal, isCurrent }) => {
       const params = new URLSearchParams()
+      params.append('page', String(currentPage.value))
+      params.append('limit', String(pageSize.value))
       if (activeStatusFilter.value !== 'all') params.append('status', activeStatusFilter.value)
       if (solutionFilter.value !== 'all') params.append('solution_type', solutionFilter.value)
       if (fromDate.value) params.append('date_from', fromDate.value)
@@ -85,6 +100,7 @@ const fetchReturns = async () => {
         data: {
           metrics: typeof metrics.value
           returns: ReturnRequestItem[]
+          pagination?: { page: number; limit: number; total: number; totalPages: number }
         }
       }>(`/api/admin/returns?${params.toString()}`, { signal })
 
@@ -92,6 +108,10 @@ const fetchReturns = async () => {
       if (response && response.data) {
         returnsList.value = response.data.returns
         metrics.value = response.data.metrics
+        if (response.data.pagination) {
+          totalCount.value = response.data.pagination.total
+          totalPages.value = response.data.pagination.totalPages
+        }
       }
     },
     (err) => {
@@ -113,7 +133,8 @@ const handleMetricStatusSelect = (status: string) => {
 
 const resetFilters = () => {
   clearQuery()
-  const needsManualFetch = activeStatusFilter.value === 'all' && solutionFilter.value === 'all'
+  const needsManualFetch =
+    activeStatusFilter.value === 'all' && solutionFilter.value === 'all' && currentPage.value === 1
   activeStatusFilter.value = 'all'
   solutionFilter.value = 'all'
   fromDate.value = ''
@@ -123,7 +144,18 @@ const resetFilters = () => {
   }
 }
 
+const setPageSize = (nextSize: number) => {
+  const safe = Math.min(100, Math.max(1, nextSize))
+  if (safe === pageSize.value) return
+  pageSize.value = safe
+  fetchFromFirstPage()
+}
+
 watch([activeStatusFilter, solutionFilter], () => {
+  fetchFromFirstPage()
+})
+
+watch(currentPage, () => {
   void fetchReturns()
 })
 
@@ -210,7 +242,7 @@ onMounted(() => {
           v-model:from="fromDate"
           v-model:to="toDate"
           class="w-full sm:w-auto"
-          @change="fetchReturns"
+          @change="fetchFromFirstPage"
         />
       </div>
     </div>
@@ -220,6 +252,12 @@ onMounted(() => {
       :returns="returnsList"
       :loading="isLoading"
       :has-active-filters="hasActiveFilters"
+      :page="currentPage"
+      :page-size="pageSize"
+      :total-count="totalCount"
+      :total-pages="totalPages"
+      @update:page="(p) => (currentPage = p)"
+      @update:page-size="setPageSize"
       @review="openDetailModal"
       @reset-filters="resetFilters"
     />

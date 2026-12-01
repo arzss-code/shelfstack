@@ -57,9 +57,10 @@
    - [x] Kartu metrik di `AdminReturnMetrics.vue` kini interaktif (klik untuk menyaring tab status terkait), serta toolbar `/admin/returns` dilengkapi filter rentang tanggal (`UiDateRangePicker`) dan jenis solusi (`Refund` vs `Tukar Unit`) dengan dukungan server `GET /api/admin/returns`.
    - [x] Pada `AdminReturnDetailModal.vue`, input bebas `Kurir Pengganti` diganti ke `<UiSelect>` kurir standar kanonik, ditambahkan fallback kartu ketika URL gambar bukti gagal dimuat (`@error`), reset state antar tiket, serta validasi alasan penolakan (min. 10 karakter) dan resi unit pengganti wajib sebelum selesai.
    - [x] Alur pelanggan pada `/orders/[id]` diperbaiki menyeluruh: `@success` modal langsung menyegarkan kartu status, dukungan pembatalan tiket `requested` (`POST /api/orders/[id]/return-requests/cancel`) + pengajuan ulang setelah `rejected`/`cancelled`, perbaikan query multi-baris di `tracking.put.ts`, serta rehidrasi aman URL bukti seed melalui `rehydrateReturnProofUrls`.
-2. **Tinjauan Lanjutan Halaman Admin Sekunder (`/admin/users`, `/admin/promotions`, `/admin/coupons`, `/admin/support`)**:
-   - Tambah filter segmen pelanggan (`/admin/users`) dan filter status aktif/kedaluwarsa (`/admin/promotions`, `/admin/coupons`), serta audit ergonomics pane kanan `/admin/support` pada layar laptop berdimensi pendek.
-   - Migrasikan pagination tabel yang masih client-side (`users`, `activities`, `returns`, `products` mode tabel, `reviews`) ke server-side offset/cursor pagination untuk kesiapan dataset ribuan baris pasca-`v1.1.0`.
+2. **Tinjauan Lanjutan Halaman Admin Sekunder (`/admin/users`, `/admin/promotions`, `/admin/coupons`, `/admin/support`) & Pagination Server-Side**: ✅ **SELESAI (2026-12-01)**
+   - [x] Filter segmen pelanggan (`all`, `vip`, `repeat`, `active`, `no_orders`) pada `GET /api/admin/users` dan `/admin/users`, serta filter status promo aktif/terjadwal/berakhir/nonaktif + pencarian pada `/admin/promotions` (melengkapi `/admin/coupons`).
+   - [x] Perbaikan ergonomi `/admin/support` untuk layar laptop berdimensi pendek (`min-h-[180px]` + `overscroll-contain` pada aliran pesan, `md:overflow-y-auto` pengaman di `admin.vue`, serta popover `bottom-full mb-2` anti-clipping).
+   - [x] Migrasi pagination client-side ke server-side pada `/admin/activities` (`GET /api/admin/activities`), `/admin/products` mode tabel (`GET /api/admin/products`), `/admin/returns` (`GET /api/admin/returns`), `/admin/coupons` (`GET /api/admin/coupons`), dan `/admin/promotions` (`GET /api/admin/promotions/flash-deals`) melengkapi `/admin/users` dan `/admin/reviews`.
 
 ## 🚀 Riwayat Kemajuan per Fase
 

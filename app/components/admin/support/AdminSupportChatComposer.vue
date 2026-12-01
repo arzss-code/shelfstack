@@ -82,15 +82,15 @@ defineExpose({
 
 <template>
   <div
-    class="admin-support-chat-composer relative border-t border-brand-hair bg-brand-canvas p-2.5 shrink-0"
+    class="admin-support-chat-composer relative border-t border-brand-hair bg-brand-canvas p-2 shrink-0"
   >
-    <!-- Canned Response Picker Popover -->
-    <div v-if="isCannedOpen" class="absolute bottom-24 left-3 z-30">
+    <!-- Canned Response Picker Popover (anchored cleanly above composer regardless of height) -->
+    <div v-if="isCannedOpen" class="absolute bottom-full left-3 z-30 mb-2 max-h-56 overflow-y-auto">
       <AdminCannedResponseMenu @select="onCannedSelect" @select-response="onCannedSelect" />
     </div>
 
     <!-- Emoji Picker Popover -->
-    <div v-if="isEmojiOpen" class="absolute bottom-24 left-32 z-30">
+    <div v-if="isEmojiOpen" class="absolute bottom-full left-28 z-30 mb-2 max-h-56 overflow-y-auto">
       <ChatEmojiPicker @select-emoji="onEmojiSelect" @close="isEmojiOpen = false" />
     </div>
 

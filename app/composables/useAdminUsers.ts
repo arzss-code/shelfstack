@@ -1,5 +1,6 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import type {
+  AdminCustomerSegment,
   AdminCustomerSummary,
   AdminCrmMetrics,
   AdminCustomersResponse,
@@ -20,11 +21,20 @@ export function useAdminUsers() {
   const error = ref<string | null>(null)
 
   const searchQuery = ref('')
+  const selectedSegment = ref<AdminCustomerSegment>('all')
   const selectedSort = ref<'ltv_desc' | 'orders_desc' | 'latest' | 'name_asc'>('ltv_desc')
   const currentPage = ref(1)
   const totalPages = ref(1)
   const totalCustomersCount = ref(0)
   const itemsPerPage = ref(15)
+
+  const segmentOptions = [
+    { value: 'all', label: 'Semua Segmen' },
+    { value: 'vip', label: 'VIP (>= Rp 1 Jt / 3+ Lunas)' },
+    { value: 'repeat', label: 'Repeat (2+ Lunas)' },
+    { value: 'active', label: 'Pernah Order' },
+    { value: 'no_orders', label: 'Belum Order' },
+  ]
 
   const sortOptions = [
     { value: 'ltv_desc', label: 'LTV Tertinggi' },
@@ -33,7 +43,9 @@ export function useAdminUsers() {
     { value: 'name_asc', label: 'Nama (A-Z)' },
   ]
 
-  const hasActiveFilters = computed(() => Boolean(searchQuery.value.trim()))
+  const hasActiveFilters = computed(() =>
+    Boolean(searchQuery.value.trim() || selectedSegment.value !== 'all'),
+  )
 
   const fetchFromFirstPage = () => {
     if (currentPage.value !== 1) {
@@ -57,6 +69,9 @@ export function useAdminUsers() {
           page: currentPage.value,
           limit: itemsPerPage.value,
           sort: selectedSort.value,
+        }
+        if (selectedSegment.value !== 'all') {
+          queryParams.segment = selectedSegment.value
         }
         if (searchQuery.value.trim()) {
           queryParams.search = searchQuery.value.trim()
@@ -82,10 +97,14 @@ export function useAdminUsers() {
 
   const resetFilters = () => {
     clearQuery()
-    fetchFromFirstPage()
+    const needsManualFetch = selectedSegment.value === 'all' && currentPage.value === 1
+    selectedSegment.value = 'all'
+    if (needsManualFetch) {
+      void fetchCustomers()
+    }
   }
 
-  watch(selectedSort, () => {
+  watch([selectedSegment, selectedSort], () => {
     fetchFromFirstPage()
   })
 
@@ -116,12 +135,14 @@ export function useAdminUsers() {
     loading,
     error,
     searchQuery,
+    selectedSegment,
     selectedSort,
     currentPage,
     totalPages,
     totalCustomersCount,
     pageSize: itemsPerPage,
     setPageSize,
+    segmentOptions,
     sortOptions,
     hasCustomers,
     hasActiveFilters,

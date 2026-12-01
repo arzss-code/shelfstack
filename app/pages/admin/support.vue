@@ -146,10 +146,10 @@ onMounted(async () => {
 
     <AdminContactInboxPanel v-if="activeChannel === 'contact_inbox'" />
 
-    <!-- Workspace Dual-Pane Container (Viewport-Fit on Desktop) -->
+    <!-- Workspace Dual-Pane Container (Viewport-Fit on Desktop & Short Laptops) -->
     <div
       v-else
-      class="h-[72dvh] min-h-[440px] md:h-auto md:min-h-0 md:flex-1 flex rounded-card border border-brand-hair bg-brand-canvas shadow-whisper overflow-hidden"
+      class="h-[72dvh] min-h-[400px] md:h-auto md:min-h-[360px] md:flex-1 flex rounded-card border border-brand-hair bg-brand-canvas shadow-whisper overflow-hidden"
     >
       <!-- Left Pane: Thread Inbox List -->
       <aside

@@ -2,6 +2,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useProductStore } from '~/features/products/stores/product'
 import type { Product } from '~/types/product'
 import { sortProducts, type SortDir, type SortKey } from '~/features/products/utils/product-sort'
+import { useAdminProductsTable } from '~/composables/useAdminProductsTable'
 import { useUiToast } from '~/composables/useUiToast'
 import { useUiConfirm } from '~/composables/useUiConfirm'
 
@@ -27,20 +28,18 @@ export function useAdminProducts() {
 
   const PRODUCT_VIEW_STORAGE_KEY = 'shelfstack-admin-products-view'
 
-  const ensureFullTableDataset = async () => {
-    if (viewMode.value !== 'table') return
-    try {
-      if (activeTab.value === '1') {
-        if (productStore.hasMoreDeleted || productStore.deletedProducts.length === 0) {
-          await productStore.fetchAllDeletedProducts()
-        }
-      } else if (productStore.hasMore || productStore.products.length === 0) {
-        await productStore.fetchAllProducts()
-      }
-    } catch {
-      // Tetap gunakan data tercached jika reload penuh gagal
-    }
-  }
+  const {
+    tableProducts,
+    tableLoading,
+    criticalCount: serverCriticalCount,
+    tablePage,
+    tablePageSize,
+    tableTotalCount,
+    tableTotalPages,
+    fetchTableProducts,
+    fetchTableFromFirstPage,
+    setTablePageSize,
+  } = useAdminProductsTable(activeTab, searchQuery, sortOption, viewMode)
 
   const setViewMode = (mode: 'grid' | 'table') => {
     viewMode.value = mode
@@ -52,13 +51,18 @@ export function useAdminProducts() {
       }
     }
     if (mode === 'table') {
-      void ensureFullTableDataset()
+      void fetchTableFromFirstPage()
+    } else if (productStore.products.length === 0) {
+      void productStore.fetchProducts()
     }
   }
 
   const resetProductFilters = () => {
     searchQuery.value = ''
     sortOption.value = 'name-asc'
+    if (viewMode.value === 'table') {
+      void fetchTableFromFirstPage()
+    }
   }
 
   const sortOptionsList = [
@@ -91,13 +95,19 @@ export function useAdminProducts() {
     {
       value: '2',
       label: 'Stok Kritis',
-      count: criticalStockProducts.value.length,
+      count:
+        viewMode.value === 'table' && serverCriticalCount.value !== null
+          ? serverCriticalCount.value
+          : criticalStockProducts.value.length,
       countTone: 'danger' as const,
     },
     { value: '1', label: 'Keranjang Sampah' },
   ])
 
   const filteredProducts = computed(() => {
+    if (viewMode.value === 'table') {
+      return tableProducts.value
+    }
     const src =
       activeTab.value === '1'
         ? productStore.deletedProducts
@@ -110,23 +120,37 @@ export function useAdminProducts() {
     return sortProducts(list, k, d)
   })
 
+  const tableIsLoading = computed(() =>
+    viewMode.value === 'table' ? tableLoading.value : productStore.loading,
+  )
+
   watch(activeTab, async (newVal) => {
-    if (newVal === '1') {
-      if (viewMode.value === 'table' && productStore.hasMoreDeleted) {
-        await ensureFullTableDataset()
-        return
+    if (viewMode.value === 'table') {
+      fetchTableFromFirstPage()
+      return
+    }
+    if (newVal === '1' && productStore.deletedProducts.length === 0) {
+      try {
+        await productStore.fetchDeletedProducts()
+      } catch {
+        toast.show({
+          title: 'Error',
+          message: 'Gagal memuat keranjang sampah',
+          tone: 'error',
+        })
       }
-      if (productStore.deletedProducts.length === 0) {
-        try {
-          await productStore.fetchDeletedProducts()
-        } catch {
-          toast.show({
-            title: 'Error',
-            message: 'Gagal memuat keranjang sampah',
-            tone: 'error',
-          })
-        }
-      }
+    }
+  })
+
+  watch(sortOption, () => {
+    if (viewMode.value === 'table') {
+      fetchTableFromFirstPage()
+    }
+  })
+
+  watch(tablePage, () => {
+    if (viewMode.value === 'table') {
+      void fetchTableProducts()
     }
   })
 
@@ -143,7 +167,7 @@ export function useAdminProducts() {
     }
     try {
       if (viewMode.value === 'table') {
-        await productStore.fetchAllProducts()
+        await fetchTableProducts()
       } else {
         await productStore.fetchProducts()
       }
@@ -187,11 +211,7 @@ export function useAdminProducts() {
           stock,
           categoryId,
         )
-        toast.show({
-          title: 'Berhasil',
-          message: 'Produk berhasil diperbarui.',
-          tone: 'success',
-        })
+        toast.show({ title: 'Berhasil', message: 'Produk berhasil diperbarui.', tone: 'success' })
       } else {
         await productStore.addProduct(name, price, description, link, file, stock, categoryId)
         toast.show({
@@ -200,6 +220,7 @@ export function useAdminProducts() {
           tone: 'success',
         })
       }
+      if (viewMode.value === 'table') await fetchTableProducts()
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Terjadi kesalahan tidak terduga.'
       const isRls = message.includes('row-level security policy')
@@ -211,24 +232,26 @@ export function useAdminProducts() {
     }
   }
 
-  const handleDelete = async (id: number) => {
+  const confirmProductAction = (options: {
+    header: string
+    message: string
+    tone: 'danger' | 'success'
+    acceptLabel: string
+    errorTitle: string
+    run: () => Promise<void>
+  }) => {
     confirm.require({
-      message: 'Apakah Anda yakin ingin menghapus produk ini?',
-      header: 'Konfirmasi Penghapusan',
-      tone: 'danger',
-      acceptLabel: 'Hapus',
+      header: options.header,
+      message: options.message,
+      tone: options.tone,
+      acceptLabel: options.acceptLabel,
       rejectLabel: 'Batal',
       accept: async () => {
         try {
-          await productStore.deleteProduct(id)
-          toast.show({
-            title: 'Terhapus',
-            message: 'Produk berhasil dihapus.',
-            tone: 'success',
-          })
+          await options.run()
         } catch (error: unknown) {
           toast.show({
-            title: 'Gagal Menghapus',
+            title: options.errorTitle,
             message: error instanceof Error ? error.message : 'Terjadi kesalahan.',
             tone: 'error',
           })
@@ -237,29 +260,33 @@ export function useAdminProducts() {
     })
   }
 
-  const handleRestore = async (id: number) => {
-    confirm.require({
-      message: 'Apakah Anda yakin ingin mengembalikan produk ini dari keranjang sampah?',
+  const handleDelete = (id: number) => {
+    confirmProductAction({
+      header: 'Konfirmasi Penghapusan',
+      message: 'Apakah Anda yakin ingin menghapus produk ini?',
+      tone: 'danger',
+      acceptLabel: 'Hapus',
+      errorTitle: 'Gagal Menghapus',
+      run: async () => {
+        await productStore.deleteProduct(id)
+        if (viewMode.value === 'table') await fetchTableProducts()
+        toast.show({ title: 'Terhapus', message: 'Produk berhasil dihapus.', tone: 'success' })
+      },
+    })
+  }
+
+  const handleRestore = (id: number) => {
+    confirmProductAction({
       header: 'Konfirmasi Restore',
+      message: 'Apakah Anda yakin ingin mengembalikan produk ini dari keranjang sampah?',
       tone: 'success',
       acceptLabel: 'Restore',
-      rejectLabel: 'Batal',
-      accept: async () => {
-        try {
-          await productStore.restoreProduct(id)
-          toast.show({
-            title: 'Berhasil',
-            message: 'Produk berhasil dikembalikan.',
-            tone: 'success',
-          })
-          productStore.fetchProducts()
-        } catch (error: unknown) {
-          toast.show({
-            title: 'Gagal Mengembalikan',
-            message: error instanceof Error ? error.message : 'Terjadi kesalahan.',
-            tone: 'error',
-          })
-        }
+      errorTitle: 'Gagal Mengembalikan',
+      run: async () => {
+        await productStore.restoreProduct(id)
+        toast.show({ title: 'Berhasil', message: 'Produk berhasil dikembalikan.', tone: 'success' })
+        if (viewMode.value === 'table') await fetchTableProducts()
+        else void productStore.fetchProducts()
       },
     })
   }
@@ -280,6 +307,13 @@ export function useAdminProducts() {
     sortOptionsList,
     tabItems,
     filteredProducts,
+    tableLoading: tableIsLoading,
+    tablePage,
+    tablePageSize,
+    tableTotalCount,
+    tableTotalPages,
+    fetchTableProducts,
+    setTablePageSize,
     setViewMode,
     resetProductFilters,
     openStockMovements,

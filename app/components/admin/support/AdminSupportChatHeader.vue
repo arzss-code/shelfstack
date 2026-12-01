@@ -88,11 +88,11 @@ const onStatusSelect = (val: string) => {
 
 <template>
   <div
-    class="pane-header flex flex-wrap items-center justify-between gap-2 border-b border-brand-hair bg-brand-canvas px-3.5 py-2.5 shrink-0"
+    class="pane-header flex flex-wrap items-center justify-between gap-2 border-b border-brand-hair bg-brand-canvas px-3.5 py-2 shrink-0"
   >
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex flex-1 items-center gap-2.5 min-w-0">
       <div
-        class="customer-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-xs font-bold text-brand-ink overflow-hidden"
+        class="customer-avatar flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brand-hair bg-brand-canvas-soft text-xs font-bold text-brand-ink overflow-hidden"
       >
         <img
           v-if="thread.customer_avatar_url"
@@ -108,13 +108,13 @@ const onStatusSelect = (val: string) => {
         >
           <span class="truncate">{{ thread.customer_name }}</span>
         </div>
-        <div class="customer-email text-[11px] text-brand-muted font-mono truncate">
+        <div class="customer-email text-[11px] text-brand-muted truncate">
           {{ thread.customer_email }}
         </div>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 shrink-0">
+    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
       <!-- Status Badge with Dot Indicator & Tooltip Title -->
       <span
         class="status-badge inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[11px] font-semibold capitalize cursor-help"

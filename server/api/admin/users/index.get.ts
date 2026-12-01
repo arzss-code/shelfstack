@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import {
@@ -6,7 +7,10 @@ import {
   calculateCrmMetrics,
   type RawProfile,
 } from '../../../utils/admin-users'
+import { parsePaginationParams, paginateFilteredArray } from '../../../utils/pagination'
 import type { AdminCustomersResponse } from '~~/shared/types/admin-crm'
+
+const segmentSchema = z.enum(['all', 'vip', 'repeat', 'active', 'no_orders']).default('all')
 
 export default defineEventHandler(async (event): Promise<AdminCustomersResponse> => {
   // Autentikasi dan otorisasi khusus Administrator
@@ -14,12 +18,15 @@ export default defineEventHandler(async (event): Promise<AdminCustomersResponse>
 
   const query = getQuery(event)
   const search = typeof query.search === 'string' ? query.search : ''
+  const segmentParsed = segmentSchema.safeParse(
+    typeof query.segment === 'string' && query.segment.trim() ? query.segment.trim() : 'all',
+  )
+  const segment = segmentParsed.success ? segmentParsed.data : 'all'
   const sort =
     query.sort === 'orders_desc' || query.sort === 'latest' || query.sort === 'name_asc'
       ? query.sort
       : 'ltv_desc'
-  const page = Math.max(1, Number(query.page) || 1)
-  const limit = Math.max(1, Math.min(100, Number(query.limit) || 15))
+  const { page, limit } = parsePaginationParams(query as Record<string, unknown>, { limit: 15 })
 
   const client = await serverSupabaseClient<Database>(event)
 
@@ -65,22 +72,14 @@ export default defineEventHandler(async (event): Promise<AdminCustomersResponse>
     // Agregasi LTV dan ringkasan pesanan
     const aggregated = calculateCustomerAggregations(rawProfiles, rawOrders)
     const metrics = calculateCrmMetrics(aggregated)
-    const filtered = filterAndSortCustomers(aggregated, { search, sort })
+    const filtered = filterAndSortCustomers(aggregated, { search, segment, sort })
 
-    const total = filtered.length
-    const totalPages = Math.ceil(total / limit) || 1
-    const offset = (page - 1) * limit
-    const pagedCustomers = filtered.slice(offset, offset + limit)
+    const { items: pagedCustomers, pagination } = paginateFilteredArray(filtered, page, limit)
 
     return {
       customers: pagedCustomers,
       metrics,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages,
-      },
+      pagination,
     }
   } catch (error: unknown) {
     const err = error as { message?: string }
