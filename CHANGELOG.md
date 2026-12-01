@@ -4,6 +4,10 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+### Perbaikan Kerentanan Transitive `cross-spawn` (`GHSA-ghv9-86vm-4v8m`) (2026-12-01)
+
+- **Keamanan Dependensi (`pnpm-workspace.yaml`, `pnpm-lock.yaml`)**: Menambahkan override `'cross-spawn@7': '^7.1.2'` sehingga seluruh jalur transitif (`@modelcontextprotocol/client`, `eslint`, `execa`) menggunakan `cross-spawn@7.1.2` dan lolos `pnpm audit --audit-level=high`.
+
 ### Perbaikan Alur Komplain/Retur Pelanggan & Penyempurnaan `/admin/returns` (2026-11-30)
 
 - **Alur Retur Pelanggan (`OrderReturnModal.vue`, `useOrderReturnModal.ts`, `OrderReturnStatusCard.vue`, `OrderReturnTrackingPanel.vue`, `OrderDetailPaymentCard.vue`, `app/pages/orders/[id].vue`, `useReturnRequest.ts`)**: Memancarkan `@success` saat pengajuan retur berhasil agar kartu status langsung tampil tanpa muat ulang manual, mereset formulir modal saat dibuka ulang, menambahkan aksi pembatalan tiket `requested` melalui endpoint baru `POST /api/orders/[id]/return-requests/cancel`, mengaktifkan pengajuan klaim ulang setelah status `rejected`/`cancelled`, serta menampilkan info saat jendela garansi 7 hari berakhir.
