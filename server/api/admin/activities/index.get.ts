@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { parseExportDateRange } from '~/utils/csv'
+import { sanitizePostgrestSearchTerm } from '../../../utils/order-search'
 import { requireAdmin } from '../../../utils/auth'
 import { errorResponse, successResponse } from '../../../utils/response'
 import { parsePaginationParams, buildPaginationMeta } from '../../../utils/pagination'
@@ -49,7 +50,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (search) {
-      const safeKeyword = search.replace(/[%_]/g, '')
+      const safeKeyword = sanitizePostgrestSearchTerm(search)
       if (safeKeyword) {
         dbQuery = dbQuery.or(
           `description.ilike.%${safeKeyword}%,entity_type.ilike.%${safeKeyword}%,ip_address.ilike.%${safeKeyword}%`,

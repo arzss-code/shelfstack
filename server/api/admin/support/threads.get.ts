@@ -2,6 +2,7 @@ import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { supportThreadQuerySchema } from '~~/shared/schemas/support-chat'
 import { requireAdmin } from '~~/server/utils/auth'
+import { sanitizePostgrestSearchTerm } from '~~/server/utils/order-search'
 import { errorResponse, successResponse } from '~~/server/utils/response'
 
 export default defineEventHandler(async (event) => {
@@ -32,18 +33,21 @@ export default defineEventHandler(async (event) => {
     }
 
     if (search) {
-      const { data: matchedProfiles } = await client
-        .from('profiles')
-        .select('user_id')
-        .ilike('full_name', `%${search}%`)
+      const safeSearch = sanitizePostgrestSearchTerm(search)
+      if (safeSearch) {
+        const { data: matchedProfiles } = await client
+          .from('profiles')
+          .select('user_id')
+          .ilike('full_name', `%${safeSearch}%`)
 
-      const matchedUserIds = matchedProfiles?.map((p) => p.user_id) || []
-      if (matchedUserIds.length > 0) {
-        dbQuery = dbQuery.or(
-          `customer_id.in.(${matchedUserIds.join(',')}),last_message_text.ilike.%${search}%`,
-        )
-      } else {
-        dbQuery = dbQuery.ilike('last_message_text', `%${search}%`)
+        const matchedUserIds = matchedProfiles?.map((p) => p.user_id) || []
+        if (matchedUserIds.length > 0) {
+          dbQuery = dbQuery.or(
+            `customer_id.in.(${matchedUserIds.join(',')}),last_message_text.ilike.%${safeSearch}%`,
+          )
+        } else {
+          dbQuery = dbQuery.ilike('last_message_text', `%${safeSearch}%`)
+        }
       }
     }
 

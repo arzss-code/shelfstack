@@ -90,16 +90,21 @@ export default defineEventHandler(async (event) => {
   const profileMap = new Map<string, { full_name: string | null; email: string | null }>()
 
   if (userIds.length > 0) {
-    const [{ data: profiles }, authRes] = await Promise.all([
+    const [{ data: profiles }, authUsers] = await Promise.all([
       client.from('profiles').select('user_id, full_name').in('user_id', userIds),
-      client.auth.admin
-        .listUsers({ page: 1, perPage: 1000 })
-        .catch(() => ({ data: { users: [] } })),
+      Promise.all(
+        userIds.map((uid) =>
+          client.auth.admin
+            .getUserById(uid)
+            .then((res) => res.data?.user || null)
+            .catch(() => null),
+        ),
+      ),
     ])
 
     const emailMap = new Map<string, string>()
-    authRes?.data?.users?.forEach((u) => {
-      if (u.id && u.email) {
+    authUsers.forEach((u) => {
+      if (u?.id && u.email) {
         emailMap.set(u.id, u.email)
       }
     })

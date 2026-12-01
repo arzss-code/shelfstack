@@ -1,6 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { productListQuerySchema, productSchema } from '../../../shared/schemas/product'
+import { sanitizePostgrestSearchTerm } from '../../utils/order-search'
 
 export default defineEventHandler(async (event) => {
   const method = getMethod(event)
@@ -30,9 +31,14 @@ export default defineEventHandler(async (event) => {
     // Kalkulasi range pagination: prioritaskan page & limit jika disediakan
     let rangeFrom = from
     let rangeTo = to
-    if (page && limit) {
-      rangeFrom = (page - 1) * limit
+    if (limit !== undefined) {
+      const safePage = page ?? 1
+      rangeFrom = (safePage - 1) * limit
       rangeTo = rangeFrom + limit - 1
+    } else if (page !== undefined) {
+      const pageSize = Math.max(1, to - from + 1)
+      rangeFrom = (page - 1) * pageSize
+      rangeTo = rangeFrom + pageSize - 1
     }
 
     let dbQuery = client
@@ -42,10 +48,12 @@ export default defineEventHandler(async (event) => {
 
     // 1. Text Search (Full-Text Search / Substring di name, sku, description)
     if (q && q.trim()) {
-      const keyword = q.trim()
-      dbQuery = dbQuery.or(
-        `name.ilike.%${keyword}%,sku.ilike.%${keyword}%,description.ilike.%${keyword}%`,
-      )
+      const keyword = sanitizePostgrestSearchTerm(q)
+      if (keyword) {
+        dbQuery = dbQuery.or(
+          `name.ilike.%${keyword}%,sku.ilike.%${keyword}%,description.ilike.%${keyword}%`,
+        )
+      }
     }
 
     // 2. Filter Kategori (Mendukung UUID atau slug)

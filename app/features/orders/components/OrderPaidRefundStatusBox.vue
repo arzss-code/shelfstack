@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PaidRefundRequestState } from '~/composables/usePaidOrderRefundRequest'
 import UiButton from '~/components/ui/UiButton.vue'
+import { formatRefundFailureReason, isAdminRejectedRefund } from '~~/shared/schemas/refund-request'
 
 defineProps<{
   paidRefundRequest?: PaidRefundRequestState | null
@@ -23,13 +24,13 @@ defineEmits<{
       </p>
     </div>
     <div
-      v-else-if="paidRefundRequest?.status === 'failed'"
+      v-else-if="isAdminRejectedRefund(paidRefundRequest)"
       class="rounded-card border border-brand-danger-edge bg-brand-danger-tint px-3.5 py-2.5 text-xs text-brand-danger-text space-y-1"
     >
       <p class="m-0 font-semibold">Pengajuan Pembatalan Ditolak Admin</p>
       <p class="m-0 text-[11px] leading-relaxed">
         {{
-          paidRefundRequest.failure_reason ||
+          formatRefundFailureReason(paidRefundRequest?.failure_reason) ||
           'Pesanan sedang dipersiapkan untuk segera diserahkan ke kurir.'
         }}
       </p>

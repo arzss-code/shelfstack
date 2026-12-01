@@ -5,6 +5,7 @@ import type { CouponFormPayload } from '~/components/admin/coupons/AdminCouponMo
 import { useUiToast } from '~/composables/useUiToast'
 import { useUiConfirm } from '~/composables/useUiConfirm'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
+import { useServerPagination } from '~/composables/useServerPagination'
 
 export function useAdminCoupons() {
   const toast = useUiToast()
@@ -23,10 +24,15 @@ export function useAdminCoupons() {
   const searchQuery = ref('')
   const statusFilter = ref<'all' | 'active' | 'inactive' | 'expired'>('all')
   const typeFilter = ref<'all' | 'percentage' | 'fixed'>('all')
-  const currentPage = ref(1)
-  const pageSize = ref(10)
-  const totalCount = ref(0)
-  const totalPages = ref(1)
+  const {
+    currentPage,
+    pageSize,
+    totalCount,
+    totalPages,
+    fetchFromFirstPage,
+    setPageSize,
+    applyPagination,
+  } = useServerPagination(() => fetchCoupons(), 10)
 
   const isModalOpen = ref(false)
   const isEditing = ref(false)
@@ -53,14 +59,6 @@ export function useAdminCoupons() {
   const hasActiveFilters = computed(() =>
     Boolean(searchQuery.value.trim() || statusFilter.value !== 'all' || typeFilter.value !== 'all'),
   )
-
-  const fetchFromFirstPage = () => {
-    if (currentPage.value !== 1) {
-      currentPage.value = 1
-      return
-    }
-    void fetchCoupons()
-  }
 
   const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
     searchQuery,
@@ -95,10 +93,7 @@ export function useAdminCoupons() {
         if (res?.data) {
           coupons.value = res.data.coupons
           metrics.value = res.data.metrics
-          if (res.data.pagination) {
-            totalCount.value = res.data.pagination.total
-            totalPages.value = res.data.pagination.totalPages
-          }
+          applyPagination(res.data.pagination)
         }
       },
       (err) => {
@@ -126,17 +121,6 @@ export function useAdminCoupons() {
       void fetchCoupons()
     }
   }
-
-  const setPageSize = (nextSize: number) => {
-    const safe = Math.min(100, Math.max(1, nextSize))
-    if (safe === pageSize.value) return
-    pageSize.value = safe
-    fetchFromFirstPage()
-  }
-
-  watch(currentPage, () => {
-    void fetchCoupons()
-  })
 
   onMounted(() => {
     fetchCoupons()

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { errorResponse } from '../../../utils/response'
 import {
   calculateCustomerAggregations,
   filterAndSortCustomers,
@@ -45,15 +46,19 @@ export default defineEventHandler(async (event): Promise<AdminCustomersResponse>
     const emailMap = new Map<string, string>()
     try {
       const serviceClient = serverSupabaseServiceRole(event)
-      const { data: authData } = await serviceClient.auth.admin.listUsers({
-        page: 1,
-        perPage: 1000,
-      })
-      authData?.users?.forEach((u) => {
-        if (u.id && u.email) {
-          emailMap.set(u.id, u.email)
+      for (let authPage = 1; authPage <= 10; authPage += 1) {
+        const { data: authData } = await serviceClient.auth.admin.listUsers({
+          page: authPage,
+          perPage: 1000,
+        })
+        const usersBatch = authData?.users || []
+        for (const u of usersBatch) {
+          if (u.id && u.email) {
+            emailMap.set(u.id, u.email)
+          }
         }
-      })
+        if (usersBatch.length < 1000) break
+      }
     } catch {
       // Abaikan kegagalan akses auth admin di lingkungan pengujian
     }
@@ -83,9 +88,6 @@ export default defineEventHandler(async (event): Promise<AdminCustomersResponse>
     }
   } catch (error: unknown) {
     const err = error as { message?: string }
-    throw createError({
-      statusCode: 500,
-      statusMessage: err.message || 'Gagal memuat data pelanggan admin CRM.',
-    })
+    return errorResponse(event, err.message || 'Gagal memuat data pelanggan admin CRM.', null, 500)
   }
 })

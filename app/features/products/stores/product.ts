@@ -172,11 +172,12 @@ export const useProductStore = defineStore('product', () => {
     file: File | null,
     stock?: number,
     categoryId?: string | null,
+    existingImageUrl?: string | null,
   ) => {
     loading.value = true
     try {
       const existing = products.value.find((p) => p.id === id)
-      let imageUrl = existing?.image_url || null
+      let imageUrl = existingImageUrl !== undefined ? existingImageUrl : existing?.image_url || null
 
       if (file) {
         imageUrl = await productRepository.uploadImage(supabase, file, imageUrl)

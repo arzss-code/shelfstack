@@ -51,15 +51,19 @@ const {
   handleRestore,
 } = useAdminProducts()
 
-const handleProductRestocked = (newStock: number) => {
-  if (stockAuditProduct.value) {
-    stockAuditProduct.value.stock = newStock
-  }
+const refreshProductsView = () => {
   if (viewMode.value === 'table') {
     void fetchTableProducts()
   } else {
     void productStore.fetchProducts()
   }
+}
+
+const handleProductRestocked = (newStock: number) => {
+  if (stockAuditProduct.value) {
+    stockAuditProduct.value.stock = newStock
+  }
+  refreshProductsView()
 }
 </script>
 
@@ -272,14 +276,14 @@ const handleProductRestocked = (newStock: number) => {
       :show="isVariantModalVisible"
       :product="variantProduct"
       @close="isVariantModalVisible = false"
-      @updated="productStore.fetchProducts()"
+      @updated="refreshProductsView"
     />
 
     <!-- Container for Category CRUD Modal -->
     <AdminCategoryManagerModal
       :show="isCategoryModalVisible"
       @close="isCategoryModalVisible = false"
-      @updated="productStore.fetchProducts()"
+      @updated="refreshProductsView"
     />
   </div>
 </template>

@@ -13,6 +13,20 @@ function formatUuidFromHex(hex32: string): string {
 }
 
 /**
+ * Sanitize user search terms before interpolating them into PostgREST `.or()`
+ * expressions so filter operators (commas, parens, wildcards) cannot break out.
+ */
+export function sanitizePostgrestSearchTerm(rawSearch: string, maxLen = 100): string {
+  return rawSearch
+    .trim()
+    .slice(0, maxLen)
+    .replace(/[,().*\\]/g, ' ')
+    .replace(/[%_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
  * Build a PostgREST `.or()` filter expression for admin order searches without
  * running `ilike` against the `uuid` primary key column.
  */

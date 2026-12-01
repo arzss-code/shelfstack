@@ -3,6 +3,7 @@ import { serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
 import { contactStatusSchema } from '../../../../shared/schemas/contact'
 import { requireAdmin } from '../../../utils/auth'
+import { sanitizePostgrestSearchTerm } from '../../../utils/order-search'
 import { errorResponse, successResponse } from '../../../utils/response'
 
 export default defineEventHandler(async (event) => {
@@ -32,7 +33,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (rawSearch) {
-    const safeTerm = rawSearch.replace(/[,()%_\\]/g, ' ').trim()
+    const safeTerm = sanitizePostgrestSearchTerm(rawSearch)
     if (safeTerm) {
       dbQuery = dbQuery.or(
         `ticket_code.ilike.%${safeTerm}%,name.ilike.%${safeTerm}%,email.ilike.%${safeTerm}%,category.ilike.%${safeTerm}%,message.ilike.%${safeTerm}%`,

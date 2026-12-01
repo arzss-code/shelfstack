@@ -8,7 +8,23 @@ export const updateProfileSchema = z
       .min(3, 'Nama lengkap minimal 3 karakter.')
       .max(100, 'Nama lengkap maksimal 100 karakter.')
       .optional(),
-    avatar_url: z.string().url('Format URL foto profil tidak valid.').nullable().optional(),
+    avatar_url: z
+      .string()
+      .url('Format URL foto profil tidak valid.')
+      .refine((value) => {
+        try {
+          const parsed = new URL(value)
+          return (
+            parsed.protocol === 'https:' ||
+            (parsed.protocol === 'http:' &&
+              (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'))
+          )
+        } catch {
+          return false
+        }
+      }, 'URL foto profil wajib menggunakan protokol HTTPS.')
+      .nullable()
+      .optional(),
   })
   .refine((data) => data.full_name !== undefined || data.avatar_url !== undefined, {
     message: 'Setidaknya salah satu data profil wajib disertakan.',

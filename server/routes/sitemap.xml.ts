@@ -41,6 +41,10 @@ export default defineEventHandler(async (event) => {
     { loc: `${baseUrl}/contact`, lastmod: currentDate, changefreq: 'monthly', priority: 0.6 },
     { loc: `${baseUrl}/help`, lastmod: currentDate, changefreq: 'monthly', priority: 0.6 },
     { loc: `${baseUrl}/tracking`, lastmod: currentDate, changefreq: 'monthly', priority: 0.6 },
+    { loc: `${baseUrl}/shipping`, lastmod: currentDate, changefreq: 'monthly', priority: 0.5 },
+    { loc: `${baseUrl}/returns`, lastmod: currentDate, changefreq: 'monthly', priority: 0.5 },
+    { loc: `${baseUrl}/terms`, lastmod: currentDate, changefreq: 'yearly', priority: 0.3 },
+    { loc: `${baseUrl}/privacy`, lastmod: currentDate, changefreq: 'yearly', priority: 0.3 },
   ]
 
   // 2. Ambil produk aktif dari Supabase database

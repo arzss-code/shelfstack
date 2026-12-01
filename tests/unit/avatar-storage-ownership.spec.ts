@@ -94,6 +94,10 @@ beforeAll(async () => {
   upload = (await import('../../server/api/account/avatar.post')).default
   remove = (await import('../../server/api/account/avatar.delete')).default
 })
+const VALID_PNG_BYTES = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+])
+
 beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(Date, 'now').mockReturnValue(now)
@@ -102,7 +106,7 @@ beforeEach(() => {
   edges.serviceRole.mockReturnValue(client)
   edges.auth.mockResolvedValue({ user: { id: userId }, profile: { user_id: foreignId } })
   edges.multipart.mockResolvedValue([
-    { name: 'avatar', filename: 'photo.png', type: 'image/png', data: Buffer.from('image') },
+    { name: 'avatar', filename: 'photo.png', type: 'image/png', data: VALID_PNG_BYTES },
   ])
 })
 afterEach(() => vi.restoreAllMocks())
@@ -167,7 +171,7 @@ describe.each(['POST', 'DELETE'] as const)(
       if (method === 'POST') {
         expect(client.bucket.upload).toHaveBeenCalledWith(
           uploadPath,
-          Buffer.from('image'),
+          VALID_PNG_BYTES,
           expect.objectContaining({ contentType: 'image/png' }),
         )
       }

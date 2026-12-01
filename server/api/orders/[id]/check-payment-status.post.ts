@@ -1,10 +1,13 @@
 import { serverSupabaseClient, serverSupabaseServiceRole } from '#supabase/server'
 import type { Database } from '~/types/database.types'
+import { encodeGatewayRefundError } from '../../../../shared/schemas/refund-request'
+import { pgUuidSchema } from '../../../../shared/utils/uuid'
 import { ORDER_EXPIRY_MS } from '../../../../shared/constants/order-expiry'
 import { fetchMidtransTransactionStatus, mapMidtransStatus } from '../../../utils/midtrans'
 import {
   resolveCandidateLookupIds,
   evaluateRefundReconciliation,
+  validateGatewayPaymentPayload,
 } from '../../../utils/payment-reconciliation'
 import { logger } from '../../../utils/logger'
 import { metrics } from '../../../utils/metrics'
@@ -19,10 +22,12 @@ export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient<Database>(event)
   const config = useRuntimeConfig(event)
 
-  const id = getRouterParam(event, 'id')
-  if (!id) {
-    return errorResponse(event, 'ID pesanan diperlukan', null, 400)
+  const rawId = getRouterParam(event, 'id')
+  const parsedId = pgUuidSchema('ID pesanan tidak valid').safeParse(rawId)
+  if (!parsedId.success) {
+    return errorResponse(event, 'ID pesanan tidak valid', null, 400)
   }
+  const id = parsedId.data
 
   // 1. Ambil data order dari database
   const { data: order, error } = await client.from('orders').select('*').eq('id', id).single()
@@ -36,12 +41,14 @@ export default defineEventHandler(async (event) => {
     return errorResponse(event, 'Akses pesanan ditolak', null, 403)
   }
 
-  // 2. Cek apakah ada refund pending yang membutuhkan rekonsiliasi
+  // 2. Cek apakah ada refund gateway pending yang membutuhkan rekonsiliasi
+  // (Abaikan pengajuan pembatalan pelanggan yang belum diteruskan ke Midtrans)
   const { data: pendingRefund } = await client
     .from('refunds')
     .select('*')
     .eq('order_id', order.id)
     .eq('status', 'pending')
+    .or('gateway_refund_id.not.is.null,idempotency_key.not.like.cust-refund-req-%')
     .maybeSingle()
 
   // Jika pesanan sudah berstatus terminal atau lunas tanpa ada pending refund:
@@ -163,7 +170,9 @@ export default defineEventHandler(async (event) => {
           p_refund_id: pendingRefund.id,
           p_success: false,
           p_gateway_refund_id: null,
-          p_failure_reason: 'Refund ditolak oleh gateway pada saat rekonsiliasi',
+          p_failure_reason: encodeGatewayRefundError(
+            'Refund ditolak oleh gateway pada saat rekonsiliasi',
+          ),
         })
 
         metrics.recordReconciliation(true)
@@ -200,6 +209,17 @@ export default defineEventHandler(async (event) => {
     }
 
     // 4. REKONSILIASI PEMBAYARAN STANDAR (Pending Order)
+    const payloadCheck = validateGatewayPaymentPayload(midtransData, order.id, order.total_cents)
+    if (!payloadCheck.ok) {
+      metrics.recordReconciliation(false)
+      logger.warn('[check-payment-status] Validasi payload gateway gagal', {
+        requestId: event.context?.requestId,
+        orderId: order.id,
+        reason: payloadCheck.reason,
+      })
+      return errorResponse(event, payloadCheck.message, null, 409)
+    }
+
     const txStatus = String(midtransData.transaction_status || '')
     const fraudStatus =
       typeof midtransData.fraud_status === 'string' ? midtransData.fraud_status : null

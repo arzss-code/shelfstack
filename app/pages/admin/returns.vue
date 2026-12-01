@@ -12,6 +12,7 @@ import UiDateRangePicker from '~/components/ui/UiDateRangePicker.vue'
 import UiAlert from '~/components/ui/UiAlert.vue'
 import type { ReturnRequestItem } from '~~/shared/schemas/return-request'
 import { useAdminDebouncedSearch } from '~/composables/useAdminDebouncedSearch'
+import { useServerPagination } from '~/composables/useServerPagination'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
@@ -36,10 +37,15 @@ const solutionFilter = ref<string>('all')
 const fromDate = ref<string>('')
 const toDate = ref<string>('')
 const searchQuery = ref('')
-const currentPage = ref(1)
-const pageSize = ref(10)
-const totalCount = ref(0)
-const totalPages = ref(1)
+const {
+  currentPage,
+  pageSize,
+  totalCount,
+  totalPages,
+  fetchFromFirstPage,
+  setPageSize,
+  applyPagination,
+} = useServerPagination(() => fetchReturns(), 10)
 const selectedTicket = ref<ReturnRequestItem | null>(null)
 const isDetailModalOpen = ref(false)
 
@@ -67,14 +73,6 @@ const hasActiveFilters = computed(() =>
     toDate.value,
   ),
 )
-
-const fetchFromFirstPage = () => {
-  if (currentPage.value !== 1) {
-    currentPage.value = 1
-    return
-  }
-  void fetchReturns()
-}
 
 const { runAbortable, triggerNow, clearQuery } = useAdminDebouncedSearch(
   searchQuery,
@@ -108,10 +106,7 @@ const fetchReturns = async () => {
       if (response && response.data) {
         returnsList.value = response.data.returns
         metrics.value = response.data.metrics
-        if (response.data.pagination) {
-          totalCount.value = response.data.pagination.total
-          totalPages.value = response.data.pagination.totalPages
-        }
+        applyPagination(response.data.pagination)
       }
     },
     (err) => {
@@ -144,19 +139,8 @@ const resetFilters = () => {
   }
 }
 
-const setPageSize = (nextSize: number) => {
-  const safe = Math.min(100, Math.max(1, nextSize))
-  if (safe === pageSize.value) return
-  pageSize.value = safe
-  fetchFromFirstPage()
-}
-
 watch([activeStatusFilter, solutionFilter], () => {
   fetchFromFirstPage()
-})
-
-watch(currentPage, () => {
-  void fetchReturns()
 })
 
 onMounted(() => {

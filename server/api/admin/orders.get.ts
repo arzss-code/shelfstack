@@ -57,7 +57,7 @@ export default defineEventHandler(async (event) => {
       })
     }
   }
-  const pendingOrderIds = Array.from(pendingRefundByOrderId.keys())
+  const pendingOrderIds = Array.from(pendingRefundByOrderId.keys()).slice(0, 150)
 
   let refundRequestedCount = 0
   if (pendingOrderIds.length > 0) {
