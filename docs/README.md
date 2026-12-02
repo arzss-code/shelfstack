@@ -1,71 +1,43 @@
-# Indeks Dokumentasi ShelfStack
+# Documentation Index : ShelfStack
 
-> **Mulai dari sini:** `PROGRESS.md` (status terkini dan known gaps, wajib dibaca sebelum kerja) → `BACKLOG.md` (scope dan kriteria penerimaan) → `ARCHITECTURE.md` (pola FSD-lite) → `/DESIGN.md` (design system aktif).
-
-Direktori ini menyimpan seluruh spesifikasi teknis, dokumen arsitektur, rencana rilis, dan laporan rekayasa ShelfStack.
+Semua dokumen arsitektur, desain, spesifikasi produk, dan engineering aktif berada di dalam direktori `docs/`, sementara Design System utama berada di root proyek ([`DESIGN.md`](../DESIGN.md)).
 
 ---
 
-## 1. Sumber Kebenaran & Pelacakan Progres
+## Desain & UI/UX
 
-- [`PROGRESS.md`](./PROGRESS.md): Sumber kebenaran tingkat 1. Log kemajuan implementasi aktif, verifikasi test aktual, baseline quality gate, dan daftar Known Gaps terbuka.
-- [`BACKLOG.md`](./BACKLOG.md): Sumber kebenaran tingkat 2. Backlog MoSCoW lengkap beserta acceptance criteria stabil (ID C-xx, K-xx, dll.).
-- [`PRD-ECOMMERCE.md`](./PRD-ECOMMERCE.md): Product Requirements Document resmi (v2.0) yang memuat visi kurasi, target persona, dan model bisnis single-vendor.
-- [`UX-SPEC.md`](./UX-SPEC.md): Spesifikasi pengalaman pengguna (UX), arsitektur informasi, matriks aksi halaman, panduan validasi form, serta standar aksesibilitas.
-- [`DESIGN-REFERENCES.md`](./DESIGN-REFERENCES.md): Katalog referensi web dunia nyata, pembedahan gaya visual, dan matriks adopsi desain ShelfStack.
+- [`DESIGN.md`](../DESIGN.md): Design system utama aplikasi (palet `#ffffff`/`#12131a`, aksen `#0066ff`, tipografi `DM Sans`, radius, dan komponen).
+- [`SHOP-DESIGN.md`](./SHOP-DESIGN.md): Referensi spesifikasi desain antarmuka etalase toko dan katalog produk.
+- [`UX-SPEC.md`](./UX-SPEC.md): Spesifikasi user experience, layout, serta 5 status interaksi UI (Idle, Loading, Success, Empty, Error).
 
 ---
 
-## 2. Arsitektur & Keputusan Desain (ADR)
+## Produk & Engineering
 
-- [`ARCHITECTURE.md`](./ARCHITECTURE.md): Panduan arsitektur Feature-Scoped Development (FSD-lite) berbasis Nuxt 4.
-- [`ADR/`](./ADR/): Architectural Decision Records resmi:
-  - `001-nuxt-supabase.md`: Pemilihan Nuxt 4 dan Supabase.
-  - `002-fsd-lite.md`: Struktur modular feature-scoped.
-  - `003-price-cents-rpc.md`: Penyimpanan harga presisi rupiah dan mutasi via PostgreSQL RPC.
-  - `004-single-supabase-project.md`: Konsolidasi proyek Supabase.
-  - `005-order-state-payment-state-separation.md`: Pemisahan status pesanan dan status pembayaran.
-- [`architecture/`](./architecture/): Spesifikasi domain backend transaksional:
-  - `inventory.md`: Invarian mutasi stok dan ledger pergerakan barang.
-  - `order-state-machine.md`: State machine transisi pesanan.
-  - `payment-state-machine.md`: State machine pembayaran dan rekonsiliasi Midtrans.
+- [`PRD-ECOMMERCE.md`](./PRD-ECOMMERCE.md): Product Requirements Document lengkap platform E-Commerce ShelfStack.
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md): Arsitektur sistem, pola repositori FSD-Lite, integrasi Midtrans, Redis, BullMQ, dan keamanan aplikasi.
+- [`PROGRESS.md`](./PROGRESS.md): Pelacak kemajuan pengembangan dan status sprint terkini (wajib dibaca agen AI sebelum bekerja).
+- [`BACKLOG.md`](./BACKLOG.md): Scope backlog, acceptance criteria, dan milestone pengerjaan fitur.
 
----
+### State Machines & Core Architecture ([`architecture/`](./architecture/))
 
-## 3. Rekayasa Produksi, Keamanan & Keandalan
+- [`inventory.md`](./architecture/inventory.md): Mekanisme mutasi stok atomik, reservasi stok (`on_hand`, `reserved`, `available`), dan pemulihan stok.
+- [`order-state-machine.md`](./architecture/order-state-machine.md): Diagram dan aturan transisi state order yang sah beserta actor dan side effects.
+- [`payment-state-machine.md`](./architecture/payment-state-machine.md): Siklus status pembayaran Midtrans, verifikasi signature, dan jaminan idempotensi webhook.
 
-- [`PROJECT-AUDIT.md`](./PROJECT-AUDIT.md): Snapshot audit implementasi, keamanan, kelengkapan fitur, UI/UX, hasil pengujian aktual, serta prioritas perbaikan untuk portfolio. Temuan bukan pernyataan sudah diperbaiki.
-- [`AUDIT-NEXT-PHASE.md`](./AUDIT-NEXT-PHASE.md): Audit lanjutan pasca `v1.1.0-beta.29` (fitur setengah jadi, bug fungsional, kontradiksi copywriting/kebijakan, penyimpangan `DESIGN.md`, celah UI/UX 5-states/mobile/a11y, dan roadmap 3 tahap berikutnya).
-- [`engineering/`](./engineering/): Standar operasional dan keandalan sistem:
-  - `observability.md`: Runbook logging terstruktur JSON, request tracing, dan health checks.
-  - `security.md`: Panduan keamanan server, proteksi webhook, dan sanitasi PII.
-  - `production-hardening.md`: Strategi idempoten, penanganan race condition, dan pencegahan overselling.
-  - `load-testing.md`: Skenario uji beban k6 dan verifikasi konkurensi.
-- [`roadmap/`](./roadmap/): Roadmap rekayasa berorientasi produksi:
-  - [`audit-remediation-plan.md`](./roadmap/audit-remediation-plan.md): Rencana perbaikan bertahap berdasarkan audit, acceptance criteria tahap 1A, hasil verifikasi aktual, dan temuan yang masih terbuka.
-  - `production-roadmap.md`: Peta jalan keandalan dan skala produksi.
-  - `extended-enhancements-plan.md`: Cetak biru peningkatan mendalam pasca-v1 (EPIC 6: email dispatcher, live omnibox search, unifikasi geometri etalase, dan customer portal).
+### Engineering & Production Hardening ([`engineering/`](./engineering/))
+
+- [`load-testing.md`](./engineering/load-testing.md): Konfigurasi dan skenario uji beban k6 serta target latensi endpoints kritikal.
+- [`observability.md`](./engineering/observability.md): Desain logging terstruktur Pino, korelasi `X-Request-Id`, dan pemantauan health check.
+- [`production-hardening.md`](./engineering/production-hardening.md): Daftar periksa kesiapan deployment Docker + Nginx dan konfigurasi environment.
+- [`security.md`](./engineering/security.md): Model ancaman, kontrol OWASP Top 10, CSP (`nuxt-security`), dan proteksi endpoint internal/webhook.
 
 ---
 
-## 4. Tooling & Workspace
+## Architecture Decision Records ([`ADR/`](./ADR/))
 
-- [`MCP-SETUP.md`](./MCP-SETUP.md): Panduan konfigurasi Model Context Protocol (OpenCode/Antigravity).
-
----
-
-## 5. Arsip Dokumentasi (Historical Archive)
-
-- [`archive/`](./archive/): Dokumen teknis dan artefak lama yang diarsipkan untuk konteks historis:
-  - `PORTFOLIO-PLAN-LEGACY.md` (rencana master awal 12 minggu era September 2026).
-  - `SPRINT-PLAN-LEGACY.md` (rencana sprint awal 1 sampai 6 yang telah tuntas).
-  - `PORTFOLIO-PACKAGING-LEGACY.md` (draf template showcase portofolio lama).
-  - `TC-PRD-01-LEGACY.md` (draf manual test case awal 4 skenario).
-  - `standup/` (laporan harian magang September sampai Oktober 2026).
-  - `superpowers/` (draf rencana fitur lama yang sudah diimplementasi).
-  - `DESIGN-OKLCH-LEGACY.md` (token OKLCH lama era sebelum rebrand).
-  - `DESIGN-ECOMMERCE.md` (dokumen konsep awal era Nuxt 3).
-  - `SOW-ECOMMERCE.md` (draf Statement of Work awal).
-  - `mobbin/` (catatan riset antarmuka visual awal).
-  - `stitch_shelfstack_e_commerce_platform/` (prototipe layar dan ekspor HTML Stitch awal).
-  - Lihat katalog lengkap di [`archive/README.md`](./archive/README.md).
+- [`001-nuxt-supabase.md`](./ADR/001-nuxt-supabase.md): Pemilihan Nuxt 4 dan Supabase PostgreSQL sebagai fondasi aplikasi.
+- [`002-fsd-lite.md`](./ADR/002-fsd-lite.md): Penerapan arsitektur fitur terisolasi FSD-Lite pada sisi frontend.
+- [`003-price-cents-rpc.md`](./ADR/003-price-cents-rpc.md): Kalkulasi harga berbasis integer smallest unit dan RPC PostgreSQL.
+- [`004-single-supabase-project.md`](./ADR/004-single-supabase-project.md): Strategi penggunaan proyek Supabase tunggal terhubung ke layanan order microservice.
+- [`005-order-state-payment-state-separation.md`](./ADR/005-order-state-payment-state-separation.md): Pemisahan eksplisit antara state order dan state pembayaran.
