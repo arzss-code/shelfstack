@@ -9,58 +9,58 @@
 <br />
 
 <p>
-  <strong>Platform e-commerce kurasi single-vendor dengan transaksi atomik PostgreSQL, antrean BullMQ, dan Midtrans Sandbox.</strong>
+  <strong>Toko online single-vendor yang dibangun dengan Nuxt 4, Supabase PostgreSQL, Redis, BullMQ, dan Midtrans Sandbox.</strong>
 </p>
 
 <p>
-  <a href="#alur-fitur-utama">Showcase Fitur</a> &middot;
-  <a href="#masalah-yang-diselesaikan">Masalah &amp; Solusi</a> &middot;
+  <a href="#alur-fitur-utama">Alur fitur</a> &middot;
+  <a href="#masalah-yang-diselesaikan">Masalah dan solusi</a> &middot;
   <a href="#arsitektur-sistem">Arsitektur</a> &middot;
-  <a href="#quickstart-lokal">Quickstart</a> &middot;
-  <a href="#verifikasi--quality-gate">Quality Gate</a>
+  <a href="#mulai-di-komputer-lokal">Mulai di lokal</a> &middot;
+  <a href="#pengujian">Pengujian</a>
 </p>
 
 <p>
-  <a href="https://github.com/arzss-code/shelfstack/actions/workflows/ci.yml"><img src="https://github.com/arzss-code/shelfstack/actions/workflows/ci.yml/badge.svg" alt="CI/CD Pipeline" /></a>
-  <img src="https://img.shields.io/badge/release-v1.1.0--rc.1-12131a" alt="Release v1.1.0-rc.1" />
-  <img src="https://img.shields.io/badge/runtime-Node%20%3E%3D22%20%7C%20pnpm%2011.5-0066ff" alt="Runtime Node 22 and pnpm 11.5" />
+  <sub>Rilis <code>v1.1.0-rc.1</code> &middot; Node.js 22+ &middot; pnpm 11.5 &middot; <a href="https://github.com/arzss-code/shelfstack/actions/workflows/ci.yml">Status CI</a></sub>
 </p>
 
 <picture>
   <source srcset="docs/assets/shelfstack-showcase.webp" type="image/webp" />
-  <img src="docs/assets/shelfstack-showcase.poster.jpg" alt="Alur lengkap ShelfStack dari etalase publik, checkout Midtrans Sandbox, kendali admin, hingga pelacakan pelanggan" width="100%" />
+  <img src="docs/assets/shelfstack-showcase.poster.jpg" alt="Alur ShelfStack dari memilih produk, checkout Midtrans Sandbox, kendali admin, hingga pelacakan pesanan" width="100%" />
 </picture>
 
 <p>
-  <sub>Satu alur penuh dalam 20 detik: etalase kurasi, penguncian stok PostgreSQL saat checkout Midtrans Sandbox, kontrol admin, dan pelacakan pesanan di desktop maupun mobile.</sub>
+  <sub>Preview animasi WebP di atas berjalan otomatis tanpa suara di halaman GitHub. Untuk versi video lengkap beserta efek suara klik interaktif, unduh <a href="docs/assets/shelfstack-showcase.mp4"><code>docs/assets/shelfstack-showcase.mp4</code></a>.</sub>
 </p>
 
 </div>
 
+ShelfStack dibuat sebagai proyek portofolio rekayasa web dengan fokus pada keamanan transaksi, penguncian stok saat checkout bersamaan, pemisahan status pesanan dan pembayaran, serta antrean latar belakang memakai Redis dan BullMQ.
+
 > [!NOTE]
-> **Ruang Lingkup & Batasan (`v1.1.0-rc.1`)**
+> Proyek ini sengaja memakai batas lingkungan berikut pada rilis `v1.1.0-rc.1`:
 >
-> - **Single-Vendor Storefront**: Seluruh alur belanja dikelola oleh satu toko kurasi resmi, bukan marketplace multi-penjual.
-> - **Midtrans Sandbox**: Snap API dan verifikasi webhook SHA-512 berjalan nyata di lingkungan Sandbox (tanpa lapisan mock dan tanpa akun merchant Live KYB).
-> - **Batas Pengujian**: Suite unit Vitest menggunakan test double pada batas Auth/Storage/PostgreSQL saat Docker lokal tidak aktif; pengujian konkurensi nyata tersedia melalui skenario Grafana k6 (`pnpm test:load`).
+> - Seluruh barang dijual oleh satu toko resmi, bukan marketplace multi-penjual.
+> - Pembayaran memakai Midtrans Sandbox secara nyata (tanpa lapisan mock), karena proyek tidak menggunakan akun merchant produksi berizin KYB.
+> - Ketika Docker lokal sedang tidak menyala, suite unit test Vitest memakai simulasi di lapisan auth dan storage, sedangkan uji beban konkurensi nyata memakai skrip Grafana k6.
 
 ---
 
-## Alur Fitur Utama
+## Alur fitur utama
 
 <table>
 <tr>
 <td width="50%" valign="middle">
 
-### Etalase Kurasi & Katalog
+### Etalase dan pencarian katalog
 
-Pengunjung menelusuri 25 produk kurasi resmi dengan filter kategori, rentang harga rupiah, status stok real-time, dan pencarian instan di navbar (`/api/products/search-instant`). Setiap produk mendukung varian SKU terpisah serta spesifikasi teknis lengkap di halaman detail.
+Pembeli menyaring 25 produk berdasarkan kategori, rentang harga rupiah, dan ketersediaan barang. Saat mengetik di kotak pencarian atas (`/api/products/search-instant`), saran barang beserta foto kecil dan harga langsung tampil tanpa memuat ulang halaman.
 
 </td>
 <td width="50%">
   <picture>
     <source srcset="docs/assets/feature-storefront.webp" type="image/webp" />
-    <img src="docs/assets/feature-storefront.poster.jpg" alt="Etalase publik dan katalog terfilter ShelfStack" width="100%" />
+    <img src="docs/assets/feature-storefront.poster.jpg" alt="Klik kategori Tech dan Gadget pada katalog ShelfStack" width="100%" />
   </picture>
 </td>
 </tr>
@@ -68,29 +68,29 @@ Pengunjung menelusuri 25 produk kurasi resmi dengan filter kategori, rentang har
 <td width="50%">
   <picture>
     <source srcset="docs/assets/feature-checkout.webp" type="image/webp" />
-    <img src="docs/assets/feature-checkout.poster.jpg" alt="Halaman detail varian produk dan checkout Midtrans Sandbox" width="100%" />
+    <img src="docs/assets/feature-checkout.poster.jpg" alt="Pemilihan varian, keranjang belanja, dan potongan voucher SUPERDEAL saat checkout" width="100%" />
   </picture>
 </td>
 <td width="50%" valign="middle">
 
-### Checkout Atomik & Midtrans Sandbox
+### Pilih varian dan bayar lewat Midtrans
 
-Mutasi stok induk dan varian, validasi kuota kupon, potongan koin loyalitas, serta ongkos kirim dihitung penuh di server melalui RPC PostgreSQL `create_order` memakai satuan integer `*_cents`. Baris produk dikunci deterministik (`ORDER BY product_id ASC FOR UPDATE`) sebelum Snap token diterbitkan.
+Saat tombol Bayar Sekarang ditekan, fungsi RPC PostgreSQL `create_order` mengunci baris produk terkait (`FOR UPDATE`) supaya stok tidak minus. Subtotal barang, potongan voucher, penukaran koin, ongkos kirim, dan PPN 11% semuanya dihitung ulang di server sebelum token pembayaran Midtrans diterbitkan.
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Panel Admin, Guard Refund & BullMQ
+### Kelola pesanan dan retur di panel admin
 
-Status pesanan dipisahkan dari status pembayaran dan dijaga oleh trigger PostgreSQL (`enforce_order_status_state_machine`). Admin dapat meninjau pengajuan refund order berstatus `paid`, menolak atau menyetujui klaim komplain/retur (`/admin/returns`), serta mengirim pesanan hanya ketika tidak ada refund `pending` (`REFUND_PENDING_CONFLICT`).
+Status pengiriman dipisah dari status pembayaran dan dijaga oleh trigger PostgreSQL. Jika pembeli mengajukan pembatalan pada order yang sudah dibayar, tombol Kirim Pesanan otomatis terkunci sampai pengajuan refund diputuskan. Admin juga meninjau tiket komplain 7 hari beserta foto bukti dan resi unit pengganti di `/admin/returns`.
 
 </td>
 <td width="50%">
   <picture>
     <source srcset="docs/assets/feature-admin.webp" type="image/webp" />
-    <img src="docs/assets/feature-admin.poster.jpg" alt="Kelola pesanan admin, audit penolakan refund, dan hub komplain retur" width="100%" />
+    <img src="docs/assets/feature-admin.poster.jpg" alt="Modal peninjauan komplain dan retur admin pada ShelfStack" width="100%" />
   </picture>
 </td>
 </tr>
@@ -98,14 +98,14 @@ Status pesanan dipisahkan dari status pembayaran dan dijaga oleh trigger Postgre
 <td width="50%">
   <picture>
     <source srcset="docs/assets/feature-tracking.webp" type="image/webp" />
-    <img src="docs/assets/feature-tracking.poster.jpg" alt="Timeline status pesanan pelanggan real-time dan tampilan katalog mobile 390px" width="100%" />
+    <img src="docs/assets/feature-tracking.poster.jpg" alt="Pelacakan status pesanan real-time dan tampilan ponsel 390px" width="100%" />
   </picture>
 </td>
 <td width="50%" valign="middle">
 
-### Pelacakan Real-Time & Responsif 390px
+### Pantau pesanan real-time dari desktop sampai ponsel
 
-Pelanggan memantau perubahan status dari `pending` hingga `completed` melalui Supabase Realtime ditambah polling sinkronisasi untuk order menunggu pembayaran, mencetak invoice dan label resi, serta menelusuri etalase di viewport mobile tanpa horizontal overflow.
+Pembeli dapat melihat status pesanan bergerak otomatis dari Dipesan hingga Selesai melalui Supabase Realtime dan sinkronisasi berkala, mencetak invoice atau label resi, serta membuka halaman yang sama di layar ponsel 390px tanpa geser samping.
 
 </td>
 </tr>
@@ -113,28 +113,22 @@ Pelanggan memantau perubahan status dari `pending` hingga `completed` melalui Su
 
 ---
 
-## Kemampuan Platform
+## Fitur yang tersedia
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### Pengalaman Pembeli (Storefront)
+### Sisi pembeli
 
-- Etalase kurasi dengan kategori, promo flash sale, wishlist, dan buku kas mutasi koin (`/account/coins`) serta dompet voucher (`/account/vouchers`).
-- Manajemen buku alamat multi-tujuan lengkap dengan penandaan alamat utama otomatis (`is_default`).
-- Checkout tervalidasi Zod dengan dukungan `Idempotency-Key` dan pembayaran Snap Sandbox (Virtual Account, QRIS, e-Wallet Sandbox).
-- Pengajuan pembatalan order prapengiriman serta alur komplain & retur 7 hari lengkap dengan unggah bukti terenkripsi dan cetak invoice/label pengiriman.
+Pembeli bisa menyimpan banyak alamat dengan satu alamat utama otomatis (`/account/addresses`), meninjau mutasi koin loyalitas (`/account/coins`), dan memakai voucher di dompet akun (`/account/vouchers`). Saat barang sudah dibayar, pembeli dapat mengajukan refund sebelum pengiriman atau membuat tiket retur 7 hari dengan unggah foto bukti yang dilindungi signed URL privat.
 
 </td>
 <td width="50%" valign="top">
 
-### Operasional & Back-Office (`/admin`)
+### Sisi admin
 
-- Dasbor ringkasan omzet harian, grafik tren, pelacak stok menipis (`stock < 5`), dan segmen pelanggan (`VIP`, `Repeat`, `Pernah Order`).
-- Penanganan penuh siklus pesanan (`/admin/orders`), manajemen produk/varian/kategori, voucher, flash sale, serta live chat bantuan pelanggan (`/admin/support`).
-- Pagination server-side terpadu (`useServerPagination`) di seluruh modul tabel utama dengan clamp halaman otomatis.
-- Monitor aktivitas sistem (`/admin/activities`) beserta antrean retry asinkron dan Dead Letter Queue dari `@shelfstack/order-service`.
+Admin punya halaman ringkasan omzet harian, pelacak produk dengan stok di bawah 5 unit, dan filter segmen pelanggan (`VIP`, `Repeat`, `Pernah Order`, `Belum Order`). Seluruh daftar pesanan, produk, voucher, flash sale, retur, ulasan, dan log aktivitas memakai pagination sisi server (`useServerPagination`) plus live chat bantuan pelanggan di `/admin/support`.
 
 </td>
 </tr>
@@ -142,22 +136,22 @@ Pelanggan memantau perubahan status dari `pending` hingga `completed` melalui Su
 
 ---
 
-## Masalah yang Diselesaikan
+## Masalah yang diselesaikan
 
-| Masalah Klasik E-Commerce                                   | Implementasi di ShelfStack                                                                                                                                           |
-| :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overselling saat checkout bersamaan**                     | RPC `create_order` mengunci baris produk secara terurut (`ORDER BY product_id ASC FOR UPDATE`) dan mengeksekusi pengurangan stok dalam satu transaksi PostgreSQL.    |
-| **Manipulasi harga & ongkir dari browser**                  | Seluruh subtotal, ongkos kirim (`shared/schemas/shipping.ts`), PPN 11%, voucher, dan koin dihitung ulang di Nitro API sebelum tagihan dikirim ke Midtrans.           |
-| **Duplikasi atau balapan webhook pembayaran**               | Endpoint notifikasi memverifikasi signature `SHA512` memakai `crypto.timingSafeEqual`, mencocokkan `gross_amount`, dan menolak penimpaan status terminal.            |
-| **Order terbengkalai tanpa pembayaran**                     | Setiap order `pending` menjadwalkan delayed job 120 menit di BullMQ (`order-expiry`) + sweep rekonsiliasi tiap 5 menit + eskalasi ke `order-expiry-dlq`.             |
-| **Kegagalan cleanup storage atau email memblokir checkout** | Email transaksional dicatat lewat pola non-blocking outbox (`email_outbox`) dan kegagalan hapus foto profil lama dijadwalkan ulang lewat queue `avatar-cleanup`.     |
-| **Pelanggaran CSP akibat schema validation**                | Zod v4 dikonfigurasi pada mode `jitless` (`app/plugins/00.zod-jitless.ts`) dengan per-request script `'nonce-{{nonce}}'` dari `nuxt-security` tanpa `'unsafe-eval'`. |
+| Masalah                                                | Cara ShelfStack menanganinya                                                                                                                                 |
+| :----------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stok minus saat dua pembeli checkout bersamaan         | Fungsi `create_order` di PostgreSQL mengunci baris produk secara terurut (`ORDER BY product_id ASC FOR UPDATE`) sebelum mengurangi stok.                     |
+| Harga atau ongkos kirim diubah dari browser            | Server Nitro menghitung ulang total barang, tarif ongkir (`shared/schemas/shipping.ts`), diskon voucher, koin, dan pajak memakai bilangan bulat `*_cents`.   |
+| Webhook pembayaran masuk ganda atau terlambat          | Handler notifikasi mengecek tanda tangan `SHA512` memakai `crypto.timingSafeEqual`, memvalidasi nominal tagihan, dan menolak penimpaan status akhir pesanan. |
+| Order dibiarkan menggantung tanpa dibayar              | Pesanan baru menjadwalkan delayed job 120 menit di antrean BullMQ `order-expiry`, disertai sweep tiap 5 menit dan antrean gagal `order-expiry-dlq`.          |
+| Hapus foto profil atau kirim email mengganggu checkout | Email dicatat non-blocking lewat `email_outbox`, sedangkan hapus avatar lama yang gagal akan dijadwalkan ulang lewat queue `avatar-cleanup`.                 |
+| Validasi Zod v4 memblokir Content Security Policy      | Zod v4 dijalankan pada mode `jitless` (`app/plugins/00.zod-jitless.ts`) sehingga CSP `script-src` tetap memakai `'nonce-{{nonce}}'` tanpa `'unsafe-eval'`.   |
 
 ---
 
-## Arsitektur Sistem
+## Arsitektur sistem
 
-Aplikasi utama berjalan di **Nuxt 4 + Nitro** sebagai BFF/API terautentikasi, berpasangan dengan worker mikroservis **Fastify + BullMQ + Redis 7** (`@shelfstack/order-service`) di belakang Nginx reverse proxy:
+Aplikasi web berjalan di Nuxt 4 dan Nitro sebagai server API utama, sementara pekerjaan asinkron dan webhook internal ditangani oleh layanan `@shelfstack/order-service` (Fastify, Redis 7, dan BullMQ) di belakang Nginx.
 
 ```mermaid
 flowchart LR
@@ -165,78 +159,72 @@ flowchart LR
   Nginx --> Nitro["Nuxt Nitro API (/api/**)"]
   Nginx --> Fastify["Order Service (/api/v1/**)"]
   Nitro --> Supabase[("Supabase PostgreSQL + RLS + Realtime")]
-  Nitro -. "Fail-Open Queue & Telemetry" .-> Fastify
+  Nitro -. "Antrean & Telemetri (Fail-Open)" .-> Fastify
   Fastify --> BullMQ[("Redis 7: Cache + BullMQ + DLQ")]
   Fastify --> Supabase
   Midtrans["Midtrans Sandbox"] --> Nginx
 ```
 
-### Lapisan Utama
+Kode frontend dibagi ke dalam 8 folder domain di `app/features/` dan 11 komponen dasar di `app/components/ui/`, dengan batas maksimal 300 baris per komponen serta TypeScript ketat tanpa `: any`. Di sisi server, terdapat 111 endpoint Nitro di `server/api/`, 53 migrasi SQL di `supabase/migrations/`, serta 15 modul layanan antrean dan webhook di `services/order-service/src/`.
 
-- **Frontend (`app/features/`)**: Memakai struktur FSD-Lite (8 domain fitur terisolasi) dan 11 komponen primitif internal (`UiInput`, `UiModal`, `UiSelect`, `UiToastHost`, dll) dengan batas ukuran berkas komponen `<= 300` baris serta strict TypeScript tanpa `: any`.
-- **BFF & API (`server/api/`)**: 111 route handler di 21 domain API dengan validasi input Zod di batas server, rate limiting tahan spoofing IP (`03.rate-limit.ts`), inspeksi magic bytes unggahan file (`detectImageMagicBytes`), serta signed URL untuk bucket privat `return-proofs` dan `chat-attachments`.
-- **Worker & Microservice (`services/order-service/`)**: 15 modul TypeScript menjalankan antrean `order-expiry` (4 worker / retry eksponensial + `order-expiry-dlq`), `avatar-cleanup` + `avatar-cleanup-dlq`, rekonsiliasi status Midtrans, dan endpoint internal terproteksi `x-internal-secret` (fail-closed HTTP `503` bila secret belum terkonfigurasi di non-test).
-- **SEO & Aksesibilitas**: Canonical URL dinamis (`useSiteSeo.ts`), `noindex, nofollow` untuk rute privat/admin/auth, status HTTP `404` sesungguhnya plus SSR `301` redirect ID numerik ke slug produk, `/sitemap.xml` dinamis, JSON-LD `WebSite` & `Product`, serta uji `@axe-core/playwright`.
+Dari sisi SEO dan aksesibilitas, halaman publik memiliki canonical URL dinamis (`useSiteSeo.ts`), `/sitemap.xml`, markup JSON-LD (`WebSite` dan `Product`), redirect 301 dari ID numerik produk ke slug kanonik, status HTTP 404 saat produk tidak ditemukan, serta tag `noindex, nofollow` pada halaman akun dan admin.
 
 ---
 
-## Stack & Versi Utama
+## Teknologi utama
 
-| Lapisan               | Teknologi & Versi Terpasang                                                | Peran dalam Sistem                                                  |
-| :-------------------- | :------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| **Web Framework**     | Nuxt `~4.6.4`, Vue `^3.5.45`, Pinia `^4.0.2`                               | SSR storefront, layout admin, state keranjang & autentikasi         |
-| **Bahasa & Validasi** | TypeScript `^6.0.3`, Zod `^4.6.7` (`jitless`)                              | Strict type-safety dan validasi kontrak skema client/server         |
-| **Database & Auth**   | Supabase (`@nuxtjs/supabase ^2.0.9`, 53 migrasi SQL)                       | PostgreSQL RPC atomik, Row Level Security, Storage privat, Realtime |
-| **Worker & Cache**    | Fastify `^5.12.6`, BullMQ `^6.7.0`, ioredis `^6.0.0`, Pino `^9.6.0`        | Delayed order expiry, DLQ, avatar cleanup, cache, log terstruktur   |
-| **Keamanan**          | `nuxt-security ^2.6.0`                                                     | Nonce CSP per-request, header keamanan, proteksi rute               |
-| **Pembayaran**        | Midtrans Sandbox (Snap API + SHA-512 Webhook)                              | Token transaksi pembayaran dan verifikasi callback                  |
-| **Pengujian**         | Vitest `^4.1.12`, Playwright `^1.62.1`, `@axe-core/playwright`, Grafana k6 | Unit/handler test, E2E Chromium, audit a11y, uji beban konkurensi   |
+| Lapisan           | Paket dan versi                                                            | Peran                                                        |
+| :---------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------- |
+| Web dan UI        | Nuxt `~4.6.4`, Vue `^3.5.45`, Pinia `^4.0.2`                               | Storefront SSR, panel admin, state keranjang                 |
+| Bahasa dan skema  | TypeScript `^6.0.3`, Zod `^4.6.7` (`jitless`)                              | Pengetikan ketat dan validasi skema tunggal                  |
+| Database dan Auth | Supabase (`@nuxtjs/supabase ^2.0.9`)                                       | PostgreSQL RPC, Row Level Security, Storage privat, Realtime |
+| Worker dan Cache  | Fastify `^5.12.6`, BullMQ `^6.7.0`, ioredis `^6.0.0`, Pino `^9.6.0`        | Kedaluwarsa pesanan 120 menit, DLQ, retry cleanup avatar     |
+| Keamanan          | `nuxt-security ^2.6.0`                                                     | Nonce CSP per-request dan header keamanan HTTP               |
+| Pembayaran        | Midtrans Sandbox (Snap API + SHA-512)                                      | Pembayaran transaksi dan verifikasi webhook                  |
+| Pengujian         | Vitest `^4.1.12`, Playwright `^1.62.1`, `@axe-core/playwright`, Grafana k6 | Unit test, E2E browser, audit aksesibilitas, uji beban       |
 
 ---
 
-## Struktur Proyek
+## Struktur direktori
 
 ```text
 shelfstack/
 ├── app/
-│   ├── components/         # Primitif UI reusable (ui/), home sections, navbar, footer
+│   ├── components/         # Primitif UI (ui/), bagian beranda, navbar, footer
 │   ├── composables/        # useSiteSeo, useServerPagination, useOrderTracking, dll.
-│   ├── features/           # Modul FSD-Lite (activities, admin, auth, cart, notifications, orders, products, wishlist)
-│   └── pages/              # 45 rute Nuxt App Router (storefront, akun, checkout, admin)
+│   ├── features/           # 8 modul fitur terisolasi (cart, orders, products, admin, dll.)
+│   └── pages/              # 45 halaman Nuxt App Router
 ├── server/
-│   ├── api/                # 111 Nitro endpoint handlers di 21 domain API
-│   ├── middleware/         # Rate limiting tahan spoofing proxy dan guard autentikasi
-│   └── utils/              # Validasi Midtrans, private storage signed URL, PostgREST sanitizer
-├── services/order-service/ # Mikroservis Fastify + BullMQ + Redis 7 (order-expiry & avatar-cleanup + DLQ)
-├── shared/schemas/         # Skema Zod tunggal yang dipakai bersama client dan server
-├── supabase/migrations/    # 53 berkas migrasi PostgreSQL, RPC atomik, trigger state machine, & RLS
-├── scripts/load-test/      # Suite Grafana k6 (catalog-browse, checkout-concurrency, webhook-dedup, health-readiness)
-├── deploy/                 # Konfigurasi Docker Compose produksi & reverse proxy Nginx
-└── tests/                  # Suite pengujian unit Vitest dan E2E + a11y Playwright
+│   ├── api/                # 111 endpoint Nitro API dalam 21 kelompok rute
+│   ├── middleware/         # Rate limiter dan penjaga sesi/peran admin
+│   └── utils/              # Verifikasi Midtrans, private storage, sanitizer kueri
+├── services/order-service/ # Layanan Fastify + BullMQ + Redis 7
+├── shared/schemas/         # Skema validasi Zod yang dipakai bersama client dan server
+├── supabase/migrations/    # 53 berkas migrasi SQL, RPC atomik, trigger, dan RLS
+├── scripts/load-test/      # Skenario Grafana k6 untuk katalog, checkout, webhook, health
+├── deploy/                 # Konfigurasi Docker Compose produksi dan Nginx
+└── tests/                  # Suite unit Vitest serta E2E + a11y Playwright
 ```
 
 ---
 
-## Quickstart Lokal
+## Mulai di komputer lokal
 
-> [!IMPORTANT]
-> Repositori ini menggunakan **pnpm** secara eksklusif (`pnpm@11.5.3`). Gunakan `pnpm dlx` atau `pnpm exec` alih-alih `npm`, `npx`, `yarn`, atau `bun`.
+Proyek ini hanya memakai `pnpm` (`pnpm@11.5.3`). Hindari memakai `npm`, `npx`, `yarn`, atau `bun` saat memasang paket maupun menjalankan skrip.
 
-### Prasyarat
+### Kebutuhan sistem
 
-- **Node.js** `>= 22.0.0`
-- **pnpm** `>= 11.5.0`
-- **Docker & Docker Compose** (untuk stack Supabase lokal dan/atau Redis)
+- Node.js `>= 22.0.0`
+- pnpm `>= 11.5.0`
+- Docker dan Docker Compose (jika ingin menjalankan Supabase atau Redis lokal)
 
-### Langkah Instalasi
+### Langkah menjalankan
 
-1. Salin berkas environment dari [`.env.example`](.env.example):
+1. Salin [`.env.example`](.env.example) menjadi `.env` lalu isi kunci Supabase (`NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`), Midtrans Sandbox (`MIDTRANS_SERVER_KEY`, `NUXT_PUBLIC_MIDTRANS_CLIENT_KEY`), dan `INTERNAL_SERVICE_KEY`:
 
    ```bash
    cp .env.example .env
    ```
-
-   Isi `NUXT_PUBLIC_SUPABASE_URL`, `NUXT_PUBLIC_SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, kredensial Midtrans Sandbox (`MIDTRANS_SERVER_KEY`, `NUXT_PUBLIC_MIDTRANS_CLIENT_KEY`), serta `INTERNAL_SERVICE_KEY`.
 
 2. Pasang dependensi workspace:
 
@@ -244,15 +232,15 @@ shelfstack/
    pnpm install --frozen-lockfile
    ```
 
-3. Terapkan migrasi SQL (`supabase/migrations/`) dan seed data demo awal (`supabase/seed.sql`):
+3. Terapkan migrasi SQL dan isi data awal dari `supabase/seed.sql`:
 
    ```bash
-   # Opsi A: Stack Supabase lokal via Docker
+   # Memakai Supabase lokal lewat Docker
    pnpm dlx supabase start
    pnpm dlx supabase db reset
    pnpm db:seed:local
 
-   # Opsi B: Hubungkan ke proyek Supabase Cloud yang sudah ada
+   # Memakai proyek Supabase Cloud yang sudah ada
    pnpm dlx supabase link --project-ref <project-ref>
    pnpm dlx supabase db push
    pnpm db:seed
@@ -264,46 +252,46 @@ shelfstack/
    pnpm dev
    ```
 
-5. _(Opsional)_ Jalankan Redis dan worker mikroservis `@shelfstack/order-service`:
+5. Jalankan Redis dan worker `@shelfstack/order-service` di terminal terpisah bila ingin menguji antrean BullMQ dan cache:
 
    ```bash
    docker compose -f docker-compose.dev.yml up -d
    pnpm --filter @shelfstack/order-service dev
    ```
 
-### Akun Demo (`/auth/login`)
+### Akun demo (`/auth/login`)
 
-Tersedia tombol pengisian kredensial 1-klik langsung pada halaman `/auth/login` sesuai data seed:
+Halaman login menyediakan tombol isi cepat 1-klik sesuai data `supabase/seed.sql`:
 
-| Peran         | Email                            | Kata Sandi     | Cakupan Akses                                                                        |
-| :------------ | :------------------------------- | :------------- | :----------------------------------------------------------------------------------- |
-| **Pelanggan** | `demo-customer@shelfstack.local` | `Password123!` | Katalog, keranjang, checkout Midtrans Sandbox, pelacakan, ulasan, retur              |
-| **Admin Ops** | `demo-admin@shelfstack.local`    | `Password123!` | Dasbor KPI, kelola pesanan, review refund & retur, monitor BullMQ/DLQ, stok, live CS |
-
----
-
-## Verifikasi & Quality Gate
-
-Seluruh perintah pemeriksaan dijalankan memakai `pnpm` di root workspace dan pipeline [CI GitHub Actions](.github/workflows/ci.yml):
-
-| Perintah                                            | Cakupan                                          | Status                                                       |
-| :-------------------------------------------------- | :----------------------------------------------- | :----------------------------------------------------------- |
-| `pnpm audit --audit-level=high`                     | Audit kerentanan dependensi workspace            | Lolos di CI (0 temuan high/critical)                         |
-| `pnpm lint`                                         | ESLint seluruh app dan server Nitro              | `EXIT 0` (0 error, 1 warning `v-html` bawaan)                |
-| `pnpm typecheck`                                    | Typecheck Nuxt + Vite via `nuxi typecheck`       | `EXIT 0`                                                     |
-| `pnpm --filter @shelfstack/order-service typecheck` | Typecheck mikroservis Fastify                    | `EXIT 0`                                                     |
-| `pnpm exec vitest run`                              | Suite unit dan handler test utama                | 163 file / 1.533 test lolos                                  |
-| `pnpm --filter @shelfstack/order-service test`      | Unit test Fastify, BullMQ, dan DLQ               | 3 file / 30 test lolos                                       |
-| `pnpm build`                                        | Build produksi Nuxt + Nitro                      | `EXIT 0`                                                     |
-| `pnpm test:e2e`                                     | E2E Playwright Chromium + `@axe-core/playwright` | 10 spec di `tests/e2e/` (berjalan di CI)                     |
-| `pnpm test:load`                                    | Uji konkurensi Grafana k6                        | Skrip aktif ([panduan k6](docs/engineering/load-testing.md)) |
+| Peran     | Email                            | Kata sandi     | Cakupan                                                                           |
+| :-------- | :------------------------------- | :------------- | :-------------------------------------------------------------------------------- |
+| Pembeli   | `demo-customer@shelfstack.local` | `Password123!` | Katalog, keranjang, checkout Midtrans Sandbox, lacak pesanan, ulasan, retur       |
+| Admin Ops | `demo-admin@shelfstack.local`    | `Password123!` | Ringkasan toko, kelola pesanan, ulas refund dan retur, monitor antrean, live chat |
 
 ---
 
-## Dokumentasi Terkait
+## Pengujian
 
-- **Progres & Scope**: [docs/PROGRESS.md](docs/PROGRESS.md) | [docs/BACKLOG.md](docs/BACKLOG.md) | [docs/PRD-ECOMMERCE.md](docs/PRD-ECOMMERCE.md)
-- **Arsitektur & Desain**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [DESIGN.md](DESIGN.md) | [docs/UX-SPEC.md](docs/UX-SPEC.md)
-- **State Machine & Inventori**: [order-state-machine.md](docs/architecture/order-state-machine.md) | [payment-state-machine.md](docs/architecture/payment-state-machine.md) | [inventory.md](docs/architecture/inventory.md)
-- **Keamanan, Observabilitas & Uji Beban**: [security.md](docs/engineering/security.md) | [production-hardening.md](docs/engineering/production-hardening.md) | [observability.md](docs/engineering/observability.md) | [load-testing.md](docs/engineering/load-testing.md)
-- **Kontribusi & Rilis**: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) | [CHANGELOG.md](CHANGELOG.md)
+Seluruh perintah dijalankan menggunakan `pnpm` dan terhubung ke alur [CI GitHub Actions](.github/workflows/ci.yml):
+
+| Perintah                                            | Ruang lingkup                                      | Hasil terverifikasi                                       |
+| :-------------------------------------------------- | :------------------------------------------------- | :-------------------------------------------------------- |
+| `pnpm audit --audit-level=high`                     | Audit kerentanan dependensi                        | `EXIT 0` (0 temuan high/critical)                         |
+| `pnpm lint`                                         | ESLint seluruh app dan Nitro server                | `EXIT 0` (0 error, 1 warning bawaan `v-html`)             |
+| `pnpm typecheck`                                    | Typecheck penuh Nuxt via `nuxi typecheck`          | `EXIT 0`                                                  |
+| `pnpm --filter @shelfstack/order-service typecheck` | Typecheck layanan Fastify                          | `EXIT 0`                                                  |
+| `pnpm exec vitest run`                              | Unit dan handler test aplikasi utama               | 163 file, 1.533 test lolos                                |
+| `pnpm --filter @shelfstack/order-service test`      | Unit test Fastify, BullMQ, dan DLQ                 | 3 file, 30 test lolos                                     |
+| `pnpm build`                                        | Build produksi Nuxt dan Nitro                      | `EXIT 0`                                                  |
+| `pnpm test:e2e`                                     | E2E Playwright Chromium dan `@axe-core/playwright` | 10 berkas spec di `tests/e2e/` (berjalan di CI)           |
+| `pnpm test:load`                                    | Uji beban Grafana k6                               | Tersedia ([panduan k6](docs/engineering/load-testing.md)) |
+
+---
+
+## Dokumen rujukan
+
+- Progres sprint dan batas teknis: [docs/PROGRESS.md](docs/PROGRESS.md) dan [docs/BACKLOG.md](docs/BACKLOG.md)
+- Arsitektur fitur, spesifikasi produk, dan design system: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PRD-ECOMMERCE.md](docs/PRD-ECOMMERCE.md), [DESIGN.md](DESIGN.md), [docs/UX-SPEC.md](docs/UX-SPEC.md)
+- Aturan state pesanan, pembayaran, dan stok: [order-state-machine.md](docs/architecture/order-state-machine.md), [payment-state-machine.md](docs/architecture/payment-state-machine.md), [inventory.md](docs/architecture/inventory.md)
+- Keamanan, kesiapan server, logging, dan uji beban: [security.md](docs/engineering/security.md), [production-hardening.md](docs/engineering/production-hardening.md), [observability.md](docs/engineering/observability.md), [load-testing.md](docs/engineering/load-testing.md)
+- Panduan kontribusi dan riwayat rilis: [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) dan [CHANGELOG.md](CHANGELOG.md)
