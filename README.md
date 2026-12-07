@@ -21,7 +21,7 @@
 </p>
 
 <p>
-  <sub>Rilis <code>v1.1.0-rc.1</code> &middot; Node.js 22+ &middot; pnpm 11.5 &middot; <a href="https://github.com/arzss-code/shelfstack/actions/workflows/ci.yml">Status CI</a></sub>
+  <sub>Rilis <code>v1.1.0</code> &middot; Node.js 22+ &middot; pnpm 11.5 &middot; <a href="https://github.com/arzss-code/shelfstack/actions/workflows/ci.yml">Status CI</a></sub>
 </p>
 
 <picture>
@@ -38,7 +38,7 @@
 ShelfStack dibuat sebagai proyek portofolio rekayasa web dengan fokus pada keamanan transaksi, penguncian stok saat checkout bersamaan, pemisahan status pesanan dan pembayaran, serta antrean latar belakang memakai Redis dan BullMQ.
 
 > [!NOTE]
-> Proyek ini sengaja memakai batas lingkungan berikut pada rilis `v1.1.0-rc.1`:
+> Proyek ini sengaja memakai batas lingkungan berikut pada rilis `v1.1.0`:
 >
 > - Seluruh barang dijual oleh satu toko resmi, bukan marketplace multi-penjual.
 > - Pembayaran memakai Midtrans Sandbox secara nyata (tanpa lapisan mock), karena proyek tidak menggunakan akun merchant produksi berizin KYB.

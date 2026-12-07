@@ -6,9 +6,9 @@
 
 ## 📌 Status Terkini
 
-- **Pekerjaan aktif:** Release Candidate `v1.1.0-rc.1` di branch `develop` setelah PR `#138` (`fix/audit-security-seo`) menuntaskan seluruh temuan audit pra-rilis (keamanan CSP/API/microservice, integritas refund & pagination admin, SEO canonical/404/JSON-LD, pembersihan dead dependencies, template GitHub Release `.github/release.yml` + `.github/workflows/release.yml`, serta pembaruan dokumentasi `README.md` berbasis `readme-optimization`).
-- **Versi rilis aktif:** `v1.1.0-rc.1` (sinkron pada `version.json`, `package.json`, dan `CHANGELOG.md`).
-- **Quality Gate Terkini (2026-12-01):** `pnpm lint` EXIT 0 · `pnpm typecheck` EXIT 0 · `@shelfstack/order-service` 3 file / 30 test lolos · `vitest run` 163 file / 1.533 test lolos · `pnpm build` EXIT 0 (`Nuxt 4.6.4`) · 38 Playwright E2E Chromium + `a11y.spec.ts` lolos di GitHub Actions CI.
+- **Pekerjaan aktif:** Rilis stabil `v1.1.0` untuk promosi ke branch `main`, melanjutkan `v1.1.0-rc.1` setelah PR `#142` (`docs/readme-showcase`) merapikan portofolio `README.md`, showcase motion interaktif 21 detik dengan SFX, pemisahan laporan internal ke lokal-only, serta override keamanan `ws`/`tar`.
+- **Versi rilis aktif:** `v1.1.0` (sinkron pada `version.json`, `package.json`, `CHANGELOG.md`, `README.md`, dan `server/api/version.ts`).
+- **Quality Gate Terkini (2026-12-07):** `pnpm audit --audit-level=high` EXIT 0 · `pnpm lint` EXIT 0 · `pnpm typecheck` EXIT 0 · `@shelfstack/order-service` 3 file / 30 test lolos · `vitest run` 163 file / 1.533 test lolos · `pnpm build` EXIT 0 (`Nuxt 4.6.4`).
 - **Keputusan Arsitektur:**
   - Model Bisnis: **Single-Vendor E-Commerce** (ShelfStack sebagai penjual kurasi resmi)
   - Payment Gateway: **Midtrans Sandbox** (metode Snap Popup/Redirect; BUKAN mock, tidak ada lapisan mock di kode; sengaja dipertahankan Sandbox karena proyek ini berfokus pada portofolio rekayasa perangkat lunak tanpa akun merchant produksi Live KYB)

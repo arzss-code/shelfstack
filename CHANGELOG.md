@@ -4,6 +4,14 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+## [v1.1.0] - 2026-12-07
+
+### Rilis Stabil Produksi `v1.1.0` (Promosi dari `v1.1.0-rc.1`)
+
+- **Promosi & Penyelarasan Identitas Rilis (`version.json`, `package.json`, `server/api/version.ts`, `README.md`, `docs/PROGRESS.md`)**: Menaikkan versi aplikasi ke rilis stabil `1.1.0`, menyelaraskan `project_name` pada `server/api/version.ts` menjadi `"ShelfStack"`, serta memperbarui rujukan versi aktif pada dokumentasi.
+- **Dokumentasi Portofolio & Showcase Motion Klik Interaktif (`README.md`, `public/logo-dark.svg`, `docs/assets/*`, `.gitignore`)**: Merapikan penulisan `README.md` bergaya portofolio bebas badge dengan logo Light/Dark, showcase motion 1080p 21 detik lengkap dengan klik kursor & SFX ([`shelfstack-showcase.mp4`](docs/assets/shelfstack-showcase.mp4) beserta 5 preview `.webp`/`.poster.jpg`), serta memisahkan laporan internal dan arsip lama dari pelacakan Git publik (tetap tersedia di lokal).
+- **Tambalan Keamanan Dependensi Transitif (`pnpm-workspace.yaml`, `pnpm-lock.yaml`)**: Menambahkan override `'ws@8': '>=8.23.0'` (`ws@8.23.1`, `GHSA-37g9-w4hg-h9qr`) dan `'tar@7': '>=8.0.5'` (`tar@8.0.5`, `GHSA-25mm-r35j-6hgm` beserta advisory `node-tar` terkait) sehingga `pnpm audit --audit-level=high` lolos bersih.
+
 ## [v1.1.0-rc.1] - 2026-12-01
 
 ### Audit Pra-Rilis: Hardening Keamanan, Konsistensi Admin/Refund, SEO, & Otomasi Rilis (2026-12-01)
