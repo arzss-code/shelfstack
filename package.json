@@ -1,5 +1,6 @@
 {
-  "name": "product-management",
+  "name": "shelfstack",
+  "version": "1.1.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -7,19 +8,60 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "prepare": "husky",
+    "typecheck": "nuxi typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest",
+    "test:e2e": "playwright test",
+    "test:load": "node --env-file-if-exists=.env scripts/load-test/runner.mjs",
+    "db:seed": "node scripts/seed.mjs --remote",
+    "db:seed:local": "node scripts/seed.mjs --local",
+    "db:seed:remote": "node scripts/seed.mjs --remote"
   },
   "dependencies": {
+    "@nuxt/fonts": "^1.2.1",
+    "@nuxt/image": "^2.1.0",
     "@nuxtjs/supabase": "^2.0.9",
     "@pinia/nuxt": "^1.0.1",
-    "@primeuix/themes": "^2.0.3",
-    "@primevue/nuxt-module": "^4.5.5",
     "@supabase/supabase-js": "^2.112.2",
-    "nuxt": "^4.5.2",
+    "nuxt": "~4.6.4",
+    "nuxt-security": "^2.6.0",
     "pinia": "^4.0.2",
     "primeicons": "^8.0.0",
-    "primevue": "^4.5.5",
-    "vue": "^3.5.40",
-    "vue-router": "^5.2.0"
+    "vue": "^3.5.45",
+    "vue-router": "^5.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@commitlint/cli": "^21.2.3",
+    "@commitlint/config-conventional": "^21.2.3",
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxt/test-utils": "^4.1.0",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^22.20.5",
+    "@vue/test-utils": "^2.4.11",
+    "eslint": "^10.8.1",
+    "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0",
+    "playwright": "^1.62.1",
+    "prettier": "^3.9.6",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.11"
+  },
+  "lint-staged": {
+    "*.{js,ts,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css}": [
+      "prettier --write"
+    ]
   }
 }

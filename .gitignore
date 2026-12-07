@@ -5,20 +5,68 @@
 .nitro
 .cache
 dist
+scratch
 
 # Node dependencies
 node_modules
 
+# Playwright & Vitest
+playwright-report/
+test-results/
+blob-report/
+coverage/
+tests/screenshots/
+
 # Logs
 logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Misc
 .DS_Store
 .fleet
 .idea
+.vscode/
+.eslintcache
 
 # Local env files
 .env
 .env.*
 !.env.example
+.account
+
+# Agent / AI Tools & Editor configurations
+.gemini
+.kilo/
+.claude/
+.cursor/
+.orca/
+.mcp.json
+.e2e/
+.agents/teamwork/
+
+# MCP secrets (never commit tokens)
+.secrets/
+*.token.txt
+
+# Temporary local scratch & backup files
+.temp/
+*.tmp
+*.bak
+
+# NOTE: opencode.json is intentionally TRACKED (project MCP wiring).
+# It must only contain public refs + {env:}/{file:} placeholders, never secrets.
+
+# Internal audit reports, standups, roadmaps, and legacy archives (kept locally only)
+docs/report/
+docs/archive/
+docs/roadmap/
+docs/PROJECT-AUDIT.md
+docs/AUDIT-NEXT-PHASE.md
+docs/DESIGN-REFERENCES.md
+docs/MCP-SETUP.md
+scratch/hyperframes-showcase/
+

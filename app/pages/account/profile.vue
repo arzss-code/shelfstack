@@ -1,0 +1,255 @@
+<script setup lang="ts">
+import { ref, onMounted, computed, useTemplateRef } from 'vue'
+import { useUserProfile } from '~/composables/useUserProfile'
+import { useUiToast } from '~/composables/useUiToast'
+import AccountSidebar from '~/components/account/AccountSidebar.vue'
+import ProfileAvatarCard from '~/components/account/ProfileAvatarCard.vue'
+import ProfileMetricsBanner from '~/components/account/ProfileMetricsBanner.vue'
+import ProfileSecurityCard from '~/components/account/ProfileSecurityCard.vue'
+import ProfileEmailCard from '~/components/account/ProfileEmailCard.vue'
+import ProfileThemeCard from '~/components/account/ProfileThemeCard.vue'
+import UiInput from '~/components/ui/UiInput.vue'
+import UiButton from '~/components/ui/UiButton.vue'
+import UiAlert from '~/components/ui/UiAlert.vue'
+
+definePageMeta({ middleware: 'auth' })
+
+useSeoMeta({
+  title: 'Profil Saya - ShelfStack',
+  description: 'Kelola informasi profil, kata sandi, dan kredensial akun ShelfStack Anda.',
+})
+
+const {
+  user,
+  profile,
+  stats,
+  isLoadingStats,
+  isUpdatingName,
+  isUpdatingPassword,
+  isUpdatingEmail,
+  fetchStats,
+  updateName,
+  updatePassword,
+  updateEmail,
+} = useUserProfile()
+
+const toast = useUiToast()
+const securityCardRef = useTemplateRef<InstanceType<typeof ProfileSecurityCard>>('securityCardRef')
+
+// Forms state
+const fullName = ref('')
+const initialFullName = ref('')
+
+const nameSuccess = ref(false)
+const emailNotice = ref('')
+const passwordSuccess = ref(false)
+
+const nameError = ref('')
+const emailError = ref('')
+const passwordError = ref('')
+
+onMounted(async () => {
+  await fetchStats()
+  const currentName = profile.value?.full_name || user.value?.email?.split('@')[0] || ''
+  fullName.value = currentName
+  initialFullName.value = currentName
+})
+
+const isNameChanged = computed(() => {
+  return fullName.value.trim() !== initialFullName.value.trim() && fullName.value.trim().length >= 3
+})
+
+const formattedMemberSince = computed(() => {
+  const dateStr = stats.value?.memberSince || user.value?.created_at
+  if (!dateStr) return '-'
+  try {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(dateStr))
+  } catch {
+    return dateStr
+  }
+})
+
+const handleUpdateName = async () => {
+  nameError.value = ''
+  nameSuccess.value = false
+
+  const ok = await updateName(fullName.value)
+  if (ok) {
+    nameSuccess.value = true
+    initialFullName.value = fullName.value.trim()
+    toast.show({
+      title: 'Nama Berhasil Diperbarui',
+      message: 'Perubahan nama profil telah disimpan.',
+      tone: 'success',
+    })
+  } else {
+    nameError.value = 'Gagal memperbarui nama. Minimal 3 karakter.'
+  }
+}
+
+const handleUpdateEmail = async (targetEmail: string) => {
+  emailError.value = ''
+  emailNotice.value = ''
+
+  if (!targetEmail) {
+    emailError.value = 'Alamat email baru wajib diisi.'
+    return
+  }
+
+  const ok = await updateEmail(targetEmail)
+  if (ok) {
+    emailNotice.value = `Tautan konfirmasi telah dikirim ke ${targetEmail}. Silakan periksa kotak masuk email Anda.`
+    toast.show({
+      title: 'Konfirmasi Email Terkirim',
+      message: 'Tautan verifikasi telah dikirim ke email baru Anda.',
+      tone: 'info',
+    })
+  } else {
+    emailError.value = 'Gagal memperbarui email. Pastikan format email valid.'
+  }
+}
+
+const handleUpdatePassword = async (newPass: string, confirmPass: string) => {
+  passwordError.value = ''
+  passwordSuccess.value = false
+
+  if (newPass.length < 8) {
+    passwordError.value = 'Kata sandi baru minimal 8 karakter.'
+    return
+  }
+
+  if (newPass !== confirmPass) {
+    passwordError.value = 'Konfirmasi kata sandi tidak cocok.'
+    return
+  }
+
+  const ok = await updatePassword(newPass, confirmPass)
+  if (ok) {
+    passwordSuccess.value = true
+    securityCardRef.value?.clearInputs()
+    toast.show({
+      title: 'Kata Sandi Diperbarui',
+      message: 'Kata sandi akun Anda berhasil diganti.',
+      tone: 'success',
+    })
+  } else {
+    passwordError.value = 'Gagal memperbarui kata sandi. Periksa kembali isian Anda.'
+  }
+}
+</script>
+
+<template>
+  <div class="space-y-6 pb-16">
+    <!-- Breadcrumbs -->
+    <nav
+      aria-label="Breadcrumbs"
+      class="flex items-center gap-2 text-xs font-medium text-brand-muted pb-2 overflow-x-auto"
+    >
+      <NuxtLink to="/" class="hover:text-brand-ink no-underline text-brand-muted transition-colors">
+        ShelfStack
+      </NuxtLink>
+      <span class="text-brand-faint">/</span>
+      <span class="text-brand-ink font-semibold">Profil Saya</span>
+    </nav>
+
+    <!-- 2-Column Tokopedia / Shopee Master Layout (Sidebar on xl, Horizontal Tabs on < xl) -->
+    <div class="flex flex-col xl:flex-row gap-6 items-start">
+      <AccountSidebar />
+
+      <!-- Right Main Content Panel -->
+      <div class="flex-1 min-w-0 w-full space-y-6">
+        <!-- Top KPI Metrics Banner -->
+        <ProfileMetricsBanner :stats="stats" :loading="isLoadingStats" />
+
+        <!-- Profile Avatar Upload Card (Tokopedia & Shopee Pattern) -->
+        <ProfileAvatarCard />
+
+        <!-- Section 1: Informasi Pribadi & Nama Lengkap -->
+        <UiCard surface="shop" class="p-6">
+          <div class="flex items-center gap-2 mb-1">
+            <i class="pi pi-user text-brand-muted text-sm" aria-hidden="true" />
+            <h2 class="text-base font-display font-bold text-brand-ink m-0">Informasi Pribadi</h2>
+          </div>
+          <p class="text-xs text-brand-muted mb-4">
+            Kelola nama lengkap dan informasi akun untuk kebutuhan invoice transaksi resmi.
+          </p>
+
+          <UiAlert v-if="nameSuccess" variant="success" class="mb-4">
+            Nama lengkap berhasil diperbarui.
+          </UiAlert>
+
+          <div class="space-y-4 max-w-lg">
+            <UiInput
+              v-model="fullName"
+              label="Nama Lengkap"
+              placeholder="Masukkan nama lengkap Anda"
+              :error="nameError"
+              :disabled="isUpdatingName"
+            />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-brand-muted pt-1">
+              <UiCard surface="soft" :padded="false" class="p-3 rounded-[16px]">
+                <span class="text-[11px] text-brand-muted block font-medium">Tipe Akun</span>
+                <span class="font-bold text-brand-ink uppercase">{{
+                  profile?.role || 'Customer'
+                }}</span>
+              </UiCard>
+              <UiCard surface="soft" :padded="false" class="p-3 rounded-[16px]">
+                <span class="text-[11px] text-brand-muted block font-medium"
+                  >Tanggal Bergabung</span
+                >
+                <span class="font-bold text-brand-ink">{{ formattedMemberSince }}</span>
+              </UiCard>
+            </div>
+          </div>
+
+          <div class="pt-5 mt-6 border-t border-brand-hairsoft flex items-center justify-between">
+            <span
+              v-if="isNameChanged"
+              class="text-[11px] text-brand-accent font-semibold flex items-center gap-1"
+            >
+              <i class="pi pi-exclamation-circle text-[10px]" aria-hidden="true" />
+              <span>Perubahan belum disimpan</span>
+            </span>
+            <span v-else class="text-[11px] text-brand-faint">Identitas profil sesuai</span>
+
+            <UiButton
+              variant="primary"
+              size="sm"
+              :loading="isUpdatingName"
+              :disabled="!isNameChanged || isUpdatingName"
+              @click="handleUpdateName"
+            >
+              Simpan Profil
+            </UiButton>
+          </div>
+        </UiCard>
+
+        <!-- Section 2: Kontak Pribadi & Verifikasi Email (Shopee pattern) -->
+        <ProfileEmailCard
+          :current-email="user?.email"
+          :email-notice="emailNotice"
+          :email-error="emailError"
+          :is-updating-email="isUpdatingEmail"
+          @update-email="handleUpdateEmail"
+        />
+
+        <!-- Section 3: Keamanan & Kata Sandi (Shopee Pattern) -->
+        <ProfileSecurityCard
+          ref="securityCardRef"
+          :loading="isUpdatingPassword"
+          :error="passwordError"
+          :success="passwordSuccess"
+          @save="handleUpdatePassword"
+        />
+
+        <!-- Section 4: Preferensi Tampilan (Mode Terang / Gelap) -->
+        <ProfileThemeCard />
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,21 +1,54 @@
 <script setup lang="ts">
-// You can import NuxtLink for routing or PrimeVue Menubar if needed
+import AppNavbar from '~/components/AppNavbar.vue'
+import AppFooter from '~/components/AppFooter.vue'
+import CartDrawer from '~/features/cart/components/CartDrawer.vue'
+import LiveChatWidget from '~/components/support/LiveChatWidget.vue'
+import OfflineBanner from '~/components/common/OfflineBanner.vue'
+import { useCartStore } from '~/features/cart/stores/cart'
+import { useWishlistStore } from '~/features/wishlist/stores/wishlist'
+import { useNotificationStore } from '~/features/notifications/stores/notifications'
+
+// Sinkron ulang keranjang, wishlist, & notifikasi setiap mount layout.
+// Di Nuxt 4 SSR, hidrasi browser memerlukan pemulihan state persisten pada lifecycle onMounted.
+onMounted(() => {
+  useCartStore().initCart()
+  useWishlistStore().initWishlist()
+  useNotificationStore().initNotifications()
+})
 </script>
 
 <template>
-  <div>
-    <header style="padding: 1rem; border-bottom: 1px solid var(--p-content-border-color); display: flex; justify-content: space-between; align-items: center;">
-      <h2 style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
-        <i class="pi pi-box" style="font-size: 1.5rem"></i>
-        Talenavi
-      </h2>
-      <nav>
-        <!-- Place for navigation links -->
-      </nav>
-    </header>
+  <div
+    class="storefront flex flex-col min-h-[100dvh] bg-brand-canvas text-brand-ink selection:bg-brand-accent selection:text-white transition-colors duration-200"
+  >
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-    <main style="padding: 2rem;">
+    <!-- Floating Stadium Navbar -->
+    <AppNavbar />
+
+    <!-- Main Content Area -->
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 focus:outline-none"
+    >
       <slot />
     </main>
+
+    <!-- Offline Resilience Indicator -->
+    <ClientOnly>
+      <OfflineBanner />
+    </ClientOnly>
+
+    <!-- Global Slide-over Cart Drawer -->
+    <CartDrawer />
+
+    <!-- Global Floating Customer Live Chat Widget -->
+    <ClientOnly>
+      <LiveChatWidget />
+    </ClientOnly>
+
+    <!-- Modernist Inverted Footer -->
+    <AppFooter />
   </div>
 </template>

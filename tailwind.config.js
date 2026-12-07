@@ -1,0 +1,83 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  // Mode terang default (Clean White E-Commerce). Hanya aktif jika class .dark disematkan secara eksplisit.
+  darkMode: 'class',
+  content: [
+    './app/**/*.{js,vue,ts}',
+    './components/**/*.{js,vue,ts}',
+    './layouts/**/*.vue',
+    './pages/**/*.vue',
+    './plugins/**/*.{js,ts}',
+    './app.vue',
+    './error.vue',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Token brand storefront (Gallery Modernist). Semua nilai terikat ke CSS variables di main.css.
+        // TIDAK ADA HARDCODED COLOR: Konsisten di seluruh UI dan otomatis adaptif dark-mode.
+        brand: {
+          canvas: 'rgb(var(--brand-canvas-rgb) / <alpha-value>)',
+          'canvas-soft': 'rgb(var(--brand-canvas-soft-rgb) / <alpha-value>)',
+          field: 'rgb(var(--brand-field-rgb) / <alpha-value>)',
+          ink: 'rgb(var(--brand-ink-rgb) / <alpha-value>)',
+          'ink-soft': 'rgb(var(--brand-ink-soft-rgb) / <alpha-value>)',
+          onink: 'rgb(var(--brand-onink-rgb) / <alpha-value>)',
+          inkhover: 'rgb(var(--brand-inkhover-rgb) / <alpha-value>)',
+          obsidian: 'rgb(var(--brand-obsidian-rgb) / <alpha-value>)',
+          body: 'rgb(var(--brand-body-rgb) / <alpha-value>)',
+          muted: 'rgb(var(--brand-muted-rgb) / <alpha-value>)',
+          faint: 'rgb(var(--brand-faint-rgb) / <alpha-value>)',
+          hair: 'rgb(var(--brand-hair-rgb) / <alpha-value>)',
+          hairsoft: 'rgb(var(--brand-hairsoft-rgb) / <alpha-value>)',
+          soft: 'rgb(var(--brand-soft-rgb) / <alpha-value>)',
+          accent: 'rgb(var(--brand-accent-rgb) / <alpha-value>)',
+          'accent-hover': 'rgb(var(--brand-accent-hover-rgb) / <alpha-value>)',
+          'accent-tint': 'var(--brand-accent-tint)',
+          'accent-edge': 'var(--brand-accent-edge)',
+          'accent-text': 'rgb(var(--brand-accent-text-rgb) / <alpha-value>)',
+          cobalt: 'rgb(var(--brand-cobalt-rgb) / <alpha-value>)',
+          cobaltdeep: 'rgb(var(--brand-cobaltdeep-rgb) / <alpha-value>)',
+          strip: 'rgb(var(--brand-strip-rgb) / <alpha-value>)',
+          success: 'rgb(var(--brand-success-rgb) / <alpha-value>)',
+          'success-tint': 'var(--brand-success-tint)',
+          'success-edge': 'var(--brand-success-edge)',
+          'success-text': 'rgb(var(--brand-success-text-rgb) / <alpha-value>)',
+          warning: 'rgb(var(--brand-warning-rgb) / <alpha-value>)',
+          'warning-tint': 'var(--brand-warning-tint)',
+          'warning-edge': 'var(--brand-warning-edge)',
+          'warning-text': 'rgb(var(--brand-warning-text-rgb) / <alpha-value>)',
+          danger: 'rgb(var(--brand-danger-rgb) / <alpha-value>)',
+          'danger-tint': 'var(--brand-danger-tint)',
+          'danger-edge': 'var(--brand-danger-edge)',
+          'danger-text': 'rgb(var(--brand-danger-text-rgb) / <alpha-value>)',
+          'neutral-tint': 'var(--brand-neutral-tint)',
+        },
+      },
+      fontFamily: {
+        display: ['var(--font-display)', 'sans-serif'],
+        body: ['var(--font-body)', 'sans-serif'],
+        mono: ['var(--font-body)', 'sans-serif'],
+        saans: ['Saans', 'DM Sans', '-apple-system', 'sans-serif'],
+      },
+      fontSize: {
+        micro: ['0.6875rem', { lineHeight: '1rem' }],
+        caption: ['0.75rem', { lineHeight: '1.125rem' }],
+      },
+      borderRadius: {
+        card: 'var(--radius-card)',
+        field: 'var(--radius-field)',
+        media: 'var(--radius-media)',
+      },
+      boxShadow: {
+        whisper: 'var(--shadow-whisper)',
+        nav: 'var(--shadow-nav)',
+        floating: 'var(--shadow-floating)',
+        'shop-sm': 'var(--shadow-shop-sm)',
+        'shop-card': 'var(--shadow-shop-card)',
+        'shop-card-hover': 'var(--shadow-shop-card-hover)',
+      },
+    },
+  },
+  plugins: [],
+}

@@ -1,64 +1,90 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useProductStore, type Product } from '~/stores/product'
+import { useProductStore } from '~/features/products/stores/product'
+import { sanitizeUserErrorMessage } from '~/utils/error-message'
+import { buildCanonicalUrl } from '~/composables/useSiteSeo'
 
-const productStore = useProductStore()
+const config = useRuntimeConfig()
+const siteUrl = computed(
+  () => (config.public?.siteUrl as string) || 'https://shelfstack.atsiilaarya.me',
+)
 
-const isFormVisible = ref(false)
-const editingProduct = ref<Product | null>(null)
-
-onMounted(async () => {
-  await productStore.fetchProducts()
+useSeoMeta({
+  title: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
+  description:
+    'ShelfStack: Toko online kebutuhan kerja, rumah tangga, audio studio, dan furnitur minimalis modern. Belanja aman, original, dan bergaransi.',
+  ogTitle: 'ShelfStack - Perlengkapan Kerja & Ruang Hidup Modern',
+  ogDescription:
+    'ShelfStack: Toko online kebutuhan kerja, rumah tangga, audio studio, dan furnitur minimalis modern. Belanja aman, original, dan bergaransi.',
+  ogUrl: () => buildCanonicalUrl(siteUrl.value, '/'),
 })
 
-const openAddForm = () => {
-  editingProduct.value = null
-  isFormVisible.value = true
-}
+useHead({
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: computed(() =>
+        JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'ShelfStack',
+          url: buildCanonicalUrl(siteUrl.value, '/'),
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: `${buildCanonicalUrl(siteUrl.value, '/katalog')}?q={search_term_string}`,
+            },
+            'query-input': 'required name=search_term_string',
+          },
+        }),
+      ),
+    },
+  ],
+})
 
-const openEditForm = (product: Product) => {
-  editingProduct.value = product
-  isFormVisible.value = true
-}
+const productStore = useProductStore()
+const toast = useUiToast()
 
-const handleSave = async (name: string, price: number, file: File | null) => {
-  if (editingProduct.value) {
-    await productStore.updateProduct(editingProduct.value.id, name, price, file)
+const { error: loadError } = await useAsyncData('home-featured-products', async () => {
+  if (productStore.products.length > 0) return productStore.products
+  if (typeof productStore.fetchAllProducts === 'function') {
+    await productStore.fetchAllProducts()
   } else {
-    await productStore.addProduct(name, price, file)
+    await productStore.fetchProducts()
   }
-}
+  return productStore.products
+})
 
-const handleDelete = async (id: number) => {
-  if (confirm('Apakah Anda yakin ingin menghapus produk ini?')) {
-    await productStore.deleteProduct(id)
+onMounted(() => {
+  if (loadError.value) {
+    toast.add({
+      severity: 'error',
+      summary: 'Gagal Memuat Produk',
+      detail: sanitizeUserErrorMessage(
+        loadError.value,
+        'Daftar produk belum dapat dimuat saat ini.',
+      ),
+      life: 5000,
+    })
   }
-}
+})
+
+const featured = computed(() => {
+  const list = productStore.products
+  return list.length >= 8 ? list.slice(4, 8) : list.slice(0, 4)
+})
 </script>
 
 <template>
-  <div style="display: flex; flex-direction: column; gap: 2rem;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-      <div>
-        <h1 style="margin-bottom: 0.5rem;">Product Management</h1>
-        <p style="color: var(--p-text-muted-color); margin-top: 0;">Kelola daftar produk, harga, dan gambar dari Supabase.</p>
-      </div>
-      <Button label="Tambah Produk" icon="pi pi-plus" @click="openAddForm" />
-    </div>
-
-    <!-- Container for Product List -->
-    <ProductList 
-      :products="productStore.products" 
-      :loading="productStore.loading"
-      @edit="openEditForm"
-      @delete="handleDelete"
-    />
-
-    <!-- Container for Product Form Modal -->
-    <ProductForm 
-      v-model:visible="isFormVisible" 
-      :initial-data="editingProduct" 
-      @save="handleSave" 
-    />
+  <div class="space-y-12 sm:space-y-14 lg:space-y-16">
+    <HomeHero />
+    <HomeCategoryShelf />
+    <HomeAssurances />
+    <HomeFeaturedCategories />
+    <HomeFlashDeals />
+    <HomeFeaturedProducts :products="featured" :loading="productStore.loading" />
+    <HomeFeatures />
+    <HomeReviews />
+    <HomePromoCTA />
   </div>
 </template>

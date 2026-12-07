@@ -1,2 +1,21 @@
 User-Agent: *
-Disallow:
+Allow: /
+Allow: /katalog
+Allow: /c/
+Allow: /product/
+Allow: /about
+Allow: /contact
+Allow: /help
+Allow: /tracking
+Allow: /promos
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /orders/
+Disallow: /account/
+Disallow: /wishlist
+Disallow: /cart
+Disallow: /notifications
+Disallow: /auth/
+
+Sitemap: https://shelfstack.atsiilaarya.me/sitemap.xml
