@@ -32,7 +32,8 @@ pnpm-debug.log*
 .vscode/
 .eslintcache
 
-# Local env files
+# Deployment & local env files
+.vercel/
 .env
 .env.*
 !.env.example
