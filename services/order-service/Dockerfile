@@ -5,7 +5,7 @@ FROM node:22-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@11.5.3 --activate
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ FROM base AS builder
 
 COPY package.json ./
 
-RUN pnpm install
+RUN pnpm install --config.strict-dep-builds=false
 
 COPY tsconfig.json ./
 COPY src/ ./src/
@@ -36,7 +36,7 @@ ENV PORT=4000
 
 # Install production dependencies only
 COPY package.json ./
-RUN corepack enable && pnpm install --prod
+RUN corepack enable && corepack prepare pnpm@11.5.3 --activate && pnpm install --prod --config.strict-dep-builds=false
 
 # Copy compiled JavaScript output
 COPY --from=builder --chown=node:node /app/dist ./dist
