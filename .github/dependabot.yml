@@ -12,6 +12,14 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "nuxt"
+        versions:
+          - "4.7.0"
+          - "4.7.1"
 
   - package-ecosystem: "github-actions"
     directory: "/"
