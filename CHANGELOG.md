@@ -4,6 +4,14 @@ Catatan update resmi pengembangan **ShelfStack** (E-Commerce Platform).
 
 ## [Unreleased]
 
+## [v1.1.1] - 2026-12-07
+
+### Kelengkapan Metadata Repositori, Deployment Hybrid, & Stabilitas Build Container (2026-12-07)
+
+- **Deployment Live Hybrid (`Dockerfile`, `services/order-service/Dockerfile`)**: Menyematkan `pnpm@11.5.3` via Corepack beserta flag `pnpm_config_strict_dep_builds=false` dan `pnpm_config_verify_deps_before_run=false` pada container worker agar `@shelfstack/order-service` + Redis berjalan di Railway dan terhubung penuh dengan aplikasi web utama di `https://shelfstack.atsiilaarya.me` (Vercel).
+- **Kelengkapan Komunitas, Lisensi, & Otomasi Repositori (`LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.gitignore`, `package.json`, `services/order-service/package.json`)**: Menambahkan lisensi MIT, kebijakan keamanan pelaporan privat, kode etik kontributor, penetapan reviewer default, jadwal Dependabot mingguan, pengabaian direktori `.vercel/`, rujukan docs ke `main`, serta metadata lengkap paket root & worker.
+- **Tautan Demo Langsung & Dokumentasi (`README.md`, `docs/PROGRESS.md`, `version.json`)**: Menambahkan tautan `Demo langsung` menuju `https://shelfstack.atsiilaarya.me`, memperbarui catatan target deployment hybrid, dan menyelaraskan versi patch ke `1.1.1`.
+
 ## [v1.1.0] - 2026-12-07
 
 ### Rilis Stabil Produksi `v1.1.0` (Promosi dari `v1.1.0-rc.1`)

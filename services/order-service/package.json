@@ -1,6 +1,15 @@
 {
   "name": "@shelfstack/order-service",
   "version": "0.1.0",
+  "description": "ShelfStack background worker and Redis/BullMQ queue service (order expiry, DLQ, and avatar cleanup).",
+  "license": "MIT",
+  "author": "Atsiila Arya Nabiih <https://www.atsiilaarya.me>",
+  "homepage": "https://shelfstack.atsiilaarya.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arzss-code/shelfstack.git",
+    "directory": "services/order-service"
+  },
   "private": true,
   "type": "module",
   "scripts": {
