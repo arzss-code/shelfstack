@@ -6,15 +6,15 @@
 
 ## 📌 Status Terkini
 
-- **Pekerjaan aktif:** Rilis stabil `v1.1.0` untuk promosi ke branch `main`, melanjutkan `v1.1.0-rc.1` setelah PR `#142` (`docs/readme-showcase`) merapikan portofolio `README.md`, showcase motion interaktif 21 detik dengan SFX, pemisahan laporan internal ke lokal-only, serta override keamanan `ws`/`tar`.
-- **Versi rilis aktif:** `v1.1.0` (sinkron pada `version.json`, `package.json`, `CHANGELOG.md`, `README.md`, dan `server/api/version.ts`).
-- **Quality Gate Terkini (2026-12-07):** `pnpm audit --audit-level=high` EXIT 0 · `pnpm lint` EXIT 0 · `pnpm typecheck` EXIT 0 · `@shelfstack/order-service` 3 file / 30 test lolos · `vitest run` 163 file / 1.533 test lolos · `pnpm build` EXIT 0 (`Nuxt 4.6.4`).
+- **Pekerjaan aktif:** Rilis patch `v1.1.1` dengan deployment live hybrid (`https://shelfstack.atsiilaarya.me` di Vercel serta `@shelfstack/order-service` dan Redis di Railway) dan kelengkapan metadata repositori (`LICENSE`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/CODEOWNERS`, `.github/dependabot.yml`, `package.json`).
+- **Versi rilis aktif:** `v1.1.1` (sinkron pada `version.json`, `package.json`, `CHANGELOG.md`, `README.md`, dan `server/api/version.ts`).
+- **Quality Gate Terkini (2026-12-07):** `pnpm audit --audit-level=high` EXIT 0 · `pnpm lint` EXIT 0 · `pnpm typecheck` EXIT 0 · `@shelfstack/order-service` 3 file / 30 test lolos · `vitest run` 163 file / 1.533 test lolos · `pnpm build` EXIT 0 (`Nuxt 4.6.4`) · Vercel + Railway live.
 - **Keputusan Arsitektur:**
   - Model Bisnis: **Single-Vendor E-Commerce** (ShelfStack sebagai penjual kurasi resmi)
   - Payment Gateway: **Midtrans Sandbox** (metode Snap Popup/Redirect; BUKAN mock, tidak ada lapisan mock di kode; sengaja dipertahankan Sandbox karena proyek ini berfokus pada portofolio rekayasa perangkat lunak tanpa akun merchant produksi Live KYB)
   - UI Language: **Bahasa Indonesia** konsisten di seluruh etalase publik
   - Realtime Engine: **Supabase Realtime** (Postgres Changes untuk order tracking) + polling sync 3.5–4s untuk order `pending`
-  - Deployment Target: **Docker + Nginx** (multi-stage build, `deploy/docker-compose.prod.yml`; Vercel tidak lagi jadi target)
+  - Deployment Target: **Hybrid Production (`Vercel` + `Railway`) & Docker + Nginx** (web app di `https://shelfstack.atsiilaarya.me`, worker `@shelfstack/order-service` + Redis BullMQ di Railway, serta `deploy/docker-compose.prod.yml` untuk self-host full-stack)
   - PWA / SEO: **PWA Standalone Manifest** (`site.webmanifest`), dynamic XML sitemap (`/sitemap.xml`), robots crawl directives, `Schema.org/Product` JSON-LD rich snippets, dan offline resilience banner.
 
 ---

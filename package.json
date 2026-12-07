@@ -1,6 +1,30 @@
 {
   "name": "shelfstack",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "description": "Single-vendor e-commerce platform built with Nuxt 4, Vue 3, Supabase PostgreSQL, Redis, BullMQ, Fastify, and Midtrans Sandbox.",
+  "license": "MIT",
+  "author": "Atsiila Arya Nabiih <https://www.atsiilaarya.me>",
+  "homepage": "https://shelfstack.atsiilaarya.me",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arzss-code/shelfstack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arzss-code/shelfstack/issues"
+  },
+  "keywords": [
+    "ecommerce",
+    "nuxt",
+    "vue",
+    "typescript",
+    "supabase",
+    "postgresql",
+    "redis",
+    "bullmq",
+    "fastify",
+    "midtrans",
+    "tailwindcss"
+  ],
   "type": "module",
   "private": true,
   "scripts": {
